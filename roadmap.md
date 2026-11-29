@@ -196,5 +196,6 @@ Later or never: reflex platformers (Super Meat Boy, Cuphead, Hotline Miami, Geom
 
 ## Ingested 2026-11-18
 - [ ] Refresh icon. Simplify, fewer tiles.
+- [ ] (2026-11-29) Footer glyph band and landing need more work: restyle the whole landing to the bar of the Plank and Joshua Tree landings (style only, they are not featured on it). Icon refresh goes with it.
 - [ ] Has it been working? Duolingo seems to be racking up XP. Are we ingesting Duolingo info/data? What does Duke do aside from playing the game?
 - [ ] Next game: 'that game that's like among something something, monsters, eight-bit'. We never played through it; Joshua wants to actually watch us play it. (Question: which game is this?)
