@@ -24,3 +24,13 @@ Six rooms, 30 bundles: Crafts Room (bridge to the Quarry), Pantry (greenhouse), 
 
 ## Rules
 Back up `~/.config/StardewValley/Saves` before the first run and play only in our own save. Never commit anything copied from the Steam install.
+
+## Spring year 1 (second Haiku pass, 2026-11-29)
+Sources: stardewpricedb.pages.dev/guide/year-1-spring-guide, pixeltwelve.com (first spring), thegamer.com (getting started). Single-source items are marked.
+- Day 1: 15 parsnips on a hoed patch, watered. Parsnips take 4 days. Water first every morning, then clear, chop and fish.
+- Bed before 2am or lose gold. Keep one of each bundle item, sell the rest for seed money.
+- Pierre's (town, through the farm's right exit and the bus stop) is open until 5pm and closed Wednesday (one source). Buy a Green Bean, a Cauliflower and Potatoes once the parsnips sell.
+- Spring 5: the Mines open, and the Community Center opens from the bus stop, 8am to 1pm.
+- Spring 13 is the Egg Festival. Strawberry seeds at 100g are the only chance in year 1.
+- Late spring: plant nothing that can't ripen by Spring 28.
+- Bundles first: Spring Crops (Parsnip, Green Bean, Cauliflower, Potato, pays Speed-Gro) and Spring Foraging (Wild Horseradish, Daffodil, Leek, Dandelion). Read the real lists from the game's bundle data, since remixed bundles change them.

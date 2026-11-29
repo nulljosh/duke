@@ -45,6 +45,7 @@ public class ModEntry : Mod
                 ["money"] = p.Money, ["health"] = p.health, ["stamina"] = p.Stamina, ["maxStamina"] = p.MaxStamina,
                 ["tool"] = p.CurrentTool?.Name,
                 ["menu"] = Game1.activeClickableMenu?.GetType().Name,
+                ["view"] = new[] { Game1.viewport.X, Game1.viewport.Y }, ["zoom"] = Game1.options.zoomLevel,
                 ["items"] = p.Items.Where(i => i != null).Select(i => new { i.Name, i.Stack, i.Quality }).ToList(),
                 ["bundles"] = Game1.netWorldState.Value.Bundles.Pairs.ToDictionary(kv => kv.Key.ToString(), kv => kv.Value.ToArray()),
             };

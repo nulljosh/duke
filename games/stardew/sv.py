@@ -5,7 +5,7 @@ import collections, json, os, subprocess, sys, time
 
 D = os.path.expanduser("~/.config/Duke/stardew")
 HERE = os.path.dirname(os.path.abspath(__file__))
-KEY = {"up": 13, "down": 1, "left": 0, "right": 2, "use": 8, "check": 7, "menu": 14, "esc": 53, "y": 16}
+KEY = {"1": 18, "2": 19, "3": 20, "4": 21, "5": 23, "6": 22, "up": 13, "down": 1, "left": 0, "right": 2, "use": 8, "check": 7, "menu": 14, "esc": 53, "y": 16}
 STEP = {"up": (0, -1), "down": (0, 1), "left": (-1, 0), "right": (1, 0)}
 FACE = {0: "up", 1: "right", 2: "down", 3: "left"}
 
@@ -49,6 +49,13 @@ class Keys:
             self.send(f"u {KEY[self.held]}")
             self.held = None
 
+    def aim(self, tile):
+        """Put the cursor on a tile: Stardew aims tools and actions at the mouse, not the facing tile."""
+        s = state()
+        z = s.get("zoom", 1.0)
+        self.send(f"m {(tile[0] * 64 + 32 - s['view'][0]) * z:.0f} {(tile[1] * 64 + 32 - s['view'][1]) * z:.0f}")
+        time.sleep(0.08)
+
     def tap(self, name, ms=70):
         self.release()
         self.send(f"d {KEY[name]}")
@@ -79,13 +86,38 @@ def path(rows, start, goal, adjacent=False):
     return None
 
 
+def clear(keys):
+    """Close whatever menu is up (a dialogue box advances with check, anything else closes on Esc). Every move calls this first."""
+    for _ in range(12):
+        m = state()["menu"]
+        if not m:
+            return
+        keys.tap("check" if m == "DialogueBox" else "esc")
+        time.sleep(0.35)
+
+
 def walk(keys, goal, adjacent=False, timeout=40):
     """Walk to goal (or next to it), re-planning from the live tile every step. Returns True when there."""
     end = time.time() + timeout
     rows = gamemap()["rows"]
+    last, since = None, time.time()
     while time.time() < end:
         s = state()
+        if s["menu"]:
+            keys.release()
+            clear(keys)
+            continue
         here = tuple(s["tile"])
+        # Stuck watchdog: no pixel moved for a second while a key is held. Back off one step sideways, re-read the map, replan.
+        if s["px"] != last:
+            last, since = s["px"], time.time()
+        elif keys.held and time.time() - since > 1.0:
+            side = {"up": "left", "down": "right", "left": "down", "right": "up"}[keys.held]
+            keys.release()
+            keys.tap(side, 180)
+            rows = gamemap()["rows"]
+            since = time.time()
+            continue
         p = path(rows, here, goal, adjacent)
         if p is None:
             keys.release()
@@ -110,14 +142,108 @@ def face(keys, goal):
     return d
 
 
+def leave(keys):
+    """Walk onto this location's nearest warp and wait for the next location to load."""
+    m, here = gamemap(), tuple(state()["tile"])
+    w = min(m["warps"], key=lambda w: abs(w["X"] - here[0]) + abs(w["Y"] - here[1]))
+    rows = m["rows"]
+    inside = (min(w["X"], len(rows[0]) - 1), min(w["Y"], len(rows) - 1))
+    walk(keys, inside)
+    d = "down" if w["Y"] >= len(rows) - 1 else "up" if w["Y"] <= 0 else "left" if w["X"] <= 0 else "right"
+    keys.hold(d)
+    end = time.time() + 6
+    while state()["location"] == m["location"] and time.time() < end:
+        time.sleep(0.05)
+    keys.release()
+    time.sleep(1.5)
+    return state()["location"]
+
+
+def plot(near, n):
+    """n open tiles in rows near a spot: walkable, nothing lying on them, no grass or tree."""
+    m = gamemap()
+    taken = {(o["x"], o["y"]) for o in m["objects"]} | {(f["x"], f["y"]) for f in m["features"]}
+    rows, out = m["rows"], []
+    for r in range(1, 12):
+        for y in range(near[1] - r, near[1] + r + 1):
+            for x in range(near[0] - r, near[0] + r + 1):
+                t = (x, y)
+                if 0 <= y < len(rows) and 0 <= x < len(rows[0]) and rows[y][x] == "." and t not in taken and t not in out:
+                    out.append(t)
+                    if len(out) == n:
+                        return out
+    return out
+
+
+def act(keys, tiles, slot, button):
+    """For each tile: walk next to it, face it, press the button with the hotbar slot selected."""
+    clear(keys)
+    keys.tap(slot)
+    for t in tiles:
+        clear(keys)
+        if walk(keys, t, adjacent=True, timeout=20):
+            face(keys, t)
+            keys.aim(t)
+            keys.tap(button)
+            time.sleep(0.45)
+
+
 def log(*a):
     print(time.strftime("%H:%M:%S"), *a, flush=True)
+
+
+def go_home(keys):
+    if state()["location"] == "FarmHouse":
+        return
+    walk(keys, (64, 15))
+    keys.hold("up")
+    end = time.time() + 5
+    while state()["location"] != "FarmHouse" and time.time() < end:
+        time.sleep(0.05)
+    keys.release()
+    time.sleep(1.5)
+
+
+def sleep_night(keys):
+    """Walk into bed; the game asks to sleep and clear() answers with the first choice, Yes. Wait for the new day."""
+    day = state()["day"]
+    go_home(keys)
+    walk(keys, (9, 9))
+    end = time.time() + 60
+    while state()["day"] == day and time.time() < end:
+        clear(keys)
+        time.sleep(0.5)
+    time.sleep(4)
+    clear(keys)
+
+
+PLOT = os.path.join(HERE, "plot.json")
+
+
+def day(keys):
+    """One farm day: water the plot, harvest anything ripe, replant, then bed. Each step re-reads the game."""
+    clear(keys)
+    plot = [tuple(t) for t in json.load(open(PLOT))]
+    if state()["location"] == "FarmHouse":
+        leave(keys)
+    act(keys, plot, "3", "use")       # water
+    act(keys, plot, "1", "check")     # harvest: check on a ripe crop picks it; on an unripe one it does nothing
+    seeds = [i for i in state()["items"] if i["Name"].endswith("Seeds")]
+    if seeds:
+        act(keys, plot, "6", "check")  # replant empty dirt
+    s = state()
+    log("day done", s["season"], s["day"], s["time"], s["money"], "g", [f'{i["Name"]} x{i["Stack"]}' for i in s["items"][5:]])
+    sleep_night(keys)
 
 
 if __name__ == "__main__":
     k = Keys()
     s = state()
     log("at", s["location"], s["tile"], f'{s["season"]} {s["day"]} {s["time"]}', s["money"], "g")
+    if len(sys.argv) > 1 and sys.argv[1] == "play":
+        # ponytail: days run back to back with no planner beyond water, harvest, replant; next is selling and clearing.
+        while True:
+            day(k)
     if len(sys.argv) > 2 and sys.argv[1] == "walk":
         print(walk(k, (int(sys.argv[2]), int(sys.argv[3]))))
     k.release()

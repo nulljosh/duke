@@ -14,6 +14,7 @@ case "serve":  // "d CODE" / "u CODE" / "c X Y" lines on stdin, one long-lived s
     while let line = readLine() {
         let p = line.split(separator: " ").map(String.init)
         if p.count == 2, let c = CGKeyCode(p[1]) { key(c, p[0] == "d") }
+        if p.count == 3, p[0] == "m", let x = Double(p[1]), let y = Double(p[2]) { mouse(.mouseMoved, CGPoint(x: x, y: y)) }
         if p.count == 3, p[0] == "c", let x = Double(p[1]), let y = Double(p[2]) { let q = CGPoint(x: x, y: y); mouse(.mouseMoved, q); usleep(60_000); mouse(.leftMouseDown, q); usleep(80_000); mouse(.leftMouseUp, q) }
     }
 case "click":
