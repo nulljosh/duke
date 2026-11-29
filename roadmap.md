@@ -77,6 +77,20 @@ Compared against the App Store screens of Duolingo, Babbel, Busuu, Memrise, Drop
 | Lesson finished card: XP gained and misses for that lesson | Busuu, Mondly | S | open |
 | Achievements | Drops, Chess.com | L | open |
 
+## Mobbin gap matrix 2 (2026-11-29, Games window and landing)
+Against Apple Games, the Steam library, GOG Galaxy, OpenEmu and Playnite, from what they ship (screens not fetched this pass, usage cap). One row per minor version.
+
+| Gap | Who has it | Size | Status |
+|---|---|---|---|
+| Status line under each game in the sidebar | Apple Games, Playnite, GOG Galaxy | S | done |
+| Grid view with cover art next to the list | Steam, GOG Galaxy, OpenEmu, Apple Games | M | open |
+| Progress bar per game (days, cubes, badges, % to goal) | Apple Games (achievements), Steam | M | open |
+| Live screenshot of the running game in the detail view | Steam (recording), OBS-style apps | M | open |
+| Play time and last played | Steam, GOG Galaxy, Playnite | S | open |
+| Search and filter (installed, playing, beaten) | Steam, Playnite, GOG Galaxy | S | open |
+| Menu bar panel: word tiles overlap the XP line | QA 2026-11-29 | S | open |
+| Landing: a real frame from each game in the cards, not only tiles | Apple Games marketing, Steam store | M | open |
+
 ## Blocked on Joshua
 - Run `sudo pmset -a autorestart 1` once at the Mac (needs the password). Without it the Mac stays off after a power cut and the runner with it. Asked 2026-10-05, he was away from the desk.
 

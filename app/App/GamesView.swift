@@ -115,7 +115,12 @@ struct GamesView: View {
                     if !rows.isEmpty {
                         Section(title) {
                             ForEach(rows) { g in
-                                Label { Text(g.name) } icon: { GameTile(game: g, size: 22) }.tag(g.id)
+                                Label {
+                                    VStack(alignment: .leading, spacing: 1) {
+                                        Text(g.name)
+                                        Text(g.line).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                                    }
+                                } icon: { GameTile(game: g, size: 28) }.tag(g.id)
                             }
                         }
                     }
