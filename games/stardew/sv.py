@@ -196,6 +196,9 @@ def go_home(keys):
     if state()["location"] == "FarmHouse":
         return
     walk(keys, (64, 15))
+    face(keys, (64, 14))
+    keys.aim((64, 14))
+    keys.tap("check")  # the front door opens on the action button, not by walking into it
     keys.hold("up")
     end = time.time() + 5
     while state()["location"] != "FarmHouse" and time.time() < end:
@@ -208,6 +211,9 @@ def sleep_night(keys):
     """Walk into bed; the game asks to sleep and clear() answers with the first choice, Yes. Wait for the new day."""
     day = state()["day"]
     go_home(keys)
+    if state()["location"] != "FarmHouse":
+        log("could not get home")
+        return
     walk(keys, (9, 9))
     end = time.time() + 60
     while state()["day"] == day and time.time() < end:
