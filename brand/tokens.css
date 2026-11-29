@@ -33,7 +33,8 @@
   --g-mirage: #9a4a1f;
   --g-joshuatree: #3b6ea5;   /* the Pi desktop blue */
   --g-plank: #3a3633;
-  --g-pikmin: #1f6e3a;       /* the Pikmin 2 graph green */
+  --g-pikmin: #1f6e3a;
+  --g-stardew: #4a8c2a;       /* the Pikmin 2 graph green */
 
   /* the nine, lifted to hold on black: the strip under the nav, the frame, the art on the band, the dot (the dotfiles landing does this with Catppuccin) */
   --l-duolingo: #4cc15a; --l-factorio: #f08a3c; --l-gdt: #3d9be0; --l-fez: #e6bd1a; --l-papers: #e8564e;

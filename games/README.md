@@ -15,13 +15,13 @@ Every game Duke plays, and the queue. Duke plays for real: it reads the game's s
 | Papers, Please | `papers/` | Days 1 to 9 beaten, parked at day 10 |
 | Oxygen Not Included | `oni/` | Parked at colony 7, cycle 24; the win is Home Sweet Home ([VICTORY.md](oni/VICTORY.md)) |
 | Pokemon Sapphire | `pokemon/` | Playing as Stitch with Treecko; headless libmgba player, stream to Twitch pending |
+| Stardew Valley | `stardew/` | Playing since 2026-11-29: Duke Farm, read through the Duke Bridge SMAPI mod. Goal: the Community Center |
 | Mirage (Joshua Tree's platformer) | `mirage/` | Played by the Joshua Tree loop |
 
 ## Queue
 
 The LaCie drive and its Steam library are gone (2026-11-29), so each game is reinstalled only when its turn comes. Stardew first, then Undertale. Ranked for Duke from the Steam library (142 games, 2026-10-26): Mac native, readable state, turn-based or pausable, and a real ending. Papers, Please and Oxygen Not Included have moved up to Playing.
 
-1. Stardew Valley. SMAPI mods on Mac give full state; the goal is the Community Center.
 2. FTL: Faster Than Light. Pausable, an hour a run; the goal is the Flagship.
 3. Plague Inc: Evolved. One decision screen, short games.
 4. Undertale. A short pacifist route; the bullet hell is the hard part.
