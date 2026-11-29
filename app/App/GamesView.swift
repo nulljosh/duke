@@ -82,6 +82,15 @@ struct GameTile: View {
     let game: Game
     var size: CGFloat = 26
     var body: some View {
+        let r = RoundedRectangle(cornerRadius: size * 0.26, style: .continuous)
+        // Steam games wear their real Steam art, cropped square; the rest keep the coloured glyph tile.
+        if let s = game.steam, let u = URL(string: "https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/\(s)/library_600x900.jpg") {
+            AsyncImage(url: u) { img in img.resizable().scaledToFill() } placeholder: { glyph }
+                .frame(width: size, height: size).clipShape(r)
+        } else { glyph }
+    }
+
+    private var glyph: some View {
         Image(systemName: game.symbol).font(.system(size: size * 0.5, weight: .semibold)).foregroundStyle(.white)
             .frame(width: size, height: size)
             .background(game.tint.gradient, in: RoundedRectangle(cornerRadius: size * 0.26, style: .continuous))

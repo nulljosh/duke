@@ -11,7 +11,7 @@ struct SettingsView: View {
     #if os(macOS)
     @AppStorage("backgroundRun") private var backgroundRun = true
     @AppStorage("startTrack") private var startTrack = "chess"
-    @AppStorage("hideDockIcon") private var hideDockIcon = true
+    @AppStorage("hideDockIcon") private var hideDockIcon = false
     // One picker replaces the old enabled-toggle + mode-picker + stepper cluster.
     // "" is off; otherwise it mirrors run.mjs's cycle.mode.
     @AppStorage("menuBarShows") private var menuBarShows = "xp"

@@ -39,7 +39,8 @@ struct DukeStatusApp: App {
         // stats, and pause/start/settings/quit — a second full window duplicated
         // it for no reason. Menu bar only.
         // A real app first: the Games window is the main window and the Dock icon opens it. The menu bar item stays.
-        Window("Duke", id: "games") { GamesView() }
+        // At login launchd passes --login: close the window the scene opens, stay in the menu bar.
+        Window("Duke", id: "games") { GamesView().background(LoginCloser()) }
             .defaultSize(width: 860, height: 560)
 
         MenuBarExtra {
@@ -61,3 +62,16 @@ struct DukeStatusApp: App {
         #endif
     }
 }
+
+#if os(macOS)
+private struct LoginCloser: NSViewRepresentable {
+    func makeNSView(context: Context) -> NSView {
+        let v = NSView()
+        if CommandLine.arguments.contains("--login") {
+            DispatchQueue.main.async { v.window?.close() }
+        }
+        return v
+    }
+    func updateNSView(_ v: NSView, context: Context) {}
+}
+#endif
