@@ -45,6 +45,8 @@ struct DukeStatusApp: App {
         }
         .menuBarExtraStyle(.window)
 
+        Window("Games", id: "games") { GamesView() }
+
         Settings { SettingsView() }
         #else
         WindowGroup {

@@ -142,7 +142,7 @@ h1 .dot { color: var(--l-factorio); animation: dot-walk 18s steps(1) infinite; }
 /* The result, shown rather than described: the live progress graph in one card, then the nine games as a quiet list. */
 .sec { padding: var(--sp-8) var(--sp-4) var(--sp-9); }
 .shot { max-width: 720px; margin: 0 auto; padding: var(--sp-4); border-radius: var(--r-card); background: var(--surface); border: 1px solid var(--line); text-align: center; }
-.shot img { display: block; width: 100%; height: auto; border-radius: var(--r-group); image-rendering: pixelated; }
+.shot img { display: block; width: 100%; height: auto; border-radius: var(--r-group); }
 .shot figcaption { margin-top: var(--sp-3); font-size: 13px; line-height: 16px; color: var(--sub); }
 .games { list-style: none; padding: 0; max-width: 960px; margin: var(--sp-8) auto 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--sp-6) var(--sp-5); }
 .games li { display: grid; align-content: start; grid-template-columns: 44px 1fr; column-gap: var(--sp-3); align-items: start; font-size: 15px; line-height: 20px; color: var(--sub); }
@@ -160,3 +160,7 @@ h1 .dot { color: var(--l-factorio); animation: dot-walk 18s steps(1) infinite; }
 .sec { scroll-margin-top: var(--control); }
 @media (max-width: 860px) { .games { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 600px) { .games, .says { grid-template-columns: 1fr; } .says { text-align: center; gap: var(--sp-5); } .shot { padding: var(--sp-2); } }
+.games.two { grid-template-columns: repeat(2, 1fr); max-width: 760px; }
+.games.two a { color: inherit; text-decoration: none; }
+.games.two a:hover { text-decoration: underline; }
+@media (max-width: 600px) { .games.two { grid-template-columns: 1fr; } }

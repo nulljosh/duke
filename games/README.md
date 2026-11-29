@@ -2,6 +2,8 @@
 
 Every game Duke plays, and the queue. Duke plays for real: it reads the game's state (a mod, the save, the screen) and presses keys. No cheats, no finished saves.
 
+`games.json` is the list the Duke Mac app reads (menu bar, Games). Add a game there and it shows up with its status, Steam install and play buttons.
+
 ## Playing
 
 | Game | Folder | Status |
@@ -17,7 +19,7 @@ Every game Duke plays, and the queue. Duke plays for real: it reads the game's s
 
 ## Queue
 
-Ranked for Duke from the Steam library (142 games, 2026-10-26): Mac native, readable state, turn-based or pausable, and a real ending. Papers, Please and Oxygen Not Included have moved up to Playing.
+The LaCie drive and its Steam library are gone (2026-11-29), so each game is reinstalled only when its turn comes. Stardew first, then Undertale. Ranked for Duke from the Steam library (142 games, 2026-10-26): Mac native, readable state, turn-based or pausable, and a real ending. Papers, Please and Oxygen Not Included have moved up to Playing.
 
 1. Stardew Valley. SMAPI mods on Mac give full state; the goal is the Community Center.
 2. FTL: Faster Than Light. Pausable, an hour a run; the goal is the Flagship.

@@ -67,6 +67,7 @@ struct MenuBarLabel: View {
 struct MenuBarPanel: View {
     @ObservedObject private var poller = Poller.shared
     @Environment(\.openSettings) private var openSettings
+    @Environment(\.openWindow) private var openWindow
     @AppStorage("backgroundRun") private var backgroundRun = true
     @AppStorage("startTrack") private var startTrack = "chess"
 
@@ -192,6 +193,7 @@ struct MenuBarPanel: View {
                 }
 
                 HStack {
+                    Button("Games…") { openWindow(id: "games") }
                     Button("Settings…") { openSettingsWindow() }
                     Spacer()
                     Button("Quit") {
@@ -203,6 +205,7 @@ struct MenuBarPanel: View {
                 Label("Not running", systemImage: "wifi.slash")
                     .foregroundStyle(.secondary)
                 Button("Start \(trackNames[startTrack] ?? startTrack)") { SolverProcess.start(track: startTrack) }
+                Button("Games…") { openWindow(id: "games") }
                 Button("Settings…") { openSettingsWindow() }
             } else {
                 ProgressView()
