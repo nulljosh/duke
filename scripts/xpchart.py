@@ -1,20 +1,40 @@
 #!/usr/bin/env python3
 """Draw web/xp.svg, Duolingo XP over time, from milestones.jsonl. deploy.sh runs it so the landing chart is never stale.
-Duke's own theme: orange line on the card, system text colours that flip in dark mode."""
+Duke's own theme: orange line on the card, system text colours that flip in dark mode.
+A fresh checkout without XP history gets a placeholder rather than failing the deploy."""
 import json, os
 from datetime import datetime
 
 here = os.path.dirname(os.path.abspath(__file__))
+output = os.path.join(here, "..", "web", "xp.svg")
 pts = []
-for line in open(os.path.join(here, "milestones.jsonl")):
-    d = json.loads(line)
-    if d.get("kind") == "xp":
-        pts.append((datetime.fromisoformat(d["at"].replace("Z", "+00:00")).timestamp(), d["value"]))
+try:
+    with open(os.path.join(here, "milestones.jsonl")) as milestones:
+        for line in milestones:
+            d = json.loads(line)
+            if d.get("kind") == "xp":
+                pts.append((datetime.fromisoformat(d["at"].replace("Z", "+00:00")).timestamp(), d["value"]))
+except FileNotFoundError:
+    pass
 try:  # the live total, not just the last 10k milestone
     st = json.load(open(os.path.join(here, "state.json")))
     pts.append((datetime.fromisoformat(st["at"].replace("Z", "+00:00")).timestamp(), st["xp"]))
 except (OSError, KeyError, ValueError):
     pass
+if not pts:
+    svg = '''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 340" role="img" aria-label="No Duolingo XP data available">
+<style>
+text{font-family:"Duke Sans",-apple-system,system-ui,sans-serif;fill:#1d1d1f}
+.s{font-size:12px;fill:rgba(29,29,31,.6)}
+@media (prefers-color-scheme:dark){text{fill:#f5f5f7}.s{fill:rgba(245,245,247,.6)}}
+</style>
+<text x="56" y="34" style="font-size:15px;font-weight:700">Duolingo XP</text>
+<text x="56" y="58" class="s">No XP data available yet</text>
+</svg>
+'''
+    open(output, "w").write(svg)
+    print("web/xp.svg: no XP data available; wrote placeholder")
+    raise SystemExit(0)
 pts.sort()
 W, H, L, R, T, B = 720, 340, 56, 24, 84, 36
 t0, t1 = pts[0][0], pts[-1][0]
@@ -52,5 +72,5 @@ text{{font-family:"Duke Sans",-apple-system,system-ui,sans-serif;fill:#1d1d1f}}
 {months}
 </svg>
 '''
-open(os.path.join(here, "..", "web", "xp.svg"), "w").write(svg)
+open(output, "w").write(svg)
 print(f"web/xp.svg: {len(pts)} points, {pts[-1][1]} XP, {per_day:.0f}/day")
