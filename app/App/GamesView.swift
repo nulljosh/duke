@@ -5,7 +5,7 @@ import Combine
 
 /// One row of games/games.json, the single list of what Duke can play.
 struct Game: Decodable, Identifiable, Hashable {
-    let id, name, status, line, symbol, dir: String
+    let id, name, status, line, symbol, dir, color: String
     let steam: Int?
     let rom: String?
     let play: [String]?
@@ -70,6 +70,36 @@ final class Games: ObservableObject {
     }
 }
 
+extension Game {
+    var tint: Color {
+        let v = Int(color, radix: 16) ?? 0x5a5a60
+        return Color(red: Double(v >> 16 & 255) / 255, green: Double(v >> 8 & 255) / 255, blue: Double(v & 255) / 255)
+    }
+}
+
+/// The game's own tile: its colour, its glyph in white, like the landing.
+struct GameTile: View {
+    let game: Game
+    var size: CGFloat = 26
+    var body: some View {
+        Image(systemName: game.symbol).font(.system(size: size * 0.5, weight: .semibold)).foregroundStyle(.white)
+            .frame(width: size, height: size)
+            .background(game.tint.gradient, in: RoundedRectangle(cornerRadius: size * 0.26, style: .continuous))
+    }
+}
+
+extension View {
+    // Liquid Glass on macOS 26 and later, the closest material before it.
+    @ViewBuilder func glassCard(_ r: CGFloat = 20) -> some View {
+        if #available(macOS 26, *) { self.glassEffect(.regular, in: RoundedRectangle(cornerRadius: r, style: .continuous)) }
+        else { self.background(.regularMaterial, in: RoundedRectangle(cornerRadius: r, style: .continuous)) }
+    }
+    @ViewBuilder func glassButton(prominent: Bool = false) -> some View {
+        if #available(macOS 26, *) { if prominent { self.buttonStyle(.glassProminent) } else { self.buttonStyle(.glass) } }
+        else { if prominent { self.buttonStyle(.borderedProminent) } else { self.buttonStyle(.bordered) } }
+    }
+}
+
 struct GamesView: View {
     @ObservedObject private var games = Games.shared
     @ObservedObject private var poller = Poller.shared
@@ -85,7 +115,7 @@ struct GamesView: View {
                     if !rows.isEmpty {
                         Section(title) {
                             ForEach(rows) { g in
-                                Label(g.name, systemImage: g.symbol).tag(g.id)
+                                Label { Text(g.name) } icon: { GameTile(game: g, size: 22) }.tag(g.id)
                             }
                         }
                     }
@@ -110,8 +140,7 @@ struct GamesView: View {
         let running = isDuolingo ? (!poller.unreachable && poller.state != nil) : games.running(g)
         VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 14) {
-                Image(systemName: g.symbol).font(.system(size: 28)).foregroundStyle(.white)
-                    .frame(width: 64, height: 64).background(Color.duke, in: RoundedRectangle(cornerRadius: 16))
+                GameTile(game: g, size: 64)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(g.name).font(.duke(.title, .semibold))
                     Text(running ? "Playing now" : g.status.capitalized).foregroundStyle(running ? Color.duke : .secondary)
@@ -127,24 +156,27 @@ struct GamesView: View {
             }
             HStack {
                 if running {
-                    Button("Stop") { games.stop(g) }
+                    Button("Stop") { games.stop(g) }.glassButton()
                 } else if g.play != nil || isDuolingo {
-                    Button("Let Duke play") { games.start(g) }.buttonStyle(.borderedProminent).tint(.duke).disabled(!installed)
+                    Button("Let Duke play") { games.start(g) }.glassButton(prominent: true).tint(g.tint).disabled(!installed)
                 }
                 if let s = g.steam {
                     Button(installed ? "Open in Steam" : "Install") {
                         NSWorkspace.shared.open(URL(string: "steam://\(installed ? "run" : "install")/\(s)")!)
-                    }
+                    }.glassButton()
                 }
-                Button("Folder") { NSWorkspace.shared.activateFileViewerSelecting([games.folder(g)]) }
+                Button("Folder") { NSWorkspace.shared.activateFileViewerSelecting([games.folder(g)]) }.glassButton()
                 if FileManager.default.fileExists(atPath: games.logFile(g).path) {
-                    Button("Log") { NSWorkspace.shared.open(games.logFile(g)) }
+                    Button("Log") { NSWorkspace.shared.open(games.logFile(g)) }.glassButton()
                 }
             }
-            Spacer()
         }
         .padding(24)
         .frame(maxWidth: .infinity, alignment: .leading)
+        .glassCard()
+        .padding(24)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .background(LinearGradient(colors: [g.tint.opacity(0.35), .clear], startPoint: .topLeading, endPoint: .bottomTrailing))
         .id(games.tick)
     }
 }
