@@ -19,7 +19,7 @@
 <meta name="twitter:card" content="summary">
 <link rel="stylesheet" href="tokens.css">
 <link rel="stylesheet" href="landing.css?v=3">
-<link rel="stylesheet" href="hero.css?v=7">
+<link rel="stylesheet" href="hero.css?v=8">
 <script>document.documentElement.classList.add("js")</script>
 </head>
 <body>
@@ -32,6 +32,7 @@
   <a class="nav-brand" href="#top"><img src="icon.svg" alt="" width="28" height="28">Duke</a>
   <nav class="nav-links nav-end" aria-label="More">
         <a href="https://github.com/nulljosh/duke">GitHub</a>
+    <a class="nav-cta" href="#games">Watch it play</a>
   </nav>
 </header>
 
@@ -40,12 +41,14 @@
   <div class="sky" id="dsky" aria-hidden="true" inert></div>
   <div class="hero-copy">
     <img class="hero-mark" src="icon.svg" alt="" width="64" height="64">
-    <h1>Plays while you sleep<span class="dot">.</span></h1>
+    <p class="eyebrow">Duke, an autopilot for games</p>
+    <h1>Plays while <span class="hl">you sleep.</span></h1>
     <p class="lead">An autopilot for games. It reads each game&rsquo;s own state and plays for real.</p>
     <div class="cta">
       <a class="btn btn-solid" href="#games">See what it plays</a>
-      <a class="btn btn-ghost" href="https://github.com/nulljosh/duke">Source</a>
+      <a class="btn btn-ghost" href="https://github.com/nulljosh/duke">Read the source</a>
     </div>
+    <p class="readout" aria-live="off"><code id="ro-cmd">duke play stardew</code><span id="ro-out">tilling 15 parsnips</span></p>
   </div>
   <div class="ground" aria-hidden="true"><div id="dwall"></div></div>
 </section>
@@ -113,6 +116,16 @@
 <script src="demo.js?v=7"></script>
 <script src="hero.js?v=1" defer></script>
 <script src="i18n.js"></script>
-<script src="footer-band.js" defer></script>
+<script src="footer-band.js?v=2" defer></script>
+<script>
+  // The readout, like Plank's and Joshua Tree's: one real line per game, swapped every few seconds.
+  (function () {
+    var lines = [['duke play stardew', 'tilling 15 parsnips'], ['duke play duolingo', '1.58M XP, 235 day streak'], ['duke play fez', '32 of 32 cubes'],
+      ['duke play factorio', 'rocket launched'], ['duke play papers', 'day 14, family alive'], ['duke play mirage', 'beaten in 3,725 steps']];
+    var cmd = document.getElementById('ro-cmd'), out = document.getElementById('ro-out'), i = 0;
+    if (!cmd || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    setInterval(function () { i = (i + 1) % lines.length; cmd.textContent = lines[i][0]; out.textContent = lines[i][1]; }, 3200);
+  })();
+</script>
 </body>
 </html>

@@ -8,16 +8,13 @@
   // Each glyph is drawn white on a 100 unit square: the brand grid first, then every game's card glyph (the same
   // drawing as its tile above), so the footer names every game Duke plays.
   var GLYPHS = [
-    function (c) { // the mark: nine tiles, play in the middle
-      [10, 38, 66].forEach(function (y, r) { [10, 38, 66].forEach(function (x, k) {
-        if (r === 1 && k === 1) return;
-        c.beginPath(); c.roundRect(x, y, 24, 24, 6); c.fill();
-      }); });
-      c.beginPath(); c.moveTo(42, 39); c.lineTo(42, 61); c.lineTo(61, 50); c.closePath(); c.fill();
+    function (c) { // the mark: three tiles and play, as in the icon
+      [[14, 14], [54, 14], [14, 54]].forEach(function (p) { c.beginPath(); c.roundRect(p[0], p[1], 32, 32, 8); c.fill(); });
+      c.beginPath(); c.moveTo(60, 58); c.lineTo(60, 82); c.lineTo(80, 70); c.closePath(); c.fill();
     }
   ];
   var pending = 0;
-  [].slice.call(document.querySelectorAll('#games .game-tile svg')).forEach(function (svg) {
+  [].slice.call(document.querySelectorAll('#games .g-tile svg')).forEach(function (svg) {
     var img = new Image(); pending++;
     img.onload = function () { if (--pending === 0) draw(); };
     img.src = 'data:image/svg+xml,' + encodeURIComponent(new XMLSerializer().serializeToString(svg).replace(/stroke-width="4"/g, 'stroke-width="5"'));

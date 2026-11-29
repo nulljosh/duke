@@ -31,3 +31,13 @@
 @keyframes drift { from { transform: translateY(-10px) rotate(var(--r)); } to { transform: translateY(10px) rotate(calc(var(--r) + 6deg)); } }
 @media (max-width: 700px) { .sky .far, .sky .mid { display: none; } .sky .near .tile { --s: 40px !important; opacity: .35; filter: none; } } /* a phone has no margin to spare: a few small tiles, behind the copy */
 @media (prefers-reduced-motion: reduce) { .tile { animation: none; } }
+
+/* The shared bar with the Plank and Joshua Tree landings: eyebrow, accent phrase, readout pill, solid nav button. */
+.eyebrow { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--sub); margin-bottom: var(--sp-3); }
+h1 .hl { color: var(--accent); }
+.readout { display: inline-flex; align-items: center; gap: var(--sp-3); margin-top: var(--sp-5); padding: 6px 14px 6px 6px; border: 1px solid var(--line); border-radius: 999px; font: 13px/1 ui-monospace, "SF Mono", Menlo, monospace; color: var(--sub); }
+.readout code { padding: 6px 10px; border-radius: 999px; background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--accent); font-weight: 700; }
+.readout span::after { content: "|"; color: var(--accent); margin-left: 2px; }
+.nav-cta { background: var(--accent); color: #fff !important; padding: 8px 14px; border-radius: 8px; font-weight: 600; }
+@media (max-width: 600px) { .readout { font-size: 12px; } .nav-cta { display: none; } }
+.nav-end { display: flex; align-items: center; gap: var(--sp-4); }
