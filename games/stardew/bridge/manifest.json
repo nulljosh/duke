@@ -1,0 +1,9 @@
+{
+  "Name": "Duke Bridge",
+  "Author": "Joshua Trommel",
+  "Version": "0.1.0",
+  "Description": "Writes the game's own state to a JSON file for Duke to read.",
+  "UniqueID": "nulljosh.DukeBridge",
+  "EntryDll": "DukeBridge.dll",
+  "MinimumApiVersion": "4.0.0"
+}
