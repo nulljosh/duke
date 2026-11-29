@@ -88,7 +88,6 @@ Against Apple Games, the Steam library, GOG Galaxy, OpenEmu and Playnite, from w
 | Live screenshot of the running game in the detail view | Steam (recording), OBS-style apps | M | open |
 | Play time and last played | Steam, GOG Galaxy, Playnite | S | open |
 | Search and filter (installed, playing, beaten) | Steam, Playnite, GOG Galaxy | S | open |
-| Menu bar panel: word tiles overlap the XP line | QA 2026-11-29 | S | open |
 | Landing: a real frame from each game in the cards, not only tiles | Apple Games marketing, Steam store | M | open |
 
 ## Blocked on Joshua
