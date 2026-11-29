@@ -18,6 +18,7 @@ Stardew is new on this Mac. The LaCie drive left on 2026-11-29 (with Joshua's da
 1. Stardew day 2 onward on Duke Farm with `python3 -u sv.py play` in games/stardew: the day loop (water, harvest, replant, sleep), then work toward the Community Center bundles.
 - Open: the Mac menu bar panel's word tiles overlap the XP line.
 2. Undertale is next after Stardew. Reinstall it from Steam when Stardew is done or stuck.
+3. After the usage reset, rerun /mobbin on the Games window and the landing, using the open rows of roadmap.md "Mobbin gap matrix 2" (screens were not fetched for it).
 3. Pikmin 2, Papers, Please, Pokemon Sapphire and the rest of the queue wait for Joshua's say-so.
 
 ## Stardew how-to
