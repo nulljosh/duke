@@ -7,7 +7,7 @@ import AppKit
 struct DukeStatusApp: App {
     #if os(macOS)
     @AppStorage("openAtLogin") private var openAtLogin = true
-    @AppStorage("hideDockIcon") private var hideDockIcon = true
+    @AppStorage("hideDockIcon") private var hideDockIcon = false
     #endif
 
     init() {
@@ -25,7 +25,7 @@ struct DukeStatusApp: App {
         // ponytail: NSApp isn't wired up yet this early in App.init() (nil
         // unwrap crash) — NSApplication.shared always exists and does the same
         // thing, but bounce to the next runloop turn to be safe either way.
-        let hide = UserDefaults.standard.object(forKey: "hideDockIcon") as? Bool ?? true
+        let hide = UserDefaults.standard.object(forKey: "hideDockIcon") as? Bool ?? false
         DispatchQueue.main.async { NSApplication.shared.setActivationPolicy(hide ? .accessory : .regular) }
         // ponytail: self-heals the cloudflared tunnel on this already-running,
         // launchd-kept-alive process — no separate daemon for it.
@@ -38,14 +38,16 @@ struct DukeStatusApp: App {
         // ponytail: the menu bar dropdown (MenuBarPanel) already shows the board,
         // stats, and pause/start/settings/quit — a second full window duplicated
         // it for no reason. Menu bar only.
+        // A real app first: the Games window is the main window and the Dock icon opens it. The menu bar item stays.
+        Window("Duke", id: "games") { GamesView() }
+            .defaultSize(width: 860, height: 560)
+
         MenuBarExtra {
             MenuBarPanel()
         } label: {
             MenuBarLabel()
         }
         .menuBarExtraStyle(.window)
-
-        Window("Games", id: "games") { GamesView() }
 
         Settings { SettingsView() }
         #else

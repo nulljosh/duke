@@ -3,7 +3,7 @@
   {"id": "factorio", "name": "Factorio", "status": "beaten", "line": "Rocket launched from a base it built itself.", "symbol": "gearshape.2", "steam": 427520, "dir": "factorio"},
   {"id": "gdt", "name": "Game Dev Tycoon", "status": "playing", "line": "Running a studio in its own save slot, through a bridge mod.", "symbol": "gamecontroller", "steam": 239820, "dir": "gdt", "play": ["python3", "-u", "gdt_play.py"]},
   {"id": "fez", "name": "FEZ", "status": "beaten", "line": "32 of 32 cubes, Star Gate ending.", "symbol": "cube", "steam": 224760, "dir": "fez"},
-  {"id": "papers", "name": "Papers, Please", "status": "parked", "line": "Days 1 to 14 done. Aiming for ending 20.", "symbol": "stamp", "steam": 239030, "dir": "papers"},
+  {"id": "papers", "name": "Papers, Please", "status": "parked", "line": "Days 1 to 14 done. Aiming for ending 20.", "symbol": "checkmark.seal", "steam": 239030, "dir": "papers"},
   {"id": "oni", "name": "Oxygen Not Included", "status": "parked", "line": "Colony 7, cycle 24. The win is Home Sweet Home.", "symbol": "atom", "steam": 457140, "dir": "oni", "play": ["python3", "-u", "play.py", "250"]},
   {"id": "pokemon", "name": "Pokemon Sapphire", "status": "parked", "line": "Stitch and Treecko, one badge.", "symbol": "circle.lefthalf.filled", "dir": "pokemon", "rom": "~/roms/sapphire", "play": ["bash", "run.sh"]},
   {"id": "pikmin", "name": "Pikmin 2", "status": "parked", "line": "Day 7 end, 5 of 201 treasures.", "symbol": "leaf", "dir": "pikmin", "rom": "~/roms/pikmin2", "play": ["bash", "restart.sh"]},

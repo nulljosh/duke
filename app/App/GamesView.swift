@@ -73,7 +73,6 @@ final class Games: ObservableObject {
 struct GamesView: View {
     @ObservedObject private var games = Games.shared
     @ObservedObject private var poller = Poller.shared
-    @AppStorage("hideDockIcon") private var hideDockIcon = true
     @State private var selection: String? = "duolingo"
     private let heads = [("playing", "Playing"), ("next", "Next up"), ("parked", "Parked"), ("beaten", "Beaten"), ("queue", "Queue")]
     private let timer = Timer.publish(every: 3, on: .main, in: .common).autoconnect()
@@ -100,10 +99,8 @@ struct GamesView: View {
         .frame(minWidth: 640, minHeight: 420)
         .onAppear {
             games.load()
-            NSApp.setActivationPolicy(.regular)
             NSApp.activate(ignoringOtherApps: true)
         }
-        .onDisappear { NSApp.setActivationPolicy(hideDockIcon ? .accessory : .regular) }
         .onReceive(timer) { _ in games.tick += 1 }
     }
 
@@ -122,7 +119,7 @@ struct GamesView: View {
             }
             Text(g.line)
             if isDuolingo, let s = poller.state {
-                Text("\(s.xp.map { "\($0) XP" } ?? "") · \(s.streak.map { "\($0) day streak" } ?? "")").foregroundStyle(.secondary)
+                Text("\(s.xp.map { "\($0.formatted()) XP" } ?? "") · \(s.streak.map { "\($0) day streak" } ?? "")").foregroundStyle(.secondary)
             }
             if !installed {
                 Label(g.steam != nil ? "Not installed. Steam installs it." : "Needs your ROM at \(g.rom ?? "")", systemImage: "arrow.down.circle")
