@@ -88,6 +88,7 @@ struct MenuBarPanel: View {
                         PromptCardView(prompt: s.prompt, answer: s.answer, choices: s.choices, grid: s.grid)
                             .frame(width: 220)
                             .frame(minHeight: 140)
+                            .fixedSize(horizontal: false, vertical: true)  // the chips wrap to a variable height; report it so the stats row can't overlap
                             .opacity(s.paused == true ? 0.5 : 1)
                     } else {
                         AuthedImage(url: URL(string: "http://\(poller.host)/screenshot?t=\(s.at)"), token: poller.token)
