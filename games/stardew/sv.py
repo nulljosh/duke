@@ -92,7 +92,11 @@ def clear(keys):
         m = state()["menu"]
         if not m:
             return
-        keys.tap("check" if m == "DialogueBox" else "esc")
+        if m == "DialogueBox":
+            keys.tap("y")  # a yes/no question (sleep, shop) only takes Y; plain text ignores it
+            keys.tap("check")
+        else:
+            keys.tap("esc")
         time.sleep(0.35)
 
 
