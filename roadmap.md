@@ -165,7 +165,6 @@ Finished items moved to docs/ROADMAP-DONE.md.
 - [ ] Footer needs scrolling animation
 - [ ] Landing page demo is tiny; make it half the view width or height; landing page needs to demo the app
 - [ ] Markdown files need a folder; delete agents.md
-- [x] Remove or refresh README screenshot (removed 2026-11-29)
 - [ ] 'Duke play xyz' must match the demo, not be random
 - [ ] Landing page and app need appearance settings (light and dark)
 - [ ] macOS UI needs simplification; better Steam integration
