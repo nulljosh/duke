@@ -1,6 +1,7 @@
 name: Deploy landing page
 
 on:
+  workflow_dispatch:
   push:
     branches: [main]
     paths: [web/**, functions/**, brand/**, fonts/**, wrangler.toml]
