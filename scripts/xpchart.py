@@ -5,6 +5,8 @@ import json, os
 from datetime import datetime
 
 here = os.path.dirname(os.path.abspath(__file__))
+if not os.path.exists(os.path.join(here, "milestones.jsonl")):
+    raise SystemExit  # ponytail: CI has no runner log (gitignored), keep the committed chart
 pts = []
 for line in open(os.path.join(here, "milestones.jsonl")):
     d = json.loads(line)
