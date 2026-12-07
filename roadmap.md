@@ -159,7 +159,6 @@ Finished items moved to docs/ROADMAP-DONE.md.
 ## Ingested 2026-11-29
 - [ ] Mac app needs proper icons, generic now; they should match the games
 - [ ] What are we ingesting with Duolingo in Duke? Is it ingested into patois?
-- [ ] Opens on login is fine, but don't open the GUI app on login; add a setting to hide it from the Dock (default off)
 - [ ] Game ports to check: Bioshock 1+2 (see if Infinite ports), Borderlands, Cities Skylines, Cuphead, Towerfall, Spore, Limbo; Windows-only: GTA V (Rockstar account forgotten, any way around it?), Far Cry 3, Destroy All Humans, Skyrim (screenshots notes/attachments/2026-11-29/23502-*.png)
 - [ ] Needs fresh GitHub release
 - [ ] Footer needs scrolling animation
