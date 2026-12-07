@@ -168,3 +168,7 @@ Finished items moved to docs/ROADMAP-DONE.md.
 - [ ] Landing page and app need appearance settings (light and dark)
 - [ ] macOS UI needs simplification; better Steam integration
   - Answer from the Steam screenshot: BioShock Infinite is 32-bit, current macOS cannot run it (notes/attachments/2026-11-29/23502-1.png). Same for any other 32-bit title; check each before queueing.
+
+## Ingested 2026-12-07
+- [ ] Focus on Duolingo math and chess.
+- [ ] Then refresh the game list by relevancy or progression.
