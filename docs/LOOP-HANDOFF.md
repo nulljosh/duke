@@ -16,10 +16,10 @@ Stardew is new on this Mac. The LaCie drive left on 2026-11-29 (with Joshua's da
 
 ## Duolingo math (Duke, 2026-12-06)
 - Duke was looping on Japanese for no XP, so it was switched to math. Auto-switching is off, so it stays on math until Joshua turns it back on.
-- Math is at 5,402 of 6,259 levels (86.3%), 857 left, as of 21:17. 87 topics are unfinished, all open at once. Measured pace is 31.9 levels an hour, about 27 hours to go. The 10 hour target is not met.
+- Math is at 5,404 of 6,259 levels, 855 left, as of 21:30. 87 topics were unfinished at the last map read, all open at once. The 27 hour estimate (31.9 levels an hour) only holds once the blocker below is fixed. The 10 hour target is not met. Tonight: 12 lessons passed, 28 failed. A clean lesson takes about 45 seconds.
 - Topic hopping landed on "Greatest common factor with fractions", and two lessons in a row passed after it.
 - Fixed and pushed: multi-tile drags use a real mouse, tile-slot questions and factor trees get solved, waits are shorter, and after two failed lessons it hops to the next topic. The picture-choice fix for ratio questions is pushed but NOT yet proven live.
-- Blocker: "match the pairs" questions, two fails in a row, stuck on mathChallengeBlob. Data is saved in scripts/math-stuck/match-the-pairs.json and .png.
+- Blocker: "match the pairs" questions stop Duke in topic after topic (stuck:mathChallengeBlob), so expect almost no progress until there is a solver. Data is saved in scripts/math-stuck/match-the-pairs.json and .png, on this Mac only. No timer is running, the session was closed.
 - There is no skip. The "Jump here?" button only opens the next topic.
 
 ## Next, in order
@@ -49,5 +49,5 @@ GitHub Actions has been stopped since 2026-10-26 by an account billing limit, wh
 
 Duolingo math restart prompt:
 ```
-/loop check duke's Duolingo math progress, keep it moving until math is 100%
+/loop fix duke's match-the-pairs blocker (scripts/math-stuck/match-the-pairs.json), make sure he is on the math track with auto-switching off, then keep Duolingo math moving until it is 100%. Read docs/LOOP-HANDOFF.md first.
 ```
