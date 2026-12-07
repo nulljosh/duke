@@ -728,7 +728,16 @@ const startMathNode = async () => {
       await tip.evaluate(e => e.scrollIntoView({ block: 'center' })); await sleep(600);
       const b = await tip.boundingBox(), chest = /open/i.test(await tip.innerText());
       await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2 + 77);
-      if (chest) { await sleep(2000); for (let j = 0; j < 3 && await clickByText(); j++) await sleep(1200); log({ ev: 'math-chest' });
+      if (chest) {
+        // Stay until the next node says START. Leaving after 2s left the chest unopened (4 tries in a row, 2026-12-07).
+        const shows = re => page.getByText(re).filter({ visible: true }).count();
+        let secs = 0, cleared = false;
+        while (!(cleared = await shows(/^start$/i) > 0) && secs < 14) {
+          await sleep(1000); secs++; await clickByText();
+          if (secs % 5 === 0 && await shows(/^open$/i)) await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2 + 77);
+        }
+        log({ ev: 'math-chest', cleared, secs });
+        if (!cleared) await page.screenshot({ path: path.join(D, 'open-fail-chest.png') }).catch(() => {});
         // the chest was all that blocked the path, so /lesson serves the next level again
         await page.goto('https://www.duolingo.com/lesson', { waitUntil: 'domcontentloaded' });
         await page.waitForSelector('[data-test^="challenge "]', { timeout: 10000 }); await sleep(400);
