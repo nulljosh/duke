@@ -403,7 +403,9 @@ window.__duo.ledgerDump = function () {
 (function () {
   const base = window.__duo.autoLesson;
   window.__duo.autoLesson = async function () {
+    window.__waits = {}; const t0 = Date.now();
     const r = await base.call(this);
+    if (r) { r.ms = Date.now() - t0; r.waits = window.__waits; }   // where a lesson's time goes
     if (r && r.ok) {
       const m = location.pathname.match(/unit\/(\d+)\/level\/(\d+)/);
       if (m) this.ledgerNote(m[1], m[2], this.S && this.S.xp);

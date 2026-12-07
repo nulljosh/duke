@@ -312,6 +312,22 @@ window.__duo.grader = function () {
     return null;
   };
 
+  // Picture choices have no text and are shuffled on screen: walk up React from
+  // the tile until one level names exactly one button, by id or by its picture.
+  D.choiceButton = function (el, btns) {
+    const at = el.querySelector('iframe') || el, pic = v => v && v.resources && JSON.stringify(v.resources), seen = [];
+    let f = at[Object.keys(at).find(k => k.startsWith('__reactFiber$'))];
+    for (let d = 0; f && d < 25; d++, f = f.return) {
+      const p = f.memoizedProps; if (!p || typeof p !== 'object') continue;
+      const vals = [p, ...Object.values(p)];
+      const hit = btns.filter(b => f.key === b.id || vals.some(v => v && (v === b.id || v.id === b.id || v === b.child || (pic(b.child) && pic(v) === pic(b.child)))));
+      if (hit.length === 1) return hit[0].id;
+      seen.push((f.key || '') + ':' + Object.keys(p).join('|'));
+    }
+    (window.__waits ||= {}).noButton = seen.join(' > ').slice(0, 1500);   // shows up in the math log line
+    return null;
+  };
+
   D.solveSelect = function () {
     const b = this.curBlob(); if (!b || !/^select(All|One)$/.test(b.layout || '') || !Array.isArray(b.pants)) return null;
     const grade = this.grader(); if (!grade) return null;
@@ -328,7 +344,7 @@ window.__duo.grader = function () {
     const keys = c.map(e => { const a = e.querySelector('annotation'); return this.texKey(a ? a.textContent : e.innerText); });
     const idx = [];
     for (const id of win) { const p = btns.find(p => p.id === id); const k = this.texKey((p.child && (p.child.value || p.child.text)) || '');
-      const i = keys.indexOf(k); if (i < 0) return null; idx.push(i); }
+      const i = k ? keys.indexOf(k) : c.findIndex(e => this.choiceButton(e, btns) === id); if (i < 0) return null; idx.push(i); }
     return { want: win, idx, ok: true, via: 'gradeSubset' };
   };
 

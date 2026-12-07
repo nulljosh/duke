@@ -2,7 +2,7 @@
 // as text, click by selector. Screenshots only for the visual types (see SKILL.md).
 window.__duo = {
   // ponytail: one speed knob for every wait in the math solver. 1 is the old pace; raise it if answers start landing mid-animation.
-  sleep: ms => new Promise(r => setTimeout(r, ms * 0.6)),
+  sleep: ms => { const w = window.__waits ||= {}; w[ms] = (w[ms] || 0) + 1; return new Promise(r => setTimeout(r, ms * 0.4)); },
 
   // Math "blob" challenges render in a SAME-ORIGIN iframe. Everything else is
   // in the top document. frame() returns whichever holds the challenge.

@@ -108,10 +108,10 @@ calls `__realDrag`, Playwright's real mouse lent to the page by `run.mjs`, so
 multi-token drags (`kind:'tokenslots'`) work from inside the solver. A failed
 lesson saves the widget's data and a screenshot to `scripts/math-stuck/`. Read
 that before writing a new solver.
-After 3 failed drags (or 3 stuck strikes on a non-drag widget), `run.mjs`
-skips the question and, if the level is still stuck, jumps to a different
-level via the `/lesson` tree-walker (`localStorage.treeCursor`) instead of
-re-opening the same one.
+Two failed lessons in a row and `run.mjs` hops to the next unfinished math topic
+(`nextMathTopic()`, the "Jump here?" button, which is not a test). Every wait in
+the solver goes through one speed knob, `sleep` in `math/01-*.js` (0.4 since
+2026-12-06). It loads fresh each lesson, so `math/` edits need no restart.
 
 ## The one rule that matters: don't stack wrappers
 
