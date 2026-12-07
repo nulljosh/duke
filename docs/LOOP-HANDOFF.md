@@ -1,4 +1,4 @@
-# Duke loop handoff (2026-12-07, 01:40)
+# Duke loop handoff (2026-12-07, 01:52)
 
 ## What the loop is
 The loop is Stardew Valley, played headless on Duke toward the Community Center. Joshua's standing ask: finish each game in games/README.md to 100%, one at a time, overnight. Send Joshua a screenshot after each day or milestone (SendUserFile). Replies are one line.
@@ -6,12 +6,6 @@ The loop is Stardew Valley, played headless on Duke toward the Community Center.
 Stardew is new on this Mac. The LaCie drive left on 2026-11-29 (with Joshua's dad), taking the Steam library, the Dolphin profile and the Pokemon and Pikmin ROMs. Games reinstall one at a time on the internal disk, only when their turn comes.
 
 ## Where things stand
-
-**01:50, Dec 7, tapered at 79% session usage.** Math 5,470 of 6,259, 789 left. Hourly checks only until usage resets.
-- An unopened chest on the math path made `/lesson` serve nothing, so Duke replayed finished levels for 5 XP. `startMathNode()` in `run.mjs` opens the chest. Seen working once: the next two lessons paid 20 XP. A pass is one level only when it pays 20 XP, so `bench.mjs` overcounts.
-- Not seen live yet: going straight from the chest to the next lesson, and topic hops that start from the topic's own page (`mathSkip`). Look for `math-start-fail` in the log.
-- Open from the code review: a solver that throws skips the stuck dump and the hop count, a half-filled tile bank is never retried (`math/49.js`), the pair matcher can tap a tile that was just matched, and the streak detour can strand math on a language.
-
 - **Stardew Valley** day 1 is finished and saved. Duke Farm is on Spring 2 at 6am with 15 parsnips planted and watered. The game and Steam are closed. Installed from Steam, SMAPI 4.5.2, and our own mod, Duke Bridge, which writes the game's state and walkable map to ~/.config/Duke/stardew.
 - `games/stardew/sv.py` walks by pathfinding on real keys, aims tools with the mouse cursor, clears menus every step, answers yes/no prompts with Y, and opens the front door with the action button. It recovers when stuck.
 - Joshua's own saves (Hucka, Josh, Ketchup) are never touched. Only Duke Farm is ours to play.
@@ -20,10 +14,16 @@ Stardew is new on this Mac. The LaCie drive left on 2026-11-29 (with Joshua's da
 - **Pokemon Sapphire** is parked in Granite Cave (`states/parked.ss`). Its ROM was on the LaCie, so reinstall only when it comes up.
 - **FEZ** is beaten; the New Game+ max-out is parked. **Oxygen Not Included** is parked at colony 7, cycle 24.
 
-## Duolingo math (Duke, 2026-12-07, 01:40) - THE LIVE LOOP
+## Duolingo math (Duke, 2026-12-07, 01:52) - THE LIVE LOOP
 Joshua's ask: focus on math until it is done, then suggest what is next. Duke plays on his own, the session only watches and fixes.
-- 5,460 of 6,259 levels at 01:33, 799 left. One passed lesson is one level. Every grade is done (721 of 721 units). What is left is the Topics tab, 66 of 148 done, which is what the phone shows. Phone and web are the same progress.
-- Pace since the 01:29 restart: about 74 levels an hour from 4 lessons, so done around noon on 2026-12-07, or about 15 hours if new question types jam him. `node scripts/bench.mjs` prints the live math line. Its last hour still counts the failures from before the fix until about 02:30.
+- 5,472 of 6,259 levels at 01:52, 787 left. A passed lesson is one level only when it pays 20 XP (5 XP is a replay), so `bench.mjs` overcounts. Every grade is done (721 of 721 units). What is left is the Topics tab, 66 of 148 done, which is what the phone shows. Phone and web are the same progress.
+- Estimate: early to mid afternoon on 2026-12-07, later if new question types jam him.
+- Tapered at 79% session usage (resets 06:10): hourly checks, no new solver work. The watcher is off. Amphetamine keeps the Mac awake, and Duke runs without Claude.
+- An unopened chest on the math path made `/lesson` serve nothing, so he replayed finished levels. `startMathNode()` in `run.mjs` now opens it. Seen working once.
+- Match Madness nodes: the START click is fixed and he got in at 01:51. CHECK FIRST that it passed (the next `"ev":"math"` line after 08:51Z). Its intro screen still costs about 10s and logs one `math-start-fail`, which is harmless when a lesson follows.
+- Not seen live yet: going straight from a chest to the next lesson, and hops that start from the topic's own page (`mathSkip`).
+- Open from the code review: a solver that throws skips the stuck dump and the hop count, a half-filled tile bank is never retried (`math/49.js`), the pair matcher can tap a tile that was just matched, and the streak detour can strand math on a language.
+- After math, or when usage allows: the Mac app gaps at the end of `roadmap.md` (`/mobbin on the native app too. Until a+.`).
 - Fixed and pushed tonight: match the pairs, text and picture tiles (`math/21b-keyed-pairs.js`, matches by React tile id); the wait after CHECK ends once the verdict shows (`sleep` in `math/01-*.js`); regular lessons went from about 54 to about 27 seconds.
 - Math is pinned while auto-switching is off (`mathPinned()` in run.mjs): no quest detours, and a stall waits 2 minutes and starts another lap, six times, before it leaves.
 - The app's start track was changed from `cs` to `math` (`defaults write com.nulljosh.cruise-status startTrack math`), because a reboot had put him back on Czech.
