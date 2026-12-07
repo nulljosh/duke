@@ -172,3 +172,10 @@ Finished items moved to docs/ROADMAP-DONE.md.
 ## Ingested 2026-12-07
 - [ ] Focus on Duolingo math and chess.
 - [ ] Then refresh the game list by relevancy or progression.
+
+## Mac app gaps (compared with Flighty, Parcel, GameTrack, Timery, 2026-12-07)
+- [ ] Games window: course progress bar and levels left on the Duolingo card, like GameTrack's hero (S)
+- [ ] Games window: Watch live button next to Stop and Folder (S)
+- [ ] Live window: time left and XP today beside levels left (S)
+- [ ] Games list: long lines cut off, and the empty space under the card could show recent lessons (M)
+- [ ] Settings and light mode not checked yet (S)

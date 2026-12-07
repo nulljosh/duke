@@ -229,16 +229,6 @@ struct MenuBarPanel: View {
         openSettings()
     }
 
-    @ViewBuilder private func progressBar(_ fraction: Double) -> some View {
-        GeometryReader { geo in
-            ZStack(alignment: .leading) {
-                Capsule().fill(Color.primary.opacity(0.12))
-                Capsule().fill(Color.duke).frame(width: geo.size.width * fraction)
-            }
-        }
-        .frame(height: 4)
-    }
-
     private func courseCountdown(_ p: CourseProgress, track: String) -> String {
         let name = trackNames[track] ?? track.capitalized
         let pct = String(format: "%.1f%%", p.pct)

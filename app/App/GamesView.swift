@@ -8,6 +8,7 @@ struct Game: Decodable, Identifiable, Hashable {
     let id, name, status, line, symbol, dir, color: String
     let steam: Int?
     let rom: String?
+    let art: String?
     let play: [String]?
     let duke: Bool?
 }
@@ -83,8 +84,8 @@ struct GameTile: View {
     var size: CGFloat = 26
     var body: some View {
         let r = RoundedRectangle(cornerRadius: size * 0.26, style: .continuous)
-        // Steam games wear their real Steam art, cropped square; the rest keep the coloured glyph tile.
-        if let s = game.steam, let u = URL(string: "https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/\(s)/library_600x900.jpg") {
+        // `art` in games.json first, then Steam art cropped square; the rest keep the coloured glyph tile.
+        if let u = (game.art ?? game.steam.map { "https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/\($0)/library_600x900.jpg" }).flatMap(URL.init(string:)) {
             AsyncImage(url: u) { img in img.resizable().scaledToFill() } placeholder: { glyph }
                 .frame(width: size, height: size).clipShape(r)
         } else { glyph }

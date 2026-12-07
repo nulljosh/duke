@@ -283,3 +283,11 @@ test('slowTrack drops known slow earners, keeps unmeasured ones', async () => {
   assert.equal(slowTrack(rates, 'zh'), false);   // never measured: worth one try
   assert.equal(slowTrack({}, 'ja'), false);
 });
+
+test('tidyMath reads like the page', async () => {
+  const { tidyMath } = await import('./guards.mjs');
+  assert.equal(tidyMath('14 div 7 = duoblank1'), '14 ÷ 7 = __');
+  assert.equal(tidyMath('16 + 40 ÷ 2 16+40÷2'), '16 + 40 ÷ 2');
+  assert.equal(tidyMath('2 2'), '2');
+  assert.equal(tidyMath('Match the pairs'), 'Match the pairs');
+});

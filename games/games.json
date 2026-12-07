@@ -1,5 +1,5 @@
 [
-  {"id": "duolingo", "name": "Duolingo", "status": "playing", "line": "Every course, chess and math, around the clock.", "symbol": "text.bubble", "dir": "../scripts", "duke": true, "color": "2e8b3a"},
+  {"id": "duolingo", "name": "Duolingo", "status": "playing", "line": "Every course, chess and math, around the clock.", "symbol": "text.bubble", "art": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/fc/50/9d/fc509d4d-8151-69a3-f19f-f87a176aa1ed/AppIcon-0-0-1x_U007epad-0-1-85-220.png/512x512bb.jpg", "dir": "../scripts", "duke": true, "color": "2e8b3a"},
   {"id": "factorio", "name": "Factorio", "status": "beaten", "line": "Rocket launched from a base it built itself.", "symbol": "gearshape.2", "steam": 427520, "dir": "factorio", "color": "c4570f"},
   {"id": "gdt", "name": "Game Dev Tycoon", "status": "playing", "line": "Running a studio in its own save slot, through a bridge mod.", "symbol": "gamecontroller", "steam": 239820, "dir": "gdt", "play": ["python3", "-u", "gdt_play.py"], "color": "0063ba"},
   {"id": "fez", "name": "FEZ", "status": "beaten", "line": "32 of 32 cubes, Star Gate ending.", "symbol": "cube", "steam": 224760, "dir": "fez", "color": "b08a00"},

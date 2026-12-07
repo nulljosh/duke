@@ -22,7 +22,7 @@ import { execFile, execFileSync } from 'node:child_process';
 import { promisify } from 'node:util';
 import { courseIdFor } from './courseId.mjs';
 import { makeEngine } from './stockfish.mjs';
-import { rateLimited as rateLimitedGuard, isValidTrack, shouldRotateLog, cycleDue as cycleDueGuard, nextInRotation as nextInRotationGuard, courseComplete, stallAction, repeatedChallenge, summarizePath, leastComplete, trackForCourseId, diskLow, CLAIM_RE, GIFT_RE, streakAtRisk, questKey, questStalled, crossed, xpRates, fastestTrack, slowTrack } from './guards.mjs';
+import { rateLimited as rateLimitedGuard, isValidTrack, shouldRotateLog, cycleDue as cycleDueGuard, nextInRotation as nextInRotationGuard, courseComplete, stallAction, repeatedChallenge, summarizePath, leastComplete, trackForCourseId, diskLow, CLAIM_RE, GIFT_RE, streakAtRisk, questKey, questStalled, crossed, xpRates, fastestTrack, slowTrack, tidyMath } from './guards.mjs';
 
 const D = path.dirname(new URL(import.meta.url).pathname);
 // A /quit leaves quit.flag so the status app's watchdog leaves the runner down; starting again clears it.
@@ -208,7 +208,7 @@ const log = o => { lastLogAt = Date.now(); fs.appendFileSync(LOG_PATH, JSON.stri
 // restarts us. 45 min clears the longest quiet wait (the 20 min no-hearts
 // sleep); the paused branch of the loop keeps lastLogAt fresh.
 setInterval(() => {
-  if (Date.now() - lastLogAt > 45 * 60e3) { console.error('Wedged: nothing logged for 45 min. Exiting so the status app restarts the runner.'); process.exit(1); }
+  if (Date.now() - lastLogAt > (isMath ? 15 : 45) * 60e3) { console.error('Wedged: nothing logged for too long. Exiting so the status app restarts the runner.'); process.exit(1); }
 }, 60e3).unref();
 const S = { started: new Date().toISOString(), track, username: null, paused: false, voiceOn, streak: null, xpGoal: null, xpGoalMetToday: null, hearts: null, maxHearts: null, league: null, lessons: 0, puzzles: 0, matches: 0, misses: 0, xp0: null, xp: null, xpToday: null, last: null, puzzleStep: null, puzzleTotal: null, progress: null };
 // ponytail: xp0 is captured at PROCESS start, so "+N XP" silently resets on
@@ -718,7 +718,34 @@ const nextMathTopic = async () => {
   } catch (e) { return null; }
 };
 // Open /lesson, falling back to clicking the START node by text on /learn.
+let mathSkip = 0;   // topic a hop chose: /lesson ignores hops, so start from that topic's own page
+// Start the current node on the math path, or open the chest that blocks it (a blocked /lesson used to mean replaying finished levels).
+const startMathNode = async () => {
+  try {
+    {
+      const tip = page.getByText(/^(start|open)$/i).filter({ visible: true }).first();
+      await tip.waitFor({ timeout: 8000 });
+      await tip.evaluate(e => e.scrollIntoView({ block: 'center' })); await sleep(600);
+      const b = await tip.boundingBox(), chest = /open/i.test(await tip.innerText());
+      await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2 + 77);
+      if (chest) { await sleep(2000); for (let j = 0; j < 3 && await clickByText(); j++) await sleep(1200); log({ ev: 'math-chest' });
+        // the chest was all that blocked the path, so /lesson serves the next level again
+        await page.goto('https://www.duolingo.com/lesson', { waitUntil: 'domcontentloaded' });
+        await page.waitForSelector('[data-test^="challenge "]', { timeout: 10000 }); await sleep(400);
+        await inject(); return true; }
+      await page.getByText(/^start \+\d+ xp$/i).first().click({ timeout: 4000 });
+      await page.waitForSelector('[data-test^="challenge "]', { timeout: 10000 }); await sleep(400);
+      await inject(); return true;
+    }
+  } catch (e) { log({ ev: 'math-start-fail', err: String(e).slice(0, 150) }); }
+  return false;
+};
 const openLesson = async () => {
+  if (isMath && mathSkip) {
+    mathTopic = mathSkip - 1;
+    if (await nextMathTopic() && mathTopic === mathSkip && await startMathNode()) return true;
+    mathSkip = 0;
+  }
   await page.goto('https://www.duolingo.com/lesson', { waitUntil: 'domcontentloaded' });
   // math only: go as soon as the first question shows, 5s at most
   if (isMath) { await page.waitForSelector('[data-test^="challenge "]', { timeout: 5000 }).catch(() => {}); await sleep(400); }
@@ -746,6 +773,7 @@ const openLesson = async () => {
     }
   }
   if (await hasChallenge()) return true;
+  if (isMath) { await page.goto('https://www.duolingo.com/learn', { waitUntil: 'domcontentloaded' }); if (await startMathNode()) return true; await inject(); }
   const node = await page.evaluate(() => {
     const tip = [...document.querySelectorAll('*')].find(e => e.childElementCount === 0 && /^(START|JUMP HERE\?|OPEN)$/i.test(e.textContent.trim()));
     const btn = tip && (tip.closest('[data-test^="skill-path-level"]') || tip.parentElement.querySelector('button') || tip.closest('button'));
@@ -768,7 +796,7 @@ const openLesson = async () => {
   }
   if (await hasChallenge()) return true;
   // last resort: walk the tree by URL instead of the (still-stuck) served lesson
-  const tgt = await pickTreeTarget();
+  const tgt = isMath && idleOpens < 3 ? null : await pickTreeTarget();
   if (tgt && await gotoTreeTarget(tgt)) return true;
   await page.screenshot({ path: path.join(D, 'open-fail.png') }).catch(() => {});
   return false;
@@ -944,7 +972,7 @@ while (true) {
       // types (geometry/SVG/number-line) that have nothing textual to read —
       // those still fall back to the cropped screenshot on the status app.
       page.evaluate(() => { try { return window.__duo.widget(); } catch { return null; } })
-        .then(w => { const p = (w && w.prompt) || null; if (p && p !== S.prompt) speakOut(p); S.prompt = p; S.choices = (w && w.choices) || null; S.grid = (w && w.table) || null; S.answer = null; saveState(); }).catch(() => {});
+        .then(w => { const p = (w && w.prompt && tidyMath(w.prompt)) || null; if (p && p !== S.prompt) speakOut(p); S.prompt = p; S.choices = (w && w.choices && w.choices.map(tidyMath)) || null; S.grid = (w && w.table) || null; S.answer = null; saveState(); }).catch(() => {});
       // autoLesson() is the real driver (run(15) only hits the generic
       // fallback loop and halts 'manual' on the first widget it can't
       // click). Mirror boot.js's 12-min watchdog race.
@@ -989,7 +1017,7 @@ while (true) {
       if (!r.ok) { log({ ev: 'math-err', err: r.err }); break; }
       log({ ev: 'math', res: r.res, drags });
       if (r.res && !r.res.ok) log({ ev: 'math-stuck', name: await saveStuck().catch(e => String(e)) });
-      if (r.res && r.res.ok) { S.lessons++; bumpCycleCount(); saveState(); }   // only a real 'lessondone' counts
+      // counted once, at the end of the cycle, when XP rises
       // ponytail: this used to process.exit(0). That was survivable while the
       // solver was broken and never lost a heart; now that it answers for real
       // a bad run ends the whole unattended session, and nothing restarts
@@ -1005,7 +1033,7 @@ while (true) {
       // one topic, not the track. A full lap with no pass falls to the stall guard.
       if (r.res && r.res.ok) mathFails = mathHops = 0;
       else if (++mathFails >= 2 && mathHops < 90) {
-        const topic = await nextMathTopic();
+        const topic = await nextMathTopic(); mathSkip = mathTopic;
         log({ ev: 'math-hop', topic, hops: ++mathHops });
         if (topic) { mathFails = 0; unproductiveCycles = -1; forceQuitOnOpen = true; }   // -1: this cycle still counts itself below
       }

@@ -6,6 +6,12 @@ The loop is Stardew Valley, played headless on Duke toward the Community Center.
 Stardew is new on this Mac. The LaCie drive left on 2026-11-29 (with Joshua's dad), taking the Steam library, the Dolphin profile and the Pokemon and Pikmin ROMs. Games reinstall one at a time on the internal disk, only when their turn comes.
 
 ## Where things stand
+
+**01:50, Dec 7, tapered at 79% session usage.** Math 5,470 of 6,259, 789 left. Hourly checks only until usage resets.
+- An unopened chest on the math path made `/lesson` serve nothing, so Duke replayed finished levels for 5 XP. `startMathNode()` in `run.mjs` opens the chest. Seen working once: the next two lessons paid 20 XP. A pass is one level only when it pays 20 XP, so `bench.mjs` overcounts.
+- Not seen live yet: going straight from the chest to the next lesson, and topic hops that start from the topic's own page (`mathSkip`). Look for `math-start-fail` in the log.
+- Open from the code review: a solver that throws skips the stuck dump and the hop count, a half-filled tile bank is never retried (`math/49.js`), the pair matcher can tap a tile that was just matched, and the streak detour can strand math on a language.
+
 - **Stardew Valley** day 1 is finished and saved. Duke Farm is on Spring 2 at 6am with 15 parsnips planted and watered. The game and Steam are closed. Installed from Steam, SMAPI 4.5.2, and our own mod, Duke Bridge, which writes the game's state and walkable map to ~/.config/Duke/stardew.
 - `games/stardew/sv.py` walks by pathfinding on real keys, aims tools with the mouse cursor, clears menus every step, answers yes/no prompts with Y, and opens the front door with the action button. It recovers when stuck.
 - Joshua's own saves (Hucka, Josh, Ketchup) are never touched. Only Duke Farm is ours to play.

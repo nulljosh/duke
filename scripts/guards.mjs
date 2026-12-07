@@ -172,3 +172,12 @@ export const slowTrack = (rates, t, ratio = 0.6) => {
   const best = Math.max(0, ...Object.values(rates || {}));
   return Number.isFinite(rates?.[t]) && rates[t] < best * ratio;
 };
+
+// Math prompts and answers as people read them, for the app: widget() gives blanks as "duoblank1"
+// and reads each answer twice ("16 + 4 16+4").
+export const tidyMath = (t) => {
+  const s = String(t).replace(/duoblank\d*/g, '__').replace(/\bdiv\b/g, '÷').replace(/\b(times|cdot)\b/g, '×').trim();
+  const bare = x => x.replace(/\s/g, '');
+  for (let i = s.indexOf(' '); i > 0; i = s.indexOf(' ', i + 1)) if (bare(s.slice(0, i)) === bare(s.slice(i))) return s.slice(0, i);
+  return s;
+};

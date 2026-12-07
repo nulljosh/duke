@@ -6,7 +6,7 @@ window.__duo = {
   sleep: async ms => {
     const w = window.__waits ||= {}; w[ms] = (w[ms] || 0) + 1;
     const end = Date.now() + ms * 0.4, pause = t => new Promise(r => setTimeout(r, t));
-    if (ms !== 1400 || window.__blameAtTap !== false) return pause(ms * 0.4);
+    if ((ms !== 1400 && ms !== 1500) || window.__blameAtTap !== false) return pause(ms * 0.4);
     while (Date.now() < end) {
       const n = document.querySelector('[data-test="player-next"]');
       if (document.querySelector('[data-test^="blame"]') && n && /CONTINUE/i.test(n.innerText)) return pause(60);

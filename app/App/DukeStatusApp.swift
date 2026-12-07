@@ -22,6 +22,7 @@ struct DukeStatusApp: App {
         // actually started). Unregister unconditionally instead of syncing
         // to the user's toggle — the LaunchAgent is the one launch path now.
         LoginItem.sync(enabled: false)
+        _ = LoginCloser.launched   // start its clock now
         // ponytail: NSApp isn't wired up yet this early in App.init() (nil
         // unwrap crash) — NSApplication.shared always exists and does the same
         // thing, but bounce to the next runloop turn to be safe either way.
@@ -67,9 +68,11 @@ struct DukeStatusApp: App {
 
 #if os(macOS)
 private struct LoginCloser: NSViewRepresentable {
+    static let launched = Date()
     func makeNSView(context: Context) -> NSView {
         let v = NSView()
-        if CommandLine.arguments.contains("--login") {
+        // Only the window macOS opens at launch. One you open later stays open.
+        if CommandLine.arguments.contains("--login"), Date().timeIntervalSince(Self.launched) < 3 {
             DispatchQueue.main.async { v.window?.close() }
         }
         return v
