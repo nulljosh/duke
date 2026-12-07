@@ -1,4 +1,4 @@
-# Duke loop handoff (2026-11-29)
+# Duke loop handoff (2026-12-06, evening)
 
 ## What the loop is
 The loop is Stardew Valley, played headless on Duke toward the Community Center. Joshua's standing ask: finish each game in games/README.md to 100%, one at a time, overnight. Send Joshua a screenshot after each day or milestone (SendUserFile). Replies are one line.
@@ -14,12 +14,21 @@ Stardew is new on this Mac. The LaCie drive left on 2026-11-29 (with Joshua's da
 - **Pokemon Sapphire** is parked in Granite Cave (`states/parked.ss`). Its ROM was on the LaCie, so reinstall only when it comes up.
 - **FEZ** is beaten; the New Game+ max-out is parked. **Oxygen Not Included** is parked at colony 7, cycle 24.
 
+## Duolingo math (Duke, 2026-12-06)
+- Duke was looping on Japanese for no XP, so it was switched to math. Auto-switching is off, so it stays on math until Joshua turns it back on.
+- Math is at 5,402 of 6,259 levels (86.3%), 857 left, as of 21:17. 87 topics are unfinished, all open at once. Measured pace is 31.9 levels an hour, about 27 hours to go. The 10 hour target is not met.
+- Topic hopping landed on "Greatest common factor with fractions", and two lessons in a row passed after it.
+- Fixed and pushed: multi-tile drags use a real mouse, tile-slot questions and factor trees get solved, waits are shorter, and after two failed lessons it hops to the next topic. The picture-choice fix for ratio questions is pushed but NOT yet proven live.
+- Blocker: "match the pairs" questions, two fails in a row, stuck on mathChallengeBlob. Data is saved in scripts/math-stuck/match-the-pairs.json and .png.
+- There is no skip. The "Jump here?" button only opens the next topic.
+
 ## Next, in order
-1. Stardew day 2 onward on Duke Farm with `python3 -u sv.py play` in games/stardew: the day loop (water, harvest, replant, sleep), then work toward the Community Center bundles.
+1. Duolingo math, Duke: write a solver for "match the pairs" from scripts/math-stuck/match-the-pairs.json and .png. Check math-stuck/ for other new question types and add solvers. Confirm the picture-choice fix live. When math hits 100%, turn auto-switch back on.
+2. Stardew day 2 onward on Duke Farm with `python3 -u sv.py play` in games/stardew: the day loop (water, harvest, replant, sleep), then work toward the Community Center bundles.
 - Open: the Mac menu bar panel's word tiles overlap the XP line.
-2. Undertale is next after Stardew. Reinstall it from Steam when Stardew is done or stuck.
-3. After the usage reset, rerun /mobbin on the Games window and the landing, using the open rows of roadmap.md "Mobbin gap matrix 2" (screens were not fetched for it).
-3. Pikmin 2, Papers, Please, Pokemon Sapphire and the rest of the queue wait for Joshua's say-so.
+3. Undertale is next after Stardew. Reinstall it from Steam when Stardew is done or stuck.
+4. After the usage reset, rerun /mobbin on the Games window and the landing, using the open rows of roadmap.md "Mobbin gap matrix 2" (screens were not fetched for it).
+5. Pikmin 2, Papers, Please, Pokemon Sapphire and the rest of the queue wait for Joshua's say-so.
 
 ## Stardew how-to
 - **Fresh farm only:** `games/stardew/start.sh`. Use it for a brand new farm, never on the existing Duke Farm save.
@@ -36,4 +45,9 @@ GitHub Actions has been stopped since 2026-10-26 by an account billing limit, wh
 ## Restart prompt
 ```
 /loop play Stardew Valley on Duke toward the Community Center (new farm, never touch the Hucka/Josh/Ketchup saves) until session usage hits 80% or the game is completed. Resume with games/stardew/start.sh only for a brand new farm. For the existing Duke Farm save, load it from the title screen, then run python3 -u sv.py play in games/stardew.
+```
+
+Duolingo math restart prompt:
+```
+/loop check duke's Duolingo math progress, keep it moving until math is 100%
 ```
