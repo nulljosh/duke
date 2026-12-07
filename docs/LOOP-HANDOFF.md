@@ -1,4 +1,4 @@
-# Duke loop handoff (2026-12-06, evening)
+# Duke loop handoff (2026-12-07, 01:40)
 
 ## What the loop is
 The loop is Stardew Valley, played headless on Duke toward the Community Center. Joshua's standing ask: finish each game in games/README.md to 100%, one at a time, overnight. Send Joshua a screenshot after each day or milestone (SendUserFile). Replies are one line.
@@ -14,16 +14,20 @@ Stardew is new on this Mac. The LaCie drive left on 2026-11-29 (with Joshua's da
 - **Pokemon Sapphire** is parked in Granite Cave (`states/parked.ss`). Its ROM was on the LaCie, so reinstall only when it comes up.
 - **FEZ** is beaten; the New Game+ max-out is parked. **Oxygen Not Included** is parked at colony 7, cycle 24.
 
-## Duolingo math (Duke, 2026-12-06)
-- Duke was looping on Japanese for no XP, so it was switched to math. Auto-switching is off, so it stays on math until Joshua turns it back on.
-- Math is at 5,404 of 6,259 levels, 855 left, as of 21:30. 87 topics were unfinished at the last map read, all open at once. The 27 hour estimate (31.9 levels an hour) only holds once the blocker below is fixed. The 10 hour target is not met. Tonight: 12 lessons passed, 28 failed. A clean lesson takes about 45 seconds.
-- Topic hopping landed on "Greatest common factor with fractions", and two lessons in a row passed after it.
-- Fixed and pushed: multi-tile drags use a real mouse, tile-slot questions and factor trees get solved, waits are shorter, and after two failed lessons it hops to the next topic. The picture-choice fix for ratio questions is pushed but NOT yet proven live.
-- Blocker: "match the pairs" questions stop Duke in topic after topic (stuck:mathChallengeBlob), so expect almost no progress until there is a solver. Data is saved in scripts/math-stuck/match-the-pairs.json and .png, on this Mac only. No timer is running, the session was closed.
-- There is no skip. The "Jump here?" button only opens the next topic.
+## Duolingo math (Duke, 2026-12-07, 01:40) - THE LIVE LOOP
+Joshua's ask: focus on math until it is done, then suggest what is next. Duke plays on his own, the session only watches and fixes.
+- 5,460 of 6,259 levels at 01:33, 799 left. One passed lesson is one level. Every grade is done (721 of 721 units). What is left is the Topics tab, 66 of 148 done, which is what the phone shows. Phone and web are the same progress.
+- Pace since the 01:29 restart: about 74 levels an hour from 4 lessons, so done around noon on 2026-12-07, or about 15 hours if new question types jam him. `node scripts/bench.mjs` prints the live math line. Its last hour still counts the failures from before the fix until about 02:30.
+- Fixed and pushed tonight: match the pairs, text and picture tiles (`math/21b-keyed-pairs.js`, matches by React tile id); the wait after CHECK ends once the verdict shows (`sleep` in `math/01-*.js`); regular lessons went from about 54 to about 27 seconds.
+- Math is pinned while auto-switching is off (`mathPinned()` in run.mjs): no quest detours, and a stall waits 2 minutes and starts another lap, six times, before it leaves.
+- The app's start track was changed from `cs` to `math` (`defaults write com.nulljosh.cruise-status startTrack math`), because a reboot had put him back on Czech.
+- When he gets stuck: read `scripts/math-stuck/<name>.json` and `.png`, write the solver in `scripts/math/`. Those edits load on the next lesson, no restart. The pre-commit hook caps a file at about 5,000 tokens.
+- To restart the runner: kill the `node scripts/run.mjs` process, the status app brings it back in about 10 seconds.
+- Usage rule: past about 80% of the session or the week, hourly checks only and no new solver work. Past about 90%, update this file, push and stop the loop.
+- Few background tasks: one watcher, no stacked waiters, no extra agents.
 
 ## Next, in order
-1. Duolingo math, Duke: write a solver for "match the pairs" from scripts/math-stuck/match-the-pairs.json and .png. Check math-stuck/ for other new question types and add solvers. Confirm the picture-choice fix live. When math hits 100%, turn auto-switch back on.
+1. Duolingo math, Duke: watch it to 100%, fix whatever question type stops him. At 100%, turn auto-switching back on and set startTrack back to `cs`. Then chess (85%), then the Japanese `orderTapComplete` solver: 367 of 381 Japanese lessons since 12-05 earned nothing, and the log needs the values of tokens, displayTokens and exampleTokens first. Chinese is the same story (story loops and characterWrite).
 2. Stardew day 2 onward on Duke Farm with `python3 -u sv.py play` in games/stardew: the day loop (water, harvest, replant, sleep), then work toward the Community Center bundles.
 - Open: the Mac menu bar panel's word tiles overlap the XP line.
 3. Undertale is next after Stardew. Reinstall it from Steam when Stardew is done or stuck.
@@ -49,5 +53,5 @@ GitHub Actions has been stopped since 2026-10-26 by an account billing limit, wh
 
 Duolingo math restart prompt:
 ```
-/loop fix duke's match-the-pairs blocker (scripts/math-stuck/match-the-pairs.json), make sure he is on the math track with auto-switching off, then keep Duolingo math moving until it is 100%. Read docs/LOOP-HANDOFF.md first.
+/loop check duke's Duolingo math and keep it moving until it is 100%. Read docs/LOOP-HANDOFF.md first. Taper off as usage runs out.
 ```
