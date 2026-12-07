@@ -733,7 +733,9 @@ const startMathNode = async () => {
         await page.goto('https://www.duolingo.com/lesson', { waitUntil: 'domcontentloaded' });
         await page.waitForSelector('[data-test^="challenge "]', { timeout: 10000 }); await sleep(400);
         await inject(); return true; }
-      await page.getByText(/^start \+\d+ xp$/i).first().click({ timeout: 4000 });
+      const go = page.getByText(/^start \+\d+ xp$/i).first();
+      await go.waitFor({ state: 'attached', timeout: 4000 });
+      await go.evaluate(e => (e.closest('a,button') || e).click());   // a mouse click times out on Match Madness nodes
       await page.waitForSelector('[data-test^="challenge "]', { timeout: 10000 }); await sleep(400);
       await inject(); return true;
     }
