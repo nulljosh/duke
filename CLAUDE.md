@@ -102,13 +102,12 @@ click and never actually solves anything. When `autoLesson()` bails with
 `needdrag`, `__duo.pendingDrag()` exposes the plan's `{from, to}` (page CSS
 px — `plan()` already resolves iframe-local rects to page space) and
 `run.mjs` performs a real held Playwright drag, then calls `autoLesson()`
-again (up to 3 times). Duolingo's token-bank/slider widgets never worked
-with synthetic pointer events (`dragSynth()`/`dragXY()` — still true, still
-a dead end, don't re-try it); a real mouse does. One shape it still can't
-answer: `kind:'tokenslots'` (`from`/`to` both `[0,0]`) is a sentinel for a
-*multi*-token drag sequence `autoDrag()` drives internally via `dragXY()` —
-that's the same broken synthetic-event path, just called from inside the
-solver instead of by the runner, so a single external drag can't help it.
+again (up to 3 times). Synthetic pointer events (`dragSynth()`) never worked on
+the token-bank/slider widgets, don't re-try them. Since 2026-12-06 `dragXY()`
+calls `__realDrag`, Playwright's real mouse lent to the page by `run.mjs`, so
+multi-token drags (`kind:'tokenslots'`) work from inside the solver. A failed
+lesson saves the widget's data and a screenshot to `scripts/math-stuck/`. Read
+that before writing a new solver.
 After 3 failed drags (or 3 stuck strikes on a non-drag widget), `run.mjs`
 skips the question and, if the level is still stuck, jumps to a different
 level via the `/lesson` tree-walker (`localStorage.treeCursor`) instead of

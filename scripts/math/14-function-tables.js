@@ -214,22 +214,10 @@ window.__duo.RULES.splice(2, 0, ['solveRatio', /ratio of change|change in y to c
 // grab point, so compute nothing up front: nudge, re-read \duodisplay's SECOND
 // argument (the live state — the first is not the answer), and calibrate.
 Object.assign(window.__duo, {
+  // from/to are page CSS px. Duolingo ignores synthetic pointer events here, so
+  // run.mjs lends its real Playwright mouse as __realDrag.
   async dragXY(el, f, from, to) {
-    const d = f.contentDocument, fr = f.getBoundingClientRect(), W = f.contentWindow;
-    const P = W.PointerEvent, M = W.MouseEvent;
-    const fire = (tg, ty, x, y, C, b) => tg.dispatchEvent(new C(ty, {
-      bubbles: true, cancelable: true, composed: true, view: W,
-      pointerId: 1, pointerType: 'mouse', isPrimary: true, button: 0, buttons: b,
-      clientX: x - fr.left, clientY: y - fr.top, screenX: x, screenY: y }));
-    fire(el, 'pointerover', from[0], from[1], P, 0); fire(el, 'pointerenter', from[0], from[1], P, 0);
-    fire(el, 'pointerdown', from[0], from[1], P, 1); fire(el, 'mousedown', from[0], from[1], M, 1);
-    for (let i = 1; i <= 14; i++) {
-      const x = from[0] + (to[0] - from[0]) * i / 14, y = from[1] + (to[1] - from[1]) * i / 14;
-      fire(el, 'pointermove', x, y, P, 1); fire(d, 'pointermove', x, y, P, 1);
-      fire(el, 'mousemove', x, y, M, 1); fire(d, 'mousemove', x, y, M, 1);
-      await this.sleep(24);
-    }
-    fire(el, 'pointerup', to[0], to[1], P, 0); fire(el, 'mouseup', to[0], to[1], M, 0);
+    await window.__realDrag(from, to);
     await this.sleep(430); return true;
   },
 

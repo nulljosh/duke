@@ -392,6 +392,31 @@ try {
 let page = ctx.pages()[0] || await ctx.newPage();
 const stockfish = makeEngine();
 // ponytail: exposeFunction survives navigations, so once per page is enough.
+// On the context, not the page: survives a reopened page and a live /switch to math.
+const realDrag = async (from, to) => {
+  await page.mouse.move(from[0], from[1]); await page.mouse.down(); await sleep(120);
+  await page.mouse.move(to[0], to[1], { steps: 15 }); await sleep(120); await page.mouse.up();
+};
+await page.context().exposeFunction('__realDrag', realDrag);
+// A math widget nothing could answer leaves its data and a picture in math-stuck/,
+// one per instruction, so the next solver is written from the real shape.
+const saveStuck = async () => {
+  const d = await page.evaluate(() => {
+    const D = window.__duo, t = f => { try { return f(); } catch (e) { return 'ERR ' + e; } };
+    const f = t(() => D.widgetFrame());
+    const w = f && f.contentWindow;
+    return {
+      instruction: t(() => D.curInstruction()), prompt: t(() => D.promptLatex()), blob: t(() => D.curBlob()),
+      out: t(() => w && w.getOutputVariables()), diagram: t(() => w && w.mathDiagram && Object.keys(w.mathDiagram)),
+      entries: t(() => D.diagram().M.entries), tokens: t(() => D.bankTokens().map(o => o.t)), plan: t(() => D.plan()),
+    };
+  }).catch(e => ({ err: String(e) }));
+  const dir = path.join(D, 'math-stuck'); fs.mkdirSync(dir, { recursive: true });
+  const name = String(d.instruction || 'unknown').toLowerCase().replace(/[^a-z]+/g, '-').slice(0, 60) || 'unknown';
+  fs.writeFileSync(path.join(dir, name + '.json'), JSON.stringify(d, null, 1));
+  await page.screenshot({ path: path.join(dir, name + '.png') }).catch(() => {});
+  return name;
+};
 if (isChessTrack) await page.exposeFunction('__sf', fen => stockfish.bestMove(fen)).catch(() => {});
 
 const inject = async () => {
@@ -931,14 +956,14 @@ while (true) {
         // dead end). Nothing to click here; go straight to skip/advance.
         if (!plan || (plan.from[0] === 0 && plan.from[1] === 0 && plan.to[0] === 0 && plan.to[1] === 0)) break;
         drags++;
-        await page.mouse.move(plan.from[0], plan.from[1]); await page.mouse.down(); await sleep(120);
-        await page.mouse.move(plan.to[0], plan.to[1], { steps: 15 }); await sleep(120); await page.mouse.up();
+        await realDrag(plan.from, plan.to);
         await sleep(800);
         log({ ev: 'math-drag', plan, attempt: drags });
         r = await runAutoLesson();
       }
       if (!r.ok) { log({ ev: 'math-err', err: r.err }); break; }
       log({ ev: 'math', res: r.res, drags });
+      if (r.res && !r.res.ok) log({ ev: 'math-stuck', name: await saveStuck().catch(e => String(e)) });
       if (r.res && r.res.ok) { S.lessons++; bumpCycleCount(); saveState(); }   // only a real 'lessondone' counts
       // ponytail: this used to process.exit(0). That was survivable while the
       // solver was broken and never lost a heart; now that it answers for real
