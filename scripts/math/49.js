@@ -175,9 +175,36 @@ window.__duo.solveMatchPairs = async function () {
   }
   return clicked > 0;
 };
+// expressionBuild: fill the slots from a tile bank ("Show the ratio of the parts").
+// The grader lists the accepted orders as indices into the widget's own `tokens`
+// array; the bank on screen is shuffled, so match tiles by their text.
+window.__duo.solveExpressionBuild = async function () {
+  const f = this.widgetFrame(), b = this.curBlob(); if (!f || !b) return false;
+  const w = f.contentWindow, M = w.mathDiagram;
+  if (!M || !M.entries || !M.cellElements || !M.entries.every(e => e === null)) return false;
+  const order = [...String(b.grading_function).matchAll(/JSON\.stringify\((\[[\d,\s]*\])\)/g)]
+    .map(m => JSON.parse(m[1])).find(o => o.length === M.entries.length);
+  if (!order) return false;
+  let tokens; try { tokens = w.eval('tokens'); } catch (e) { return false; }
+  const text = html => { const el = document.createElement('div'); el.innerHTML = String(html); return this.ascii(el.textContent).replace(/\s/g, ''); };
+  const centre = el => { const r = el.getBoundingClientRect(), fr = f.getBoundingClientRect();
+    return [Math.round(fr.left + r.left + r.width / 2), Math.round(fr.top + r.top + r.height / 2)]; };
+  const used = new Set();
+  for (let i = 0; i < order.length; i++) {
+    const want = text(tokens[order[i]]);
+    const tile = [...M.tokenBank.tokenSlots].map(s => s.__token).find(t => t && !used.has(t) && this.ascii(t.textContent).replace(/\s/g, '') === want);
+    if (!tile) return false;
+    used.add(tile);
+    await this.dragXY(tile, f, centre(tile), centre(M.cellElements[i]));
+    if (M.entries[i] === null) return false;
+  }
+  const r = this.grader()(w.getOutputVariables());
+  return Array.isArray(r) && r[0] === true;
+};
 (function () {
   const base = window.__duo.autoDrag;
   window.__duo.autoDrag = async function () {
+    if (await this.solveExpressionBuild()) return true;
     if (/match the pairs/i.test(this.curInstruction() || '') && await this.solveMatchPairs()) return true;
     return await base.call(this);
   };
