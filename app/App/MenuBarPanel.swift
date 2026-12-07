@@ -193,6 +193,10 @@ struct MenuBarPanel: View {
                     }
                 }
 
+                Button { NSApp.activate(ignoringOtherApps: true); openWindow(id: "live") } label: {
+                    Text("Watch live").frame(maxWidth: .infinity)
+                }
+
                 HStack {
                     Button("Games…") { openWindow(id: "games") }
                     Button("Settings…") { openSettingsWindow() }

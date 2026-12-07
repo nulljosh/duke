@@ -42,6 +42,8 @@ struct DukeStatusApp: App {
         // At login launchd passes --login: close the window the scene opens, stay in the menu bar.
         Window("Duke", id: "games") { GamesView().background(LoginCloser()) }
             .defaultSize(width: 860, height: 560)
+        Window("Duke Live", id: "live") { LiveView() }
+            .defaultSize(width: 720, height: 560)
 
         MenuBarExtra {
             MenuBarPanel()
