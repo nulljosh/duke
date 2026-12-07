@@ -695,10 +695,33 @@ const gotoTreeTarget = async (tgt) => {
   await sleep(6000); await inject();
   return hasChallenge();
 };
+// "Jump here?" under a math topic is not a test: it opens the next unfinished
+// topic, and /lesson serves that one from then on.
+// A fresh /learn always opens on the first unfinished topic, so walk one further each time.
+let mathFails = 0, mathHops = 0, mathTopic = 0;
+const nextMathTopic = async () => {
+  try {
+    await page.goto('https://www.duolingo.com/learn', { waitUntil: 'domcontentloaded' });
+    const btn = page.getByRole('button', { name: /^jump here\?$/i }).first();
+    let topic = null;
+    for (let i = 0; i <= mathTopic; i++) {
+      const more = await btn.waitFor({ timeout: 10000 }).then(() => true, () => false);
+      if (!more) { mathTopic = -1; break; }   // end of the list: the next hop starts over
+      topic = await btn.evaluate(b => (b.parentElement.querySelector('h2') || b).innerText.trim());
+      await btn.click({ timeout: 5000 });
+      await sleep(1500);
+    }
+    mathTopic++;
+    return topic;
+  } catch (e) { return null; }
+};
 // Open /lesson, falling back to clicking the START node by text on /learn.
 const openLesson = async () => {
   await page.goto('https://www.duolingo.com/lesson', { waitUntil: 'domcontentloaded' });
-  await sleep(5000); await inject();
+  // math only: go as soon as the first question shows, 5s at most
+  if (isMath) { await page.waitForSelector('[data-test^="challenge "]', { timeout: 5000 }).catch(() => {}); await sleep(400); }
+  else await sleep(5000);
+  await inject();
   // ponytail: /lesson resumes whatever session is ALREADY open server-side,
   // regardless of the course just PATCHed — including on a cold process start,
   // not just a live /switch (that path already had its own quit sequence, this
@@ -975,32 +998,14 @@ while (true) {
         await sleep(20 * 60e3);
         break;
       }
-      // Still stuck after 3 drags (or no drag plan at all, or 3 strikes on a
-      // non-drag widget): skip the question, and if the level is still stuck,
-      // quit so /lesson's tree-walker fallback advances treeCursor to a new level.
-      if (r.res && !r.res.ok && (drags >= 3 || r.res.stuck >= 3)) {
-        log({ ev: 'math-skip', next: r.res.next, drags, stuck: r.res.stuck });
-        await page.evaluate(() => { const s = document.querySelector('[data-test="player-skip"]'); s && s.click(); }).catch(() => {});
-        await sleep(1000);
-        if (r.res.stuck >= 3) {
-          await page.evaluate(() => { const q = document.querySelector('[data-test="quit-button"]'); q && q.click(); }).catch(() => {});
-          await sleep(1000);
-          await page.evaluate(() => { const y = document.querySelector('[data-test="notification-drawer-no-thanks-button"]') || [...document.querySelectorAll('button')].find(b => /END SESSION|QUIT/i.test(b.innerText)); y && y.click(); }).catch(() => {});
-          await sleep(1500);
-          // /lesson would just re-serve the same stuck level — jump by URL instead,
-          // and reset duoAuto's unit/level so autoLesson's own bookkeeping matches.
-          await page.goto('https://www.duolingo.com/learn', { waitUntil: 'domcontentloaded' }); await sleep(3000);
-          const tgt = await pickTreeTarget();
-          if (tgt) {
-            await gotoTreeTarget(tgt);
-            await page.evaluate((t) => {
-              const st = JSON.parse(localStorage.getItem('duoAuto') || 'null') || { running: true, log: [], skipped: [] };
-              st.unit = t[0]; st.level = t[1]; st.stuck = 0;
-              localStorage.setItem('duoAuto', JSON.stringify(st));
-            }, tgt).catch(() => {});
-            log({ ev: 'math-advance', tgt });
-          }
-        }
+      // Two misses in a row: leave this topic for the next unfinished one. Math
+      // topics are all open at once, so a question nothing can solve should cost
+      // one topic, not the track. A full lap with no pass falls to the stall guard.
+      if (r.res && r.res.ok) mathFails = mathHops = 0;
+      else if (++mathFails >= 2 && mathHops < 90) {
+        const topic = await nextMathTopic();
+        log({ ev: 'math-hop', topic, hops: ++mathHops });
+        if (topic) { mathFails = 0; unproductiveCycles = -1; forceQuitOnOpen = true; }   // -1: this cycle still counts itself below
       }
       break;   // one autoLesson() call is roughly one lesson; reopen and re-inject after every one
     }

@@ -23,6 +23,8 @@ window.__duo.run2 = async function (n) {
     if (n0 && /CONTINUE/i.test(n0.innerText || '')) { this.tap(n0); await this.sleep(1400); continue; }
 
     let r = this.read();
+    // a gap between two questions looks like the end too: look twice, in real ms
+    if (!r.type) { await new Promise(z => setTimeout(z, 1500)); r = this.read(); }
     if (!r.type) { this.S.log.push('lessondone'); break; }
     if (this.plan()) { this.S.log.push('needdrag'); break; }
     if (!r.choices.length && !r.input) { await this.sleep(900); r = this.read(); }

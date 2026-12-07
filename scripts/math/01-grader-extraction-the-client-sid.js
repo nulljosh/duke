@@ -1,7 +1,8 @@
 // Injected into the Duolingo lesson tab via javascript_tool. Read the question
 // as text, click by selector. Screenshots only for the visual types (see SKILL.md).
 window.__duo = {
-  sleep: ms => new Promise(r => setTimeout(r, ms)),
+  // ponytail: one speed knob for every wait in the math solver. 1 is the old pace; raise it if answers start landing mid-animation.
+  sleep: ms => new Promise(r => setTimeout(r, ms * 0.6)),
 
   // Math "blob" challenges render in a SAME-ORIGIN iframe. Everything else is
   // in the top document. frame() returns whichever holds the challenge.

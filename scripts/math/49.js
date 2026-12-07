@@ -178,24 +178,32 @@ window.__duo.solveMatchPairs = async function () {
 // expressionBuild: fill the slots from a tile bank ("Show the ratio of the parts").
 // The grader lists the accepted orders as indices into the widget's own `tokens`
 // array; the bank on screen is shuffled, so match tiles by their text.
+// Factor trees ("Multiply to fill in the blanks") list a 1-based tree slot per
+// token instead, 0 for a tile that stays in the bank.
 window.__duo.solveExpressionBuild = async function () {
   const f = this.widgetFrame(), b = this.curBlob(); if (!f || !b) return false;
   const w = f.contentWindow, M = w.mathDiagram;
-  if (!M || !M.entries || !M.cellElements || !M.entries.every(e => e === null)) return false;
-  const order = [...String(b.grading_function).matchAll(/JSON\.stringify\((\[[\d,\s]*\])\)/g)]
-    .map(m => JSON.parse(m[1])).find(o => o.length === M.entries.length);
+  if (!M || !M.entries || !M.cellElements || !M.tokenBank) return false;
+  const orders = [...String(b.grading_function).matchAll(/JSON\.stringify\((\[[\d,\s]*\])\)/g)]
+    .map(m => JSON.parse(m[1]));
+  const tree = /tokenTreeIndices/.test(b.grading_function);
+  let tokens; try { tokens = w.eval(tree ? 'originalTokens' : 'tokens'); } catch (e) { return false; }
+  const order = orders.find(o => o.length === (tree ? tokens : M.entries).length);
   if (!order) return false;
-  let tokens; try { tokens = w.eval('tokens'); } catch (e) { return false; }
+  const drops = tree ? order.map((n, k) => [k, n - 1]).filter(d => d[1] >= 0) : order.map((k, i) => [k, i]);
+  if (!drops.length || drops.some(d => M.entries[d[1]] !== null || !M.cellElements[d[1]])) return false;
   const text = html => { const el = document.createElement('div'); el.innerHTML = String(html); return this.ascii(el.textContent).replace(/\s/g, ''); };
   const centre = el => { const r = el.getBoundingClientRect(), fr = f.getBoundingClientRect();
     return [Math.round(fr.left + r.left + r.width / 2), Math.round(fr.top + r.top + r.height / 2)]; };
   const used = new Set();
-  for (let i = 0; i < order.length; i++) {
-    const want = text(tokens[order[i]]);
+  for (const [k, i] of drops) {
+    const want = text(tokens[k]);
     const tile = [...M.tokenBank.tokenSlots].map(s => s.__token).find(t => t && !used.has(t) && this.ascii(t.textContent).replace(/\s/g, '') === want);
     if (!tile) return false;
     used.add(tile);
     await this.dragXY(tile, f, centre(tile), centre(M.cellElements[i]));
+    // the model fills only after the drop animation
+    for (let t = 0; t < 15 && M.entries[i] === null; t++) await new Promise(z => setTimeout(z, 100));
     if (M.entries[i] === null) return false;
   }
   const r = this.grader()(w.getOutputVariables());
