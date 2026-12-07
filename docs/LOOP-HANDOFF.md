@@ -16,7 +16,7 @@ Stardew is new on this Mac. The LaCie drive left on 2026-11-29 (with Joshua's da
 
 ## Duolingo math (Duke, 2026-12-07, 01:55) - THE LIVE LOOP
 Joshua's ask: focus on math until it is done, then suggest what is next. Duke plays on his own, the session only watches and fixes.
-- 5,472 of 6,259 levels at 01:52, 787 left. A passed lesson is one level only when it pays 20 XP (5 XP is a replay), so `bench.mjs` overcounts. Every grade is done (721 of 721 units). What is left is the Topics tab, 66 of 148 done, which is what the phone shows. Phone and web are the same progress.
+- 5,478 of 6,259 levels at 01:57, 781 left. Both app windows show levels an hour and time left once he has run about 5 minutes. A 5 XP lesson is a replay and not a level, so `bench.mjs` overcounts. Every grade is done (721 of 721 units). What is left is the Topics tab, 66 of 148 done, which is what the phone shows. Phone and web are the same progress.
 - Estimate: early to mid afternoon on 2026-12-07, later if new question types jam him.
 - Tapered at 79% session usage (resets 06:10): hourly checks, no new solver work. The watcher is off. Amphetamine keeps the Mac awake, and Duke runs without Claude.
 - **CHECK FIRST: the chest fix.** An unopened chest makes `/lesson` serve nothing, and one jammed him at 01:53 for 4 tries. `startMathNode()` in `run.mjs` left the page 2s after the click, the likely cause. Since about 01:58 it stays up to 14s until the next node says START and taps again if needed. Not seen on a real chest yet: look for `"ev":"math-chest","cleared":true` in `scripts/log.jsonl`. If `cleared` is false, see `scripts/open-fail-chest.png`.

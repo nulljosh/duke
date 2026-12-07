@@ -111,6 +111,7 @@ extension View {
 }
 
 struct GamesView: View {
+    @Environment(\.openWindow) private var openWindow
     @ObservedObject private var games = Games.shared
     @ObservedObject private var poller = Poller.shared
     @State private var selection: String? = "duolingo"
@@ -164,6 +165,7 @@ struct GamesView: View {
             Text(g.line)
             if isDuolingo, let s = poller.state {
                 Text("\(s.xp.map { "\($0.formatted()) XP" } ?? "") · \(s.streak.map { "\($0) day streak" } ?? "")").foregroundStyle(.secondary)
+                if let p = s.progress { CourseProgressView(state: s, progress: p).frame(maxWidth: 560) }
             }
             if !installed {
                 Label(g.steam != nil ? "Not installed. Steam installs it." : "Needs your ROM at \(g.rom ?? "")", systemImage: "arrow.down.circle")
@@ -171,6 +173,7 @@ struct GamesView: View {
             }
             HStack {
                 if running {
+                    if isDuolingo { Button("Watch live") { openWindow(id: "live") }.glassButton(prominent: true).tint(g.tint) }
                     Button("Stop") { games.stop(g) }.glassButton()
                 } else if g.play != nil || isDuolingo {
                     Button("Let Duke play") { games.start(g) }.glassButton(prominent: true).tint(g.tint).disabled(!installed)
