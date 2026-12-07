@@ -317,42 +317,11 @@ window.__duo.bruteForcePairs = async function () {
   }
   return matched ? { pairs: matched } : null;
 };
-// Pair questions that carry their own answer key (Match Madness and friends): the
-// blob lists every left_N / right_N text and the grader accepts N__M pairs. Match
-// by text, and keep going, because a matched tile is replaced by the next one.
-// Returns null when the blob has no key, so the other pair solvers get a turn.
-window.__duo.keyedPairs = async function () {
-  const b = this.curBlob(); if (!b || !/left_/.test(b.grading_function || '')) return null;
-  const norm = s => this.ascii(s).replace(/\\(mathbf|textbf|text|displaystyle)\b/g, '').replace(/[{}\s~]/g, '');
-  const text = {};
-  (function walk(o) { if (!o || typeof o !== 'object') return;
-    if (/^(left|right)_\d+$/.test(o.id || '') && o.child && o.child.value) text[o.id] = norm(o.child.value);
-    Object.values(o).forEach(walk); })(b.onesie);
-  const ok = new Set();
-  for (const m of b.grading_function.matchAll(/"(\d+)__(\d+)"/g)) ok.add(text['left_' + m[1]] + '|' + text['right_' + m[2]]);
-  for (const id in text) if (id.startsWith('left_')) ok.add(text[id] + '|' + text[id.replace('left', 'right')]);
-  const wait = ms => new Promise(r => setTimeout(r, ms));   // real ms: the board animates
-  const all = () => [...document.querySelectorAll('[data-test*="challenge-tap-token"]:not([data-test="challenge-tap-token-text"])')];
-  const key = e => { const a = e.querySelector('annotation'); return norm(a ? a.textContent : e.innerText); };
-  const recent = new Map(), t0 = Date.now(); let n = 0, idle = 0;
-  while (all().length >= 4 && Date.now() - t0 < 180e3 && idle < 25) {
-    const open = all().filter(e => !e.disabled && e.getAttribute('aria-disabled') !== 'true');
-    let hit = null;
-    for (const x of open) for (const y of open) {
-      const k = key(x) + '|' + key(y);
-      if (!hit && x !== y && ok.has(k) && Date.now() - (recent.get(k) || 0) > 1500) hit = [x, y, k];
-    }
-    if (!hit) { idle++; await wait(200); continue; }
-    idle = 0; recent.set(hit[2], Date.now());
-    this.tap(hit[0]); await wait(120);
-    this.tap(hit[1]); await wait(250); n++;
-  }
-  return n ? { pairs: n } : null;
-};
 (function () {
   const base = window.__duo.ineqPairs;
   window.__duo.ineqPairs = async function () {
-    const keyed = await this.keyedPairs(); if (keyed) return keyed;
+    const keyed = await this.keyedPairs();
+    if (keyed) return keyed;
     const solved = () => [...document.querySelectorAll('[data-test*="challenge-tap-token"]:not([data-test="challenge-tap-token-text"])')]
       .filter(e => /_2wryV/.test(String(e.className))).length;
     const before = solved();

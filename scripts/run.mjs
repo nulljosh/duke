@@ -698,7 +698,9 @@ const gotoTreeTarget = async (tgt) => {
 // "Jump here?" under a math topic is not a test: it opens the next unfinished
 // topic, and /lesson serves that one from then on.
 // A fresh /learn always opens on the first unfinished topic, so walk one further each time.
-let mathFails = 0, mathHops = 0, mathTopic = 0;
+let mathFails = 0, mathHops = 0, mathTopic = 0, mathStays = 0;
+// Math with auto-switching off means "finish math": no quest detours, no leaving on a stall.
+const mathPinned = () => isMath && !cycle.enabled;
 const nextMathTopic = async () => {
   try {
     await page.goto('https://www.duolingo.com/learn', { waitUntil: 'domcontentloaded' });
@@ -829,7 +831,7 @@ while (true) {
     streakWarnedDay = localDay();
     log({ ev: 'streak-risk', track });
     const lang = pickLanguage();
-    if (CORE_TRACKS.includes(track) && lang) pendingTrack = lang;
+    if (CORE_TRACKS.includes(track) && lang) { questDetour = { from: track, to: lang }; pendingTrack = lang; }   // the quest check brings us back
   }
   if (!pendingTrack && cycleDue()) { pendingTrack = nextInRotation(track); cycle.lastAt = Date.now(); cycle.sinceCount = 0; saveCycle(); }
   if (pendingTrack && pendingTrack !== track) {
@@ -1253,7 +1255,7 @@ while (true) {
   if (gainedXp) { S.lessons++; bumpCycleCount(); }
   saveState();
   log({ ev: 'lesson-end', xp: S.xp, gainedXp, kinds });
-  if (gainedXp || S.puzzles + S.matches > workBefore) unproductiveCycles = 0;
+  if (gainedXp || S.puzzles + S.matches > workBefore) unproductiveCycles = mathStays = 0;
   else unproductiveCycles++;
   const action = stallAction(unproductiveCycles);
   if (action === 'reset') {
@@ -1261,6 +1263,12 @@ while (true) {
     forceQuitOnOpen = true;   // dump whatever session keeps getting resumed
     await page.goto('https://www.duolingo.com/learn', { waitUntil: 'domcontentloaded' }).catch(() => {});
     await sleep(2000);
+  } else if (action === 'switch' && mathPinned() && mathStays < 6) {
+    // Leaving would strand math for good: nothing switches back. Wait out a hiccup and start
+    // another lap of the topics; six of those with no XP means it is really broken, so go earn elsewhere.
+    log({ ev: 'stalled', cycles: unproductiveCycles, action: 'stay', track, stays: ++mathStays });
+    unproductiveCycles = mathHops = 0;
+    await sleep(2 * 60e3);
   } else if (action === 'switch') {
     log({ ev: 'stalled', cycles: unproductiveCycles, action, track });
     markStalled(track);   // stop balance handing it straight back, this run or the next
@@ -1320,7 +1328,7 @@ while (true) {
         if (!open && mark.questsDay !== localDay()) { mark.questsDay = localDay(); milestone('daily-quests', quests.length, { day: localDay() }); }
         if (questStalled(quests, lastQuestKey)) {
           if (!CORE_TRACKS.includes(track)) questDeadKey = key;   // a language course did not move it either
-          else if (key !== questDeadKey) {
+          else if (key !== questDeadKey && !mathPinned()) {
             const lang = pickLanguage();
             if (lang) { questDetour = { from: track, to: lang }; pendingTrack = lang; lastBalanceSwitchAt = Date.now(); log({ ev: 'quest-focus', from: track, track: lang }); }
           }

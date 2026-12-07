@@ -2,7 +2,17 @@
 // as text, click by selector. Screenshots only for the visual types (see SKILL.md).
 window.__duo = {
   // ponytail: one speed knob for every wait in the math solver. 1 is the old pace; raise it if answers start landing mid-animation.
-  sleep: ms => { const w = window.__waits ||= {}; w[ms] = (w[ms] || 0) + 1; return new Promise(r => setTimeout(r, ms * 0.4)); },
+  // The 1400 after pressing CHECK ends as soon as the verdict and its CONTINUE are up. After CONTINUE it runs in full, the next widget needs it.
+  sleep: async ms => {
+    const w = window.__waits ||= {}; w[ms] = (w[ms] || 0) + 1;
+    const end = Date.now() + ms * 0.4, pause = t => new Promise(r => setTimeout(r, t));
+    if (ms !== 1400 || window.__blameAtTap !== false) return pause(ms * 0.4);
+    while (Date.now() < end) {
+      const n = document.querySelector('[data-test="player-next"]');
+      if (document.querySelector('[data-test^="blame"]') && n && /CONTINUE/i.test(n.innerText)) return pause(60);
+      await pause(30);
+    }
+  },
 
   // Math "blob" challenges render in a SAME-ORIGIN iframe. Everything else is
   // in the top document. frame() returns whichever holds the challenge.

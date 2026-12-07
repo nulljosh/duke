@@ -46,6 +46,7 @@ Object.assign(window.__duo, {
   const base = window.__duo.tap;
   window.__duo.tap = function (el) {
     if (!el) return false;
+    window.__blameAtTap = !!document.querySelector('[data-test^="blame"]');   // sleep() reads this
     if (el.tagName === 'BUTTON' && typeof el.click === 'function') { el.click(); return true; }
     return base.call(this, el);
   };

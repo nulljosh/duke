@@ -111,7 +111,10 @@ that before writing a new solver.
 Two failed lessons in a row and `run.mjs` hops to the next unfinished math topic
 (`nextMathTopic()`, the "Jump here?" button, which is not a test). Every wait in
 the solver goes through one speed knob, `sleep` in `math/01-*.js` (0.4 since
-2026-12-06). It loads fresh each lesson, so `math/` edits need no restart.
+2026-12-06). It loads fresh each lesson, so `math/` edits need no restart. The one exception is
+`keyedPairs()` (`math/21b-*.js`), which uses real milliseconds because the pair
+board animates at its own pace: faster taps get dropped. With auto-switching off,
+math is pinned (`mathPinned()`): no quest detours, and a stall starts another lap.
 
 ## The one rule that matters: don't stack wrappers
 
