@@ -28,7 +28,7 @@ is roughly 1.8k points, about 570k more XP, so the end lands near 1M XP.
 | Average course 50% | bench.mjs | 10 days |
 | 750k XP | total XP | 3 weeks |
 | Average course 75% | bench.mjs | 19 days |
-| Math at 100% | 87.2%, 799 levels left as of 2026-12-07 01:33. Grades 721 of 721 units, Topics 66 of 148 | about 11 hours at 74 levels an hour (only 4 lessons measured after the speed fix) |
+| Math at 100% | about 87%, 5,460 of 6,259 levels done, 799 left at 2026-12-07 01:34. Match-the-pairs solved (pictures too), lessons 21 to 40 seconds. Not finished | around noon today at this pace, if no new question type jams it |
 | Every tracked course at 100% | bench.mjs | 27 days |
 | 1M XP | total XP | about 5 weeks |
 
