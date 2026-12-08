@@ -176,3 +176,7 @@ Finished items moved to docs/ROADMAP-DONE.md.
 ## Mac app gaps (compared with Flighty, Parcel, GameTrack, Timery, 2026-12-07)
 - [ ] Games list: long lines cut off, and the empty space under the card could show recent lessons (M)
 - [ ] Settings and light mode not checked yet (S)
+
+## Ingested 2026-12-08
+- [ ] Landing page images are broken links.
+- [ ] Add a GitHub link / source to the landing footer.
