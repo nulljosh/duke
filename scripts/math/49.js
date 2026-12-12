@@ -188,17 +188,31 @@ window.__duo.solveExpressionBuild = async function () {
     .map(m => JSON.parse(m[1]));
   const tree = /tokenTreeIndices/.test(b.grading_function);
   let tokens; try { tokens = w.eval(tree ? 'originalTokens' : 'tokens'); } catch (e) { return false; }
-  const order = orders.find(o => o.length === (tree ? tokens : M.entries).length);
+  let order = orders.find(o => o.length === (tree ? tokens : M.entries).length);
+  // ponytail: graders that compare term objects ("Create the inverse relation") list
+  // no indices, so try every ordered pick of tokens against the grader itself.
+  // nPk with tokens <= 10, slots <= 5 is at most 30k calls; past that, add a smarter search.
+  if (!order && !tree && tokens.length <= 10 && M.entries.length <= 5) {
+    const grade = this.grader(), key = Object.keys(w.getOutputVariables() || {})[0], n = M.entries.length;
+    const ok = pre => { try { return this.gOk(grade({ [key]: pre.map(k => tokens[k]) })); } catch (e) { return false; } };
+    const go = pre => { if (pre.length === n) return ok(pre) ? pre : null;
+      for (let k = 0; k < tokens.length; k++) if (!pre.includes(k)) { const r = go(pre.concat(k)); if (r) return r; } return null; };
+    if (grade && key) order = go([]);
+  }
   if (!order) return false;
   const drops = tree ? order.map((n, k) => [k, n - 1]).filter(d => d[1] >= 0) : order.map((k, i) => [k, i]);
   if (!drops.length || drops.some(d => M.entries[d[1]] !== null || !M.cellElements[d[1]])) return false;
-  const text = html => { const el = document.createElement('div'); el.innerHTML = String(html); return this.ascii(el.textContent).replace(/\s/g, ''); };
+  const norm = t => this.ascii(t).replace(/[\u2212\u2013]/g, '-').replace(/\s/g, '');
+  // term tokens are {coefficient, variable, power}; the tile shows them as "3y2"
+  const text = tok => { if (tok && typeof tok === 'object') { const c = tok.coefficient, v = tok.variable || '', p = tok.power;
+      return norm((v && c === 1 ? '' : v && c === -1 ? '-' : String(c)) + v + (v && p !== 1 ? p : '')); }
+    const el = document.createElement('div'); el.innerHTML = String(tok); return norm(el.textContent); };
   const centre = el => { const r = el.getBoundingClientRect(), fr = f.getBoundingClientRect();
     return [Math.round(fr.left + r.left + r.width / 2), Math.round(fr.top + r.top + r.height / 2)]; };
   const used = new Set();
   for (const [k, i] of drops) {
     const want = text(tokens[k]);
-    const tile = [...M.tokenBank.tokenSlots].map(s => s.__token).find(t => t && !used.has(t) && this.ascii(t.textContent).replace(/\s/g, '') === want);
+    const tile = [...M.tokenBank.tokenSlots].map(s => s.__token).find(t => t && !used.has(t) && norm(t.textContent) === want);
     if (!tile) return false;
     used.add(tile);
     await this.dragXY(tile, f, centre(tile), centre(M.cellElements[i]));
@@ -206,8 +220,7 @@ window.__duo.solveExpressionBuild = async function () {
     for (let t = 0; t < 15 && M.entries[i] === null; t++) await new Promise(z => setTimeout(z, 100));
     if (M.entries[i] === null) return false;
   }
-  const r = this.grader()(w.getOutputVariables());
-  return Array.isArray(r) && r[0] === true;
+  return this.gOk(this.grader()(w.getOutputVariables()));
 };
 (function () {
   const base = window.__duo.autoDrag;
