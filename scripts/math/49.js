@@ -226,6 +226,7 @@ window.__duo.solveExpressionBuild = async function () {
   const base = window.__duo.autoDrag;
   window.__duo.autoDrag = async function () {
     if (await this.solveExpressionBuild()) return true;
+    if (await this.solveGraderPoint()) return true;
     if (/match the pairs/i.test(this.curInstruction() || '') && await this.solveMatchPairs()) return true;
     return await base.call(this);
   };
