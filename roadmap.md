@@ -180,3 +180,6 @@ Finished items moved to docs/ROADMAP-DONE.md.
 ## Ingested 2026-12-08
 - [ ] Landing page images are broken links.
 - [ ] Add a GitHub link / source to the landing footer.
+
+## Ingested 2026-12-13
+- [ ] (Note "Duke": "Duolingo, remaining iOS") Math topics still short in the iPhone app's Topics tab, 2026-12-12: Arithmetic 2 11/17, Geometry 23/30, Algebra 13/23, Algebraic Graphing 21/36, Statistics 8/17. Done: Arithmetic 1 19/19, Measurement 5/5, Calculus 10/10. The list scrolls on below Calculus, so there may be more. Screenshot: `notes/attachments/2026-12-13/24081-1.png`. Question: does the web runner's math course count toward these, or are they iOS only?
