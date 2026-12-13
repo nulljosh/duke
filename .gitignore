@@ -38,6 +38,5 @@ games/pikmin/shots/
 games/pikmin/mem.json
 games/pikmin/*.log
 games/pikmin/wincap
-web/xp.svg
 scripts/*.jsonl.gz
 scripts/math-stuck/

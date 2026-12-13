@@ -32,7 +32,7 @@ grid = "".join(
     for v in range(0, top + 1, 500000) if v
 )
 months = ""
-for m in (10, 11):
+for m in (10, 11, 12):
     t = datetime(2026, m, 1).astimezone().timestamp()
     if t0 <= t <= t1:
         months += f'<text x="{X(t):.1f}" y="{H - 12}" class="s" text-anchor="middle">{datetime.fromtimestamp(t):%b 1}</text>'

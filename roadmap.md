@@ -178,7 +178,7 @@ Finished items moved to docs/ROADMAP-DONE.md.
 - [ ] Settings and light mode not checked yet (S)
 
 ## Ingested 2026-12-08
-- [ ] Landing page images are broken links.
+- [x] Landing page images are broken links. Fixed 2026-12-13: the XP chart was gitignored, so CI deployed without it. It is committed now; `deploy.sh` still redraws it from the log on the Mac.
 - [ ] Add a GitHub link / source to the landing footer.
 
 ## Ingested 2026-12-13
