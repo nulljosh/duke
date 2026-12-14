@@ -10,6 +10,14 @@ It reads each question's answer out of the page's own React state and clicks it.
 
 Automating Duolingo is against their terms and can get an account banned. This is a personal study, not a product.
 
+## Duolingo progress
+
+<img src="progress.svg" width="760" alt="Completion of every Duolingo course">
+
+<img src="timeline.svg" width="760" alt="Duolingo XP since August">
+
+Redraw both with the runner stopped: `node scripts/snapshot.mjs && python3 scripts/coursecharts.py`.
+
 ## Features
 
 - Plays every language course, math, and chess puzzles and bot matches.

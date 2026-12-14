@@ -347,6 +347,8 @@ if (canSpeak && !fs.existsSync(VOICE_WAV)) await synthSpeech('placeholder').catc
 const launch = () => chromium.launchPersistentContext(path.join(D, '.pw-profile'), launchOpts);
 const launchOpts = {
   headless: true, viewport: { width: 1400, height: 900 },
+  bypassCSP: true,   // addScriptTag throws on ANY CSP notice while it loads, and math pages trip one on a KaTeX font
+  channel: process.env.DUKE_CHANNEL || undefined, // macOS 13: bundled Chromium won't run, use DUKE_CHANNEL=chrome
   args: [
     '--disable-background-timer-throttling',
     '--mute-audio',   // lessons read words aloud; the runner never needs to be heard (Joshua, 2026-10-25)

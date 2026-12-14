@@ -17,6 +17,7 @@ const PROFILE = path.join(D, '.pw-profile');
 
 const ctx = await chromium.launchPersistentContext(PROFILE, {
   headless: false,
+  channel: process.env.DUKE_CHANNEL || undefined, // same browser as run.mjs, or the cookie can't be read back
   viewport: { width: 1280, height: 900 },
 });
 const page = ctx.pages()[0] || await ctx.newPage();
