@@ -14,7 +14,16 @@ Stardew is new on this Mac. The LaCie drive left on 2026-11-29 (with Joshua's da
 - **Pokemon Sapphire** is parked in Granite Cave (`states/parked.ss`). Its ROM was on the LaCie, so reinstall only when it comes up.
 - **FEZ** is beaten; the New Game+ max-out is parked. **Oxygen Not Included** is parked at colony 7, cycle 24.
 
-## Duolingo math (Duke, 2026-12-07, 01:55) - THE LIVE LOOP
+## Duolingo math on the iMac (2026-12-14, 00:59) - START HERE
+- 6,045 of 6,259 levels, 214 left. The runner now lives on the shared iMac, signed in through `scripts/.pw-profile`. Claude stopped at 99% weekly usage (resets Dec 14, 11:00); the runner was left going.
+- Start it: `cd scripts && DUKE_CHANNEL=chrome nohup caffeinate -is node run.mjs math >> run.out 2>&1 &`. `cycle.json` has `enabled: false`, which pins math.
+- Sign in again: Google refuses Playwright windows. Open plain Chrome on the same profile with `--user-data-dir=<scripts/.pw-profile> --use-mock-keychain`, log in, quit it.
+- 0 of the first 4 lessons passed. Two fixes are in but NOT seen working live: info slides no longer count as a loop (`math/11`), and several draggable points are placed from the grader's answer (`solveGraderPoints`, `math/49b`).
+- Not looked at yet: `scripts/math-stuck/-and-.json`.
+- The iMac was at load 50 to 100 from the Joshua Tree session. Lessons time out more when it is that busy.
+- Charts: stop the runner, then `DUKE_CHANNEL=chrome node scripts/snapshot.mjs && python3 scripts/coursecharts.py`.
+
+## Duolingo math on the Mac mini (2026-12-07, 01:55) - older notes
 Joshua's ask: focus on math until it is done, then suggest what is next. Duke plays on his own, the session only watches and fixes.
 - 5,478 of 6,259 levels at 01:57, 781 left. Both app windows show levels an hour and time left once he has run about 5 minutes. A 5 XP lesson is a replay and not a level, so `bench.mjs` overcounts. Every grade is done (721 of 721 units). What is left is the Topics tab, 66 of 148 done, which is what the phone shows. Phone and web are the same progress.
 - Estimate: early to mid afternoon on 2026-12-07, later if new question types jam him.

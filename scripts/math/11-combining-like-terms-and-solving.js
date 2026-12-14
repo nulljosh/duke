@@ -17,7 +17,7 @@ window.__duo.blame = async function () {
 
 window.__duo.run2 = async function (n) {
   this.S = { running: true, log: [], done: 0 };
-  let miss = 0, info = 0;
+  let miss = 0, info = 0, slide = '';
   for (let i = 0; i < n && this.S.running; i++) {
     const n0 = document.querySelector('[data-test="player-next"]');
     if (n0 && /CONTINUE/i.test(n0.innerText || '')) { this.tap(n0); await this.sleep(1400); continue; }
@@ -43,7 +43,10 @@ window.__duo.run2 = async function (n) {
       if (s && s.ok) { s.idx.forEach(j => this.tap(document.querySelectorAll('[data-test="challenge-choice"]')[j])); acted = true; } }
     else if (r.input) { acted = !!this.typeAnswer(); }
     if (!acted && n0 && !/disabled/i.test(n0.className)) {
-      if (++info >= 3) { this.S.log.push('stuck:info-loop'); break; }
+      // a dialogue adds a line per NEXT, so only an UNCHANGED screen is a loop (several slides in a row are normal)
+      const now = this.promptLatex().join('|');
+      if (now !== slide) { slide = now; info = 0; }
+      if (++info >= 5) { this.S.log.push('stuck:info-loop'); break; }
       this.tap(n0); await this.sleep(1500); this.S.log.push('info'); continue;
     }
     if (!acted) { this.S.log.push('stuck:' + r.type); break; }
