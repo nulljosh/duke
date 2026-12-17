@@ -181,3 +181,6 @@ Finished items moved to docs/ROADMAP-DONE.md.
 
 ## Ingested 2026-12-13
 - [ ] (Note "Duke": "Duolingo, remaining iOS") Math topics still short in the iPhone app's Topics tab, 2026-12-12: Arithmetic 2 11/17, Geometry 23/30, Algebra 13/23, Algebraic Graphing 21/36, Statistics 8/17. Done: Arithmetic 1 19/19, Measurement 5/5, Calculus 10/10. The list scrolls on below Calculus, so there may be more. Screenshot: `notes/attachments/2026-12-13/24081-1.png`. Question: does the web runner's math course count toward these, or are they iOS only?
+
+## Ingested 2026-12-17
+- [ ] (Notes "Duke", three of them) Point Duke at Duolingo until math is finished, driving the iPhone app through iPhone Mirroring, since the mobile app differs from the web one: compare the two. Then ingest it into Patois etc. Topics tab now: Arithmetic 1 19/19, Arithmetic 2 12/17, Geometry 28/30, Algebra 17/23, Algebraic Graphing 26/36, Statistics 12/17, Measurement 5/5, Calculus 10/10; the list continues below the screenshot. Supersedes the 2026-12-12 counts above. (notes/attachments/2026-12-17/24271-1.png)
