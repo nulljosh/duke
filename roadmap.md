@@ -160,7 +160,6 @@ Finished items moved to docs/ROADMAP-DONE.md.
 - [ ] What are we ingesting with Duolingo in Duke? Is it ingested into patois?
 - [ ] Game ports to check: Bioshock 1+2 (see if Infinite ports), Borderlands, Cities Skylines, Cuphead, Towerfall, Spore, Limbo; Windows-only: GTA V (Rockstar account forgotten, any way around it?), Far Cry 3, Destroy All Humans, Skyrim (screenshots notes/attachments/2026-11-29/23502-*.png)
 - [ ] Needs fresh GitHub release
-- [ ] Markdown files need a folder; delete agents.md
 - [ ] macOS UI needs simplification; better Steam integration
   - Answer from the Steam screenshot: BioShock Infinite is 32-bit, current macOS cannot run it (notes/attachments/2026-11-29/23502-1.png). Same for any other 32-bit title; check each before queueing.
 

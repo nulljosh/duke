@@ -6,7 +6,7 @@ cd duke/scripts && npm install
 node --test *.test.mjs
 ```
 
-Read `CLAUDE.md` and `SKILL.md` before touching the solver. They hold the traps that cost the most time.
+Read `CLAUDE.md` and `docs/SKILL.md` before touching the solver. They hold the traps that cost the most time.
 
 Keep the diff to the one thing you are fixing. Match the style of the file you touch. Edit a function in place, never wrap it in another one.
 

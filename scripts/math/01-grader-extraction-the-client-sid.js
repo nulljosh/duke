@@ -1,5 +1,5 @@
 // Injected into the Duolingo lesson tab via javascript_tool. Read the question
-// as text, click by selector. Screenshots only for the visual types (see SKILL.md).
+// as text, click by selector. Screenshots only for the visual types (see docs/SKILL.md).
 window.__duo = {
   // ponytail: one speed knob for every wait in the math solver. 1 is the old pace; raise it if answers start landing mid-animation.
   // The 1400 after pressing CHECK ends as soon as the verdict and its CONTINUE are up. After CONTINUE it runs in full, the next widget needs it.
@@ -64,7 +64,7 @@ window.__duo = {
 
   // DEAD as of 2026-08-31: the tile bank ignores synthetic .click(). This
   // reports fail:null and even enables CHECK, but the slots stay empty.
-  // Use real `computer` clicks at CSS coordinates (see SKILL.md). Kept only
+  // Use real `computer` clicks at CSS coordinates (see docs/SKILL.md). Kept only
   // to read the bank back; do not trust its placements.
   async place(...vals) {
     const d = this.frame();
