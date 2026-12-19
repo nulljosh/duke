@@ -157,7 +157,6 @@ Finished items moved to docs/ROADMAP-DONE.md.
 - [ ] Focus on Duolingo math and chess.
 
 ## Mac app gaps (compared with Flighty, Parcel, GameTrack, Timery, 2026-12-07)
-- [ ] Games window: the empty space under the card could show recent lessons (M)
 - [ ] Light mode and the new Appearance setting not checked by eye on a Mac yet (S)
 
 ## Ingested 2026-12-08
