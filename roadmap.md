@@ -108,7 +108,6 @@ Later or never: reflex platformers (Super Meat Boy, Cuphead, Hotline Miami, Geom
 ## Open
 - [ ] Stardew Valley has no saved frame, so its landing card shows its tile. Save one to `web/shots/stardew.jpg` on the next run.
 - [ ] Brand 2 (board on a breaking wave, 2026-10-26) is live on the landing and the Mac menu bar app. The iPhone and Watch apps need a new build to carry the new icon.
-- [ ] FEZ: beat the 32-cube ending for real from Joshua's 67.6% save (slot 3 copy). Status lives in games/fez/README.md. Then add FEZ to the landing next to Duolingo and Factorio.
 - [ ] Pokemon Sapphire: playing; Twitch pending.
 - [ ] Oxygen Not Included (parked 2026-10-28): win Home Sweet Home (cycle 200, 12 dupes, Great Monument) or the Great Escape, headless through the Duke Bridge. Parked at colony 7, cycle 24; resume in docs/LOOP-HANDOFF.md, rules in games/oni/GUIDE.md. ETA a few days. Don't Starve after it (Steam marked it damaged on 2026-10-05; reinstall first).
 - [ ] Landing refresh once FEZ is beaten: Hermes' layout, styled for video games instead of Greek gods. Photos from FEZ and Factorio, and Duolingo too. Supported games listed: Duolingo, FEZ, Factorio.
@@ -150,14 +149,12 @@ Finished items moved to docs/ROADMAP-DONE.md.
 ## Ingested 2026-11-14
 
 ## Ingested 2026-11-18
-- [ ] Refresh icon. Simplify, fewer tiles.
 - [ ] (2026-11-29) Footer glyph band and landing need more work: restyle the whole landing to the bar of the Plank and Joshua Tree landings (style only, they are not featured on it). Icon refresh goes with it.
 - [ ] Has it been working? Duolingo seems to be racking up XP. Are we ingesting Duolingo info/data? What does Duke do aside from playing the game?
 - [ ] Next game: 'that game that's like among something something, monsters, eight-bit'. We never played through it; Joshua wants to actually watch us play it. (Question: which game is this?)
 
 ## Ingested 2026-11-29
 - [ ] Mac app needs proper icons, generic now; they should match the games
-- [ ] What are we ingesting with Duolingo in Duke? Is it ingested into patois?
 - [ ] Game ports to check: Bioshock 1+2 (see if Infinite ports), Borderlands, Cities Skylines, Cuphead, Towerfall, Spore, Limbo; Windows-only: GTA V (Rockstar account forgotten, any way around it?), Far Cry 3, Destroy All Humans, Skyrim (screenshots notes/attachments/2026-11-29/23502-*.png)
 - [ ] Needs fresh GitHub release
 - [ ] macOS UI needs simplification; better Steam integration
