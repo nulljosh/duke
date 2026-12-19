@@ -131,7 +131,7 @@ struct GamesView: View {
                                 Label {
                                     VStack(alignment: .leading, spacing: 1) {
                                         Text(g.name)
-                                        Text(g.line).font(.caption).foregroundStyle(.secondary).lineLimit(2)
+                                        Text(g.line).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                                     }
                                 } icon: { GameTile(game: g, size: 28) }.tag(g.id)
                             }
@@ -177,48 +177,73 @@ struct GamesView: View {
         let isDuolingo = g.duke == true
         let installed = games.installed(g)
         let running = isDuolingo ? (!poller.unreachable && poller.state != nil) : games.running(g)
-        VStack(alignment: .leading, spacing: 14) {
-            HStack(spacing: 14) {
-                GameTile(game: g, size: 64)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(g.name).font(.duke(.title, .semibold))
-                    Text(running ? "Playing now" : g.status.capitalized).foregroundStyle(running ? Color.duke : .secondary)
+        // The runner counts a lesson when XP rose. /log only holds its last 50 lines.
+        let recent = isDuolingo ? Array(poller.events.filter { $0.ev == "lesson-end" && $0.gainedXp == true }.prefix(5)) : []
+        ScrollView {
+            VStack(alignment: .leading, spacing: 24) {
+                VStack(alignment: .leading, spacing: 14) {
+                    HStack(spacing: 14) {
+                        GameTile(game: g, size: 64)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(g.name).font(.duke(.title, .semibold))
+                            Text(running ? "Playing now" : g.status.capitalized).foregroundStyle(running ? Color.duke : .secondary)
+                        }
+                    }
+                    Text(g.line)
+                    if isDuolingo, let s = poller.state {
+                        Text("\(s.xp.map { "\($0.formatted()) XP" } ?? "") · \(s.streak.map { "\($0) day streak" } ?? "")").foregroundStyle(.secondary)
+                        if let p = s.progress { CourseProgressView(state: s, progress: p).frame(maxWidth: 560) }
+                    }
+                    if !installed {
+                        Label(g.steam != nil ? "Not installed. Steam installs it." : "Needs your ROM at \(g.rom ?? "")", systemImage: "arrow.down.circle")
+                            .foregroundStyle(.secondary)
+                    }
+                    HStack {
+                        if running {
+                            if isDuolingo { Button("Watch live") { openWindow(id: "live") }.glassButton(prominent: true).tint(g.tint) }
+                            Button("Stop") { games.stop(g) }.glassButton()
+                        } else if g.play != nil || isDuolingo {
+                            Button("Let Duke play") { games.start(g) }.glassButton(prominent: true).tint(g.tint).disabled(!installed)
+                        }
+                        if let s = g.steam {
+                            Button(installed ? "Open in Steam" : "Install") {
+                                NSWorkspace.shared.open(URL(string: "steam://\(installed ? "run" : "install")/\(s)")!)
+                            }.glassButton()
+                        }
+                        Button("Folder") { NSWorkspace.shared.activateFileViewerSelecting([games.folder(g)]) }.glassButton()
+                        if FileManager.default.fileExists(atPath: games.logFile(g).path) {
+                            Button("Log") { NSWorkspace.shared.open(games.logFile(g)) }.glassButton()
+                        }
+                    }
                 }
+                .padding(24)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .glassCard()
+                if !recent.isEmpty { recentLessons(recent) }
             }
-            Text(g.line)
-            if isDuolingo, let s = poller.state {
-                Text("\(s.xp.map { "\($0.formatted()) XP" } ?? "") · \(s.streak.map { "\($0) day streak" } ?? "")").foregroundStyle(.secondary)
-                if let p = s.progress { CourseProgressView(state: s, progress: p).frame(maxWidth: 560) }
-            }
-            if !installed {
-                Label(g.steam != nil ? "Not installed. Steam installs it." : "Needs your ROM at \(g.rom ?? "")", systemImage: "arrow.down.circle")
-                    .foregroundStyle(.secondary)
-            }
-            HStack {
-                if running {
-                    if isDuolingo { Button("Watch live") { openWindow(id: "live") }.glassButton(prominent: true).tint(g.tint) }
-                    Button("Stop") { games.stop(g) }.glassButton()
-                } else if g.play != nil || isDuolingo {
-                    Button("Let Duke play") { games.start(g) }.glassButton(prominent: true).tint(g.tint).disabled(!installed)
-                }
-                if let s = g.steam {
-                    Button(installed ? "Open in Steam" : "Install") {
-                        NSWorkspace.shared.open(URL(string: "steam://\(installed ? "run" : "install")/\(s)")!)
-                    }.glassButton()
-                }
-                Button("Folder") { NSWorkspace.shared.activateFileViewerSelecting([games.folder(g)]) }.glassButton()
-                if FileManager.default.fileExists(atPath: games.logFile(g).path) {
-                    Button("Log") { NSWorkspace.shared.open(games.logFile(g)) }.glassButton()
+            .padding(24)
+            .id(games.tick)   // on the content, so the 3 s refresh keeps the scroll position
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(LinearGradient(colors: [g.tint.opacity(0.35), .clear], startPoint: .topLeading, endPoint: .bottomTrailing))
+    }
+
+    private func recentLessons(_ events: [LogEvent]) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Recent lessons").font(.headline)
+            ForEach(events) { e in
+                HStack {
+                    Text(e.track.map { trackNames[$0] ?? $0.capitalized } ?? "")
+                    Spacer()
+                    if let at = dukeDateFormatter.date(from: e.at) {
+                        Text(at, format: .relative(presentation: .named)).foregroundStyle(.secondary)
+                    }
                 }
             }
         }
         .padding(24)
         .frame(maxWidth: .infinity, alignment: .leading)
         .glassCard()
-        .padding(24)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .background(LinearGradient(colors: [g.tint.opacity(0.35), .clear], startPoint: .topLeading, endPoint: .bottomTrailing))
-        .id(games.tick)
     }
 }
 #endif

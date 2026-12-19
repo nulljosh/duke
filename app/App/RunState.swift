@@ -89,6 +89,7 @@ struct LogEvent: Decodable, Identifiable {
     let moves: [String]?
     let mv: String?
     let track: String?
+    let gainedXp: Bool?
 
     var summary: String {
         switch ev {
