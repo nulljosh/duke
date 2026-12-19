@@ -1,6 +1,6 @@
 <img src="icon.svg" width="80">
 
-[![version](https://img.shields.io/badge/version-2.2.0-E8691A)](WHITEPAPER.md) [![Apache 2.0](https://img.shields.io/badge/license-Apache_2.0-16161A)](LICENSE)
+[![version](https://img.shields.io/badge/version-2.2.0-E8691A)](docs/WHITEPAPER.md) [![Apache 2.0](https://img.shields.io/badge/license-Apache_2.0-16161A)](LICENSE)
 
 Duke plays while you sleep: Duolingo (languages, math, chess), Factorio, Game Dev Tycoon, FEZ, Papers, Please and Oxygen Not Included, around the clock. The games and their status are in [games/README.md](games/README.md). Named for Duke Kahanamoku. Formerly Surf, and Cruise before that.
 
@@ -45,6 +45,6 @@ The menu bar app lives at `~/Applications/Duke.app`, and a LaunchAgent keeps it 
 
 <img src="architecture.svg" width="640">
 
-More in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and the [whitepaper](WHITEPAPER.md). The brand kit is [brand/BRAND.md](brand/BRAND.md).
+More in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and the [whitepaper](docs/WHITEPAPER.md). The brand kit is [brand/BRAND.md](brand/BRAND.md).
 
-Apache 2.0, 2026 Joshua Trommel. [Privacy](PRIVACY.md).
+Apache 2.0, 2026 Joshua Trommel. [Privacy](docs/PRIVACY.md).
