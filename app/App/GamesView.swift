@@ -46,6 +46,15 @@ final class Games: ObservableObject {
         return kill(pid, 0) == 0
     }
 
+    /// The newest frame the driver has saved to its shots/ folder since this run started.
+    func shot(_ g: Game) -> URL? {
+        let fm = FileManager.default
+        func date(_ u: URL) -> Date { (try? fm.attributesOfItem(atPath: u.path))?[.modificationDate] as? Date ?? .distantPast }
+        let start = date(pidFile(g))
+        let files = (try? fm.contentsOfDirectory(at: folder(g).appendingPathComponent("shots"), includingPropertiesForKeys: nil)) ?? []
+        return files.filter { ["png", "jpg"].contains($0.pathExtension) && date($0) > start }.max { date($0) < date($1) }
+    }
+
     func start(_ g: Game) {
         if g.duke == true { SolverProcess.start(track: UserDefaults.standard.string(forKey: "startTrack") ?? "chess"); return }
         guard let argv = g.play, !running(g) else { return }
@@ -177,7 +186,7 @@ struct GamesView: View {
         let isDuolingo = g.duke == true
         let installed = games.installed(g)
         let running = isDuolingo ? (!poller.unreachable && poller.state != nil) : games.running(g)
-        VStack(alignment: .leading, spacing: 14) {
+        let card = VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 14) {
                 GameTile(game: g, size: 64)
                 VStack(alignment: .leading, spacing: 2) {
@@ -215,10 +224,31 @@ struct GamesView: View {
         .padding(24)
         .frame(maxWidth: .infinity, alignment: .leading)
         .glassCard()
+        VStack(spacing: 14) {
+            card.id(games.tick)
+            // Outside the tick id, so the picture isn't blanked on every refresh.
+            if running { liveShot(g).id(g.id) }
+        }
         .padding(24)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(LinearGradient(colors: [g.tint.opacity(0.35), .clear], startPoint: .topLeading, endPoint: .bottomTrailing))
-        .id(games.tick)
+    }
+
+    /// Stills every 2 seconds, like LiveView: the runner's browser for Duolingo, the driver's last frame for the rest.
+    private func liveShot(_ g: Game) -> some View {
+        TimelineView(.periodic(from: .now, by: 2)) { t in
+            Group {
+                if g.duke == true {
+                    AuthedImage(url: URL(string: "http://\(poller.host)/screenshot?t=\(Int(t.date.timeIntervalSince1970))"), token: poller.token)
+                } else if let u = games.shot(g), let image = NSImage(contentsOf: u) {
+                    Image(nsImage: image).resizable().aspectRatio(contentMode: .fit)
+                }
+            }
+            .clipShape(RoundedRectangle(cornerRadius: 12))
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+            .accessibilityElement()
+            .accessibilityLabel("Live screenshot")
+        }
     }
 }
 #endif
