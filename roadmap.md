@@ -124,10 +124,6 @@ Later or never: reflex platformers (Super Meat Boy, Cuphead, Hotline Miami, Geom
   `page.evaluate`-bound and needs a live browser, not a pure-function test.
   Pure orchestration functions (cycleDue, nextInRotation, courseIdFor, guards)
   are now fully tested.
-- [ ] Bot chess matches search one extra ply deeper (level 5) if it can be
-  done without blocking the page for >10s — needs a Web Worker running
-  `jsChessEngine` off the main thread with a real cancellable timeout, not
-  attempted yet.
 
 ## Won't fix
 - Music track: not a solver gap. Verified live (2026-09-10) — this account's
