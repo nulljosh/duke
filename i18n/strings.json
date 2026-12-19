@@ -304,6 +304,13 @@
     "zh": "数学课",
     "pa": "ਗਣਿਤ ਪਾਠ"
   },
+  "Finished lesson": {
+    "en": "Finished lesson",
+    "fr": "Leçon terminée",
+    "es": "Lección terminada",
+    "zh": "课程已完成",
+    "pa": "ਸਬਕ ਪੂਰਾ"
+  },
   "Finished story": {
     "en": "Finished story",
     "fr": "Histoire terminée",

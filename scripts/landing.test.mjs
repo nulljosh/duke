@@ -49,3 +49,14 @@ test('the game list sits under the right heading and its frames exist', () => {
   assert.equal(seen, games.filter((g) => g.status !== 'queue').length);
   for (const [, src] of html.matchAll(/src="(shots\/[^"]+)"/g)) assert.ok(fs.existsSync(new URL('web/' + src, root)), src);
 });
+
+test('progress in games.json has a goal and agrees with the line', () => {
+  const counted = games.filter((g) => 'done' in g || 'goal' in g);
+  assert.ok(counted.length);
+  for (const g of counted) {
+    assert.ok(g.unit && g.goal > 0 && g.done >= 0 && g.done <= g.goal, g.id);
+    const said = g.done === 1 ? /\bone\b|\b1\b/ : new RegExp(`\\b${g.done}\\b`);
+    assert.match(g.line, said, `${g.id}: the line does not say ${g.done}`);
+    if (g.status === 'beaten') assert.equal(g.done, g.goal, g.id);
+  }
+});
