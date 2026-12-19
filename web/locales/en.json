@@ -54,5 +54,9 @@
   "Chess": "Chess",
   "Languages": "Languages",
   "Audio": "Audio",
-  "Source": "Source"
+  "Source": "Source",
+  "Appearance": "Appearance",
+  "Match system": "Match system",
+  "Light": "Light",
+  "Dark": "Dark"
 }

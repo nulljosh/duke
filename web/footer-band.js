@@ -1,6 +1,7 @@
 // Footer band, after Hermes: the brand grid and every game's glyph in a row, cut like a line
 // engraving in plain 2D canvas. Faint rules run across the band; inside the glyphs they thicken, and thicken again on
-// the edge facing away from the light, so the glyphs look cut into the page. Drawn once per size and theme.
+// the edge facing away from the light, so the glyphs look cut into the page. The row slides past slowly and loops: the strip is
+// drawn once per size and theme, and CSS moves it (landing.css, band-slide), so nothing is redrawn while it runs.
 (function () {
   var band = document.querySelector('.word-band'), canvas = band && band.querySelector('canvas');
   if (!canvas) return;
@@ -20,18 +21,17 @@
     img.src = 'data:image/svg+xml,' + encodeURIComponent(new XMLSerializer().serializeToString(svg).replace(/stroke-width="4"/g, 'stroke-width="5"'));
     GLYPHS.push(function (c) { if (img.complete && img.naturalWidth) c.drawImage(img, 0, 0, 100, 100); });
   });
-  // Lays the glyphs out evenly across a w by h 2D context, in the given colour: one row, or two on a narrow band.
-  function grid(w, h) {
-    var n = GLYPHS.length, rows = w < h * 3 ? 2 : 1, per = Math.ceil(n / rows);
-    return { rows: rows, per: per, cell: Math.min(h / rows * 0.86, w / per) };
+  // One row of glyphs, evenly spaced. `step` is whole pixels so one full set lands on a pixel and the loop has no seam.
+  function grid(h) {
+    var cell = h * 0.8, step = Math.round(cell * 1.2);
+    return { cell: cell, step: step, set: step * GLYPHS.length };
   }
   function paint(c, w, h, colour) {
-    var g = grid(w, h), gap = (w - g.cell * g.per) / g.per, rowH = h / g.rows;
-    GLYPHS.forEach(function (draw, i) {
-      var col = i % g.per, row = Math.floor(i / g.per);
-      c.save(); c.translate(gap / 2 + col * (g.cell + gap), row * rowH + (rowH - g.cell) / 2 + rowH * 0.04); c.scale(g.cell / 100, g.cell / 100);
-      c.fillStyle = c.strokeStyle = colour; draw(c); c.restore();
-    });
+    var g = grid(h);
+    for (var i = 0; i * g.step < w; i++) {
+      c.save(); c.translate(i * g.step + (g.step - g.cell) / 2, (h - g.cell) / 2); c.scale(g.cell / 100, g.cell / 100);
+      c.fillStyle = c.strokeStyle = colour; GLYPHS[i % GLYPHS.length](c); c.restore();
+    }
   }
 
   var ctx = canvas.getContext('2d');
@@ -47,10 +47,13 @@
   }
   var drawnW = 0;
   function draw() {
-    var dpr = Math.min(window.devicePixelRatio || 1, 2), w = Math.round(canvas.clientWidth * dpr), h = Math.round(canvas.clientHeight * dpr);
-    if (!w || !h) return;
-    drawnW = w; canvas.width = w; canvas.height = h;
-    var colour = getComputedStyle(band).color, pitch = Math.min(5 * dpr, Math.max(3 * dpr, grid(w, h).cell / 22)), s = Math.max(2, h * 0.014);
+    var dpr = Math.min(window.devicePixelRatio || 1, 2), view = Math.round(band.clientWidth * dpr), h = Math.round(band.clientHeight * dpr);
+    if (!view || !h) return;
+    var set = grid(h).set, w = view + set;
+    drawnW = view; canvas.width = w; canvas.height = h;
+    canvas.style.width = w / dpr + 'px';
+    band.style.setProperty('--band-set', -set / dpr + 'px');
+    var colour = getComputedStyle(band).color, pitch = Math.min(5 * dpr, Math.max(3 * dpr, grid(h).cell / 22)), s = Math.max(2, h * 0.014);
     var glyphs = layer(w, h); paint(glyphs.getContext('2d'), w, h, '#fff');
     // the shadow side: glyph pixels whose neighbour down and right is outside the glyph (light from the top left)
     var shade = layer(w, h), sc = shade.getContext('2d');
@@ -59,10 +62,11 @@
     ctx.globalAlpha = 1; ctx.drawImage(rules(w, h, pitch, pitch * 0.32, colour, glyphs), 0, 0);
     ctx.drawImage(rules(w, h, pitch, pitch * 0.6, colour, shade), 0, 0);
     // each glyph's column in its own colour: the mark in Duke orange, then every game in its card's colour
-    var cs = getComputedStyle(document.documentElement), cols = ['--accent'].concat([].slice.call(document.querySelectorAll('#games .game')).map(function (a) { return a.style.getPropertyValue('--game').replace(/var\((.*)\)/, '$1').replace('--g-', '--l-').trim(); }));
-    var gg = grid(w, h), gap = (w - gg.cell * gg.per) / gg.per;
+    var cs = getComputedStyle(document.documentElement), step = grid(h).step, cols = ['--accent'].concat([].slice.call(document.querySelectorAll('#games .games li')).map(function (li) {
+      return li.style.getPropertyValue('--game').replace(/var\((.*)\)/, '$1').replace('--g-', '--l-').trim();
+    }));
     ctx.globalCompositeOperation = 'source-atop';
-    cols.forEach(function (v, i) { var col = i % gg.per; ctx.fillStyle = cs.getPropertyValue(v).trim() || colour; ctx.fillRect(Math.floor(col * (gg.cell + gap)), 0, Math.ceil(gg.cell + gap) + 1, h); });
+    for (var i = 0; i * step < w; i++) { ctx.fillStyle = cs.getPropertyValue(cols[i % cols.length]).trim() || colour; ctx.fillRect(i * step, 0, step, h); }
     ctx.globalCompositeOperation = 'source-over';
     // fade out toward the legal line
     var g = ctx.createLinearGradient(0, h * 0.88, 0, h);
@@ -73,6 +77,6 @@
   band.classList.add('live');
   draw();
   // iOS fires resize as the toolbar slides; only a width change needs a redraw
-  window.addEventListener('resize', function () { if (Math.round(canvas.clientWidth * Math.min(window.devicePixelRatio || 1, 2)) !== drawnW) draw(); });
-  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', draw);
+  window.addEventListener('resize', function () { if (Math.round(band.clientWidth * Math.min(window.devicePixelRatio || 1, 2)) !== drawnW) draw(); });
+  window.addEventListener('themechange', draw); // theme.js: the system changed, or the Appearance picker did
 })();

@@ -54,5 +54,9 @@
   "Chess": "国际象棋",
   "Languages": "语言",
   "Audio": "音频",
-  "Source": "源代码"
+  "Source": "源代码",
+  "Appearance": "外观",
+  "Match system": "跟随系统",
+  "Light": "浅色",
+  "Dark": "深色"
 }

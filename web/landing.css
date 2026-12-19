@@ -91,8 +91,10 @@ a:focus-visible, .btn:focus-visible, select:focus-visible { outline: 4px solid v
 .foot-cols a:hover { color: var(--link); }
 .foot select { appearance: none; -webkit-appearance: none; font: inherit; font-size: 15px; color: var(--text); height: var(--control); padding: 0 40px 0 var(--sp-4); border: 0; border-radius: var(--r-pill); background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%2386868b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 16px center; }
 .foot-cols .label { margin-bottom: var(--sp-2); }
-.word-band { color: var(--accent); position: relative; width: 100vw; margin: var(--sp-6) 0 0 calc(50% - 50vw); height: clamp(120px, 16vw, 220px); }
-.word-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: none; }
+.word-band { color: var(--accent); position: relative; width: 100vw; margin: var(--sp-6) 0 0 calc(50% - 50vw); height: clamp(120px, 16vw, 220px); overflow: hidden; }
+/* The strip is one full set of glyphs wider than the view, so sliding it by exactly one set loops without a seam. */
+.word-canvas { position: absolute; left: 0; top: 0; height: 100%; display: none; animation: band-slide 60s linear infinite; }
+@keyframes band-slide { to { transform: translate3d(var(--band-set, 0), 0, 0); } }
 .word-band.live .word-canvas { display: block; }
 .legal a { color: inherit; }
 .legal { margin-top: var(--sp-2); font-size: 13px; line-height: 16px; color: var(--sub); text-wrap: balance; }
@@ -109,6 +111,7 @@ a:focus-visible, .btn:focus-visible, select:focus-visible { outline: 4px solid v
   html { scroll-behavior: auto; }
   .js .reveal { opacity: 1; transform: none; transition: none; }
   .btn, .demo-piece { transition: none; }
+  .word-canvas { animation: none; }
 }
 
 /* Privacy page: one reading column */
@@ -117,23 +120,6 @@ a:focus-visible, .btn:focus-visible, select:focus-visible { outline: 4px solid v
 .doc h2 { font-size: 22px; line-height: 28px; letter-spacing: -.01em; margin: var(--sp-6) 0 var(--sp-2); }
 .doc p { color: var(--sub); }
 .doc p + p { margin-top: var(--sp-3); }
-
-/* Games: one card per game, in that game's own colour (--g-* in tokens.css), a real frame from Duke's run on top and the
-   game's glyph riding the seam, the same tile as the icon. The page around it stays ink; the games bring the colour. */
-.games { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--sp-4); margin-top: var(--sp-7); }
-.game { position: relative; background: var(--game); color: #fff; border-radius: var(--r-card); overflow: hidden; text-align: left; padding: 0 var(--sp-5) var(--sp-5); transition: transform var(--motion); }
-.game:hover { transform: translateY(-4px); }
-.game-shot { display: block; width: calc(100% + 2 * var(--sp-5)); margin: 0 calc(-1 * var(--sp-5)); aspect-ratio: 3 / 2; height: auto; object-fit: cover; image-rendering: pixelated; background: #0b0b0d; }
-.game-tile { width: 56px; height: 56px; border-radius: var(--r-icon); background: var(--game); display: grid; place-items: center; margin: -28px 0 var(--sp-3); position: relative; outline: 4px solid var(--game); box-shadow: inset 2px 2px 0 rgba(255,255,255,.25), inset -2px -2px 0 rgba(0,0,0,.2); }
-.game-tile svg { width: 40px; height: 40px; }
-.game h3 { font-size: 22px; line-height: 28px; font-weight: 700; letter-spacing: -.01em; }
-.game p { margin-top: var(--sp-1); font-size: 15px; line-height: 20px; color: rgba(255,255,255,.82); }
-.game-live { margin: var(--sp-6) auto 0; max-width: 720px; text-align: center; }
-.game-live img { width: 100%; height: auto; border-radius: var(--r-group); image-rendering: pixelated; display: block; }
-.game-live figcaption { margin-top: var(--sp-3); font-size: 13px; line-height: 16px; color: var(--sub); }
-@media (max-width: 900px) { .games { grid-template-columns: 1fr 1fr; } }
-@media (max-width: 600px) { .games { grid-template-columns: 1fr; gap: var(--sp-3); } .game:hover { transform: none; } }
-@media (prefers-reduced-motion: reduce) { .game { transition: none; } .game:hover { transform: none; } }
 
 /* The palette at work: the headline's full stop walks the nine colours, as the icon's nine tiles do. */
 h1 .dot { color: var(--l-factorio); animation: dot-walk 18s steps(1) infinite; }
@@ -144,10 +130,16 @@ h1 .dot { color: var(--l-factorio); animation: dot-walk 18s steps(1) infinite; }
 .shot { max-width: 720px; margin: 0 auto; padding: var(--sp-4); border-radius: var(--r-card); background: var(--surface); border: 1px solid var(--line); text-align: center; }
 .shot img { display: block; width: 100%; height: auto; border-radius: var(--r-group); }
 .shot figcaption { margin-top: var(--sp-3); font-size: 13px; line-height: 16px; color: var(--sub); }
-.games { list-style: none; padding: 0; max-width: 960px; margin: var(--sp-8) auto 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--sp-6) var(--sp-5); }
+.g-head { max-width: var(--wrap); margin: var(--sp-8) auto 0; font-size: 28px; line-height: 34px; }
+.games { list-style: none; padding: 0; max-width: var(--wrap); margin: var(--sp-5) auto 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--sp-6) var(--sp-5); }
 .games li { display: grid; align-content: start; grid-template-columns: 44px 1fr; column-gap: var(--sp-3); align-items: start; font-size: 15px; line-height: 20px; color: var(--sub); }
+.g-four { grid-template-columns: repeat(4, 1fr); }
 .games b { color: var(--text); font-weight: 650; }
 .games li > span:last-child { grid-column: 2; }
+/* a real frame from Duke's own run of the game, then its tile and where the run stands */
+.g-shot { grid-column: 1 / -1; display: block; width: 100%; aspect-ratio: 3 / 2; height: auto; object-fit: cover; border-radius: var(--r-group); background: var(--game); margin-bottom: var(--sp-4); }
+.g-none { display: grid; place-items: center; }
+.g-none svg { width: 30%; height: auto; }
 .g-tile { grid-row: span 2; width: 44px; height: 44px; border-radius: var(--r-icon); background: var(--game); display: grid; place-items: center; }
 .g-tile svg { width: 30px; height: 30px; }
 .says { list-style: none; padding: 0; max-width: 880px; margin: 0 auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--sp-6); color: var(--sub); font-size: 15px; line-height: 22px; }
@@ -158,5 +150,7 @@ h1 .dot { color: var(--l-factorio); animation: dot-walk 18s steps(1) infinite; }
 .note { text-align: center; margin-top: var(--sp-3); font-size: 13px; line-height: 16px; color: var(--sub); }
 #how { padding-top: var(--sp-4); }
 .sec { scroll-margin-top: var(--control); }
-@media (max-width: 860px) { .games { grid-template-columns: 1fr 1fr; } }
-@media (max-width: 600px) { .games, .says { grid-template-columns: 1fr; } .says { text-align: center; gap: var(--sp-5); } .shot { padding: var(--sp-2); } }
+@media (max-width: 860px) { .g-four { grid-template-columns: 1fr 1fr; } }
+/* a phone: what is playing now gets the full width, the rest sit two across without their tile */
+@media (max-width: 600px) { .games { grid-template-columns: 1fr; gap: var(--sp-5) var(--sp-4); } .g-half { grid-template-columns: 1fr 1fr; } .g-half li { grid-template-columns: 1fr; } .g-half .g-tile { display: none; } .g-half li > span:last-child { grid-column: 1; } .g-shot { margin-bottom: var(--sp-3); }
+  .says { grid-template-columns: 1fr; } .says { text-align: center; gap: var(--sp-5); } .shot { padding: var(--sp-2); } }

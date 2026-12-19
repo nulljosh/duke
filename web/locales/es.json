@@ -54,5 +54,9 @@
   "Chess": "Ajedrez",
   "Languages": "Idiomas",
   "Audio": "Audio",
-  "Source": "Código fuente"
+  "Source": "Código fuente",
+  "Appearance": "Apariencia",
+  "Match system": "Igual que el sistema",
+  "Light": "Claro",
+  "Dark": "Oscuro"
 }

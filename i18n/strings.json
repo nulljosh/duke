@@ -401,5 +401,33 @@
     "es": "Código fuente",
     "zh": "源代码",
     "pa": "ਸਰੋਤ"
+  },
+  "Appearance": {
+    "en": "Appearance",
+    "fr": "Apparence",
+    "es": "Apariencia",
+    "zh": "外观",
+    "pa": "ਦਿੱਖ"
+  },
+  "Match system": {
+    "en": "Match system",
+    "fr": "Comme le système",
+    "es": "Igual que el sistema",
+    "zh": "跟随系统",
+    "pa": "ਸਿਸਟਮ ਵਾਂਗ"
+  },
+  "Light": {
+    "en": "Light",
+    "fr": "Clair",
+    "es": "Claro",
+    "zh": "浅色",
+    "pa": "ਹਲਕਾ"
+  },
+  "Dark": {
+    "en": "Dark",
+    "fr": "Sombre",
+    "es": "Oscuro",
+    "zh": "深色",
+    "pa": "ਗੂੜ੍ਹਾ"
   }
 }

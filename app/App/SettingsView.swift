@@ -8,6 +8,7 @@ struct SettingsView: View {
     @AppStorage("cruiseToken") private var token = ""
     @AppStorage("soundEnabled") private var soundEnabled = false
     @AppStorage("appLanguage") private var appLanguage = ""   // "" = follow the system
+    @AppStorage("appearance") private var appearance = ""     // "" = follow the system
     #if os(macOS)
     @AppStorage("backgroundRun") private var backgroundRun = true
     @AppStorage("startTrack") private var startTrack = "chess"
@@ -79,6 +80,16 @@ struct SettingsView: View {
                     if new.isEmpty { UserDefaults.standard.removeObject(forKey: "AppleLanguages") }
                     else { UserDefaults.standard.set([new], forKey: "AppleLanguages") }
                 }
+                #if !os(watchOS)   // a watch is always dark
+                Picker("Appearance", selection: $appearance) {
+                    Text("Match system").tag("")
+                    Text("Light").tag("light")
+                    Text("Dark").tag("dark")
+                }
+                #if os(macOS)
+                .onChange(of: appearance) { _, new in applyAppearance(new) }
+                #endif
+                #endif
                 Toggle("Sound effects", isOn: $soundEnabled)
                 #if os(macOS)
                 Toggle("Works in the background (even when closed)", isOn: $backgroundRun)
@@ -106,3 +117,10 @@ struct SettingsView: View {
     }
     #endif
 }
+
+#if os(macOS)
+/// The whole app at once: every window, the menu bar panel and Settings.
+func applyAppearance(_ choice: String) {
+    NSApplication.shared.appearance = choice.isEmpty ? nil : NSAppearance(named: choice == "dark" ? .darkAqua : .aqua)
+}
+#endif
