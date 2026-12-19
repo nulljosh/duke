@@ -90,8 +90,12 @@ struct LogEvent: Decodable, Identifiable {
     let mv: String?
     let track: String?
 
+    /// Something Duke finished, as opposed to the runner's own notes (a retry, a chest, a switch).
+    var isLesson: Bool { ["lesson-end", "math", "story-end", "puzzle", "match-over"].contains(ev) }
+
     var summary: String {
         switch ev {
+        case "lesson-end": return String(localized: "Finished lesson")
         case "puzzle": return ok == true ? String(localized: "Solved puzzle") : String(localized: "Missed puzzle")
         case "match-over": return String(localized: "Match finished")
         case "switch": return String(localized: "Switched to \(track ?? "?")")
@@ -126,6 +130,7 @@ final class Poller: ObservableObject {
     private var lastEventId: String?
 
     func start() {
+        timer?.invalidate()   // several windows call this; one timer is enough
         timer = Timer.scheduledTimer(withTimeInterval: 3, repeats: true) { [weak self] _ in
             Task { @MainActor in self?.reload() }
         }
