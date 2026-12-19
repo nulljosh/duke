@@ -76,6 +76,27 @@ extension Game {
         let v = Int(color, radix: 16) ?? 0x5a5a60
         return Color(red: Double(v >> 16 & 255) / 255, green: Double(v >> 8 & 255) / 255, blue: Double(v & 255) / 255)
     }
+
+    /// `art` in games.json first, then Steam's 600x900 cover.
+    var artURL: URL? {
+        (art ?? steam.map { "https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/\($0)/library_600x900.jpg" }).flatMap(URL.init(string:))
+    }
+}
+
+/// The grid's 2:3 cover. Square art sits whole on the game's colour; no art shows the glyph.
+struct GameCover: View {
+    let game: Game
+    var body: some View {
+        let r = RoundedRectangle(cornerRadius: 10, style: .continuous)
+        r.fill(game.tint.gradient)
+            .aspectRatio(2.0 / 3.0, contentMode: .fit)
+            .overlay {
+                AsyncImage(url: game.artURL) { img in img.resizable().scaledToFit() } placeholder: {
+                    Image(systemName: game.symbol).font(.system(size: 40, weight: .semibold)).foregroundStyle(.white)
+                }
+            }
+            .clipShape(r)
+    }
 }
 
 /// The game's own tile: its colour, its glyph in white, like the landing.
@@ -84,8 +105,8 @@ struct GameTile: View {
     var size: CGFloat = 26
     var body: some View {
         let r = RoundedRectangle(cornerRadius: size * 0.26, style: .continuous)
-        // `art` in games.json first, then Steam art cropped square; the rest keep the coloured glyph tile.
-        if let u = (game.art ?? game.steam.map { "https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/\($0)/library_600x900.jpg" }).flatMap(URL.init(string:)) {
+        // Art cropped square; games without any keep the coloured glyph tile.
+        if let u = game.artURL {
             AsyncImage(url: u) { img in img.resizable().scaledToFill() } placeholder: { glyph }
                 .frame(width: size, height: size).clipShape(r)
         } else { glyph }
@@ -116,6 +137,7 @@ struct GamesView: View {
     @ObservedObject private var poller = Poller.shared
     @State private var selection: String? = "duolingo"
     @State private var query = ""
+    @State private var showGrid = false
     @AppStorage("gamesFilter") private var filter = "all"
     private let heads = [("playing", "Playing"), ("next", "Next up"), ("parked", "Parked"), ("beaten", "Beaten"), ("queue", "Queue")]
     private let timer = Timer.publish(every: 3, on: .main, in: .common).autoconnect()
@@ -151,9 +173,20 @@ struct GamesView: View {
             }
             .navigationSplitViewColumnWidth(min: 220, ideal: 260)
         } detail: {
-            if let g = games.all.first(where: { $0.id == selection }) { detail(g) }
-            else { Text("Pick a game").foregroundStyle(.secondary) }
+            Group {
+                if showGrid { grid }
+                else if let g = games.all.first(where: { $0.id == selection }) { detail(g) }
+                else { Text("Pick a game").foregroundStyle(.secondary) }
+            }
+            .toolbar {
+                Picker("View", selection: $showGrid) {
+                    Label("Details", systemImage: "info.circle").tag(false)
+                    Label("Grid", systemImage: "square.grid.2x2").tag(true)
+                }
+                .pickerStyle(.segmented)
+            }
         }
+        .onChange(of: selection) { showGrid = false }
         .frame(minWidth: 640, minHeight: 420)
         .onAppear {
             games.load()
@@ -170,6 +203,28 @@ struct GamesView: View {
         case "installed": return games.installed(g)
         case "playing", "beaten": return g.status == filter
         default: return true
+        }
+    }
+
+    /// Covers in the sidebar's order, under the same search and filter. A click opens the game.
+    private var grid: some View {
+        ScrollView {
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 130, maximum: 180), spacing: 16)], spacing: 16) {
+                ForEach(heads.flatMap { head in games.all.filter { $0.status == head.0 && shown($0) } }) { g in
+                    Button {
+                        selection = g.id
+                        showGrid = false
+                    } label: {
+                        VStack(spacing: 6) {
+                            GameCover(game: g)
+                            Text(g.name).font(.caption).lineLimit(1)
+                        }
+                    }
+                    .buttonStyle(.plain)
+                    .help(g.line)
+                }
+            }
+            .padding(24)
         }
     }
 
