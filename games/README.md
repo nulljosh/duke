@@ -2,7 +2,7 @@
 
 Every game Duke plays, and the queue. Duke plays for real: it reads the game's state (a mod, the save, the screen) and presses keys. No cheats, no finished saves.
 
-`games.json` is the list the Duke Mac app reads (menu bar, Games). Add a game there and it shows up with its status, Steam install and play buttons.
+`games.json` is the list the Duke Mac app reads (menu bar, Games). Add a game there and it shows up with its status, Steam install and play buttons. An optional `goal` (`done`, `total`, `unit`) draws a progress bar; update it by hand along with `line`.
 
 ## Playing
 

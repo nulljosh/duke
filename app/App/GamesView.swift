@@ -11,6 +11,14 @@ struct Game: Decodable, Identifiable, Hashable {
     let art: String?
     let play: [String]?
     let duke: Bool?
+    let goal: Goal?
+
+    /// How far the game is toward its win: days, cubes, badges. Kept by hand next to `line`.
+    struct Goal: Decodable, Hashable {
+        let done, total: Int
+        let unit: String
+        var fraction: Double { total > 0 ? min(1, max(0, Double(done) / Double(total))) : 0 }
+    }
 }
 
 // ponytail: personal tool run from source, so the repo path is hardcoded like SolverProcess's.
@@ -186,6 +194,14 @@ struct GamesView: View {
                 }
             }
             Text(g.line)
+            if let goal = g.goal {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("\(goal.done) of \(goal.total) \(goal.unit) · \(goal.fraction.formatted(.percent.precision(.fractionLength(0))))")
+                        .foregroundStyle(.secondary).monospacedDigit()
+                    progressBar(goal.fraction, height: 8)
+                }
+                .frame(maxWidth: 560)
+            }
             if isDuolingo, let s = poller.state {
                 Text("\(s.xp.map { "\($0.formatted()) XP" } ?? "") · \(s.streak.map { "\($0) day streak" } ?? "")").foregroundStyle(.secondary)
                 if let p = s.progress { CourseProgressView(state: s, progress: p).frame(maxWidth: 560) }
