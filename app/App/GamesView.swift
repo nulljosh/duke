@@ -13,6 +13,33 @@ struct Game: Decodable, Identifiable, Hashable {
     let duke: Bool?
 }
 
+/// Steam's own count for one game.
+struct SteamPlay {
+    var minutes = 0
+    var last: Date?
+
+    /// Reads a localconfig.vdf: Software > Valve > Steam > apps > <app id> > Playtime, LastPlayed.
+    static func read(_ vdf: String, into all: inout [Int: SteamPlay]) {
+        var path: [String] = []
+        var key: String?
+        for match in vdf.matches(of: #/"(?:\\.|[^"\\])*"|[{}]/#) {
+            let token = match.output
+            if token == "{" { path.append(key ?? ""); key = nil }
+            else if token == "}" { _ = path.popLast(); key = nil }
+            else if let k = key {
+                key = nil
+                guard path.dropLast().suffix(3) == ["valve", "steam", "apps"], let id = path.last.flatMap({ Int($0) }), let n = Int(token.dropFirst().dropLast()) else { continue }
+                if k == "playtime" { all[id, default: SteamPlay()].minutes += n }
+                if k == "lastplayed", n > 0 {
+                    let date = Date(timeIntervalSince1970: TimeInterval(n))
+                    let newest = max(date, all[id]?.last ?? date)
+                    all[id, default: SteamPlay()].last = newest
+                }
+            } else { key = token.dropFirst().dropLast().lowercased() }
+        }
+    }
+}
+
 // ponytail: personal tool run from source, so the repo path is hardcoded like SolverProcess's.
 @MainActor
 final class Games: ObservableObject {
@@ -22,11 +49,32 @@ final class Games: ObservableObject {
     private let steamapps = URL(fileURLWithPath: NSString(string: "~/Library/Application Support/Steam/steamapps").expandingTildeInPath)
     @Published var all: [Game] = []
     @Published var tick = 0
+    private var steamPlay: [Int: SteamPlay] = [:]
 
     func load() {
         if let d = try? Data(contentsOf: Self.root.appendingPathComponent("games.json")),
            let g = try? JSONDecoder().decode([Game].self, from: d) { all = g }
+        let users = steamapps.deletingLastPathComponent().appendingPathComponent("userdata")
+        var play: [Int: SteamPlay] = [:]
+        for user in (try? FileManager.default.contentsOfDirectory(atPath: users.path)) ?? [] {
+            if let vdf = try? String(contentsOf: users.appendingPathComponent("\(user)/config/localconfig.vdf"), encoding: .utf8) { SteamPlay.read(vdf, into: &play) }
+        }
+        steamPlay = play
         tick += 1
+    }
+
+    /// Play time comes from Steam. Last played is the newer of Steam's date and Duke's own log, so non-Steam games have one too.
+    func history(_ g: Game) -> String {
+        let steam = g.steam.flatMap { steamPlay[$0] }
+        let logged = (try? FileManager.default.attributesOfItem(atPath: logFile(g).path))?[.modificationDate] as? Date
+        var parts: [String] = []
+        if let m = steam?.minutes, m > 0 {
+            parts.append(m < 60 ? "\(m) min played" : "\((Double(m) / 60).formatted(.number.precision(.fractionLength(0...1)))) hours played")
+        }
+        if let last = [steam?.last, logged].compactMap({ $0 }).max() {
+            parts.append("Last played \(last.formatted(date: .abbreviated, time: .omitted))")
+        }
+        return parts.joined(separator: " · ")
     }
 
     func folder(_ g: Game) -> URL { Self.root.appendingPathComponent(g.dir) }
@@ -186,6 +234,8 @@ struct GamesView: View {
                 }
             }
             Text(g.line)
+            let history = games.history(g)
+            if !history.isEmpty { Text(history).foregroundStyle(.secondary) }
             if isDuolingo, let s = poller.state {
                 Text("\(s.xp.map { "\($0.formatted()) XP" } ?? "") · \(s.streak.map { "\($0) day streak" } ?? "")").foregroundStyle(.secondary)
                 if let p = s.progress { CourseProgressView(state: s, progress: p).frame(maxWidth: 560) }
