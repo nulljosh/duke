@@ -115,6 +115,8 @@ struct GamesView: View {
     @ObservedObject private var games = Games.shared
     @ObservedObject private var poller = Poller.shared
     @State private var selection: String? = "duolingo"
+    @State private var query = ""
+    @AppStorage("gamesFilter") private var filter = "all"
     private let heads = [("playing", "Playing"), ("next", "Next up"), ("parked", "Parked"), ("beaten", "Beaten"), ("queue", "Queue")]
     private let timer = Timer.publish(every: 3, on: .main, in: .common).autoconnect()
 
@@ -122,14 +124,14 @@ struct GamesView: View {
         NavigationSplitView {
             List(selection: $selection) {
                 ForEach(heads, id: \.0) { key, title in
-                    let rows = games.all.filter { $0.status == key }
+                    let rows = games.all.filter { $0.status == key && shown($0) }
                     if !rows.isEmpty {
                         Section(title) {
                             ForEach(rows) { g in
                                 Label {
                                     VStack(alignment: .leading, spacing: 1) {
                                         Text(g.name)
-                                        Text(g.line).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                                        Text(g.line).font(.caption).foregroundStyle(.secondary).lineLimit(2)
                                     }
                                 } icon: { GameTile(game: g, size: 28) }.tag(g.id)
                             }
@@ -137,7 +139,17 @@ struct GamesView: View {
                     }
                 }
             }
-            .navigationSplitViewColumnWidth(min: 200, ideal: 220)
+            .overlay { if !games.all.contains(where: shown) { Text("No games match").foregroundStyle(.secondary) } }
+            .searchable(text: $query, placement: .sidebar, prompt: "Search games")
+            .toolbar {
+                Picker("Show", selection: $filter) {
+                    Text("All games").tag("all")
+                    Text("Installed").tag("installed")
+                    Text("Playing").tag("playing")
+                    Text("Beaten").tag("beaten")
+                }
+            }
+            .navigationSplitViewColumnWidth(min: 220, ideal: 260)
         } detail: {
             if let g = games.all.first(where: { $0.id == selection }) { detail(g) }
             else { Text("Pick a game").foregroundStyle(.secondary) }
@@ -148,6 +160,17 @@ struct GamesView: View {
             NSApp.activate(ignoringOtherApps: true)
         }
         .onReceive(timer) { _ in games.tick += 1 }
+    }
+
+    /// The search box and the Show menu together.
+    private func shown(_ g: Game) -> Bool {
+        let q = query.trimmingCharacters(in: .whitespaces)
+        guard q.isEmpty || g.name.localizedCaseInsensitiveContains(q) || g.line.localizedCaseInsensitiveContains(q) else { return false }
+        switch filter {
+        case "installed": return games.installed(g)
+        case "playing", "beaten": return g.status == filter
+        default: return true
+        }
     }
 
     @ViewBuilder private func detail(_ g: Game) -> some View {

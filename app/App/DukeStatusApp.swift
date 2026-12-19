@@ -8,6 +8,8 @@ struct DukeStatusApp: App {
     #if os(macOS)
     @AppStorage("openAtLogin") private var openAtLogin = true
     @AppStorage("hideDockIcon") private var hideDockIcon = false
+    #elseif os(iOS)
+    @AppStorage("appearance") private var appearance = ""
     #endif
 
     init() {
@@ -27,7 +29,11 @@ struct DukeStatusApp: App {
         // unwrap crash) — NSApplication.shared always exists and does the same
         // thing, but bounce to the next runloop turn to be safe either way.
         let hide = UserDefaults.standard.object(forKey: "hideDockIcon") as? Bool ?? false
-        DispatchQueue.main.async { NSApplication.shared.setActivationPolicy(hide ? .accessory : .regular) }
+        let look = UserDefaults.standard.string(forKey: "appearance") ?? ""
+        DispatchQueue.main.async {
+            NSApplication.shared.setActivationPolicy(hide ? .accessory : .regular)
+            applyAppearance(look)
+        }
         // ponytail: self-heals the cloudflared tunnel on this already-running,
         // launchd-kept-alive process — no separate daemon for it.
         SolverProcess.watchTunnel()
@@ -59,7 +65,7 @@ struct DukeStatusApp: App {
             #if os(watchOS)
             WatchView()
             #else
-            ContentView()
+            ContentView().preferredColorScheme(appearance.isEmpty ? nil : appearance == "dark" ? .dark : .light)
             #endif
         }
         #endif

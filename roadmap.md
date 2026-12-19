@@ -87,8 +87,6 @@ Against Apple Games, the Steam library, GOG Galaxy, OpenEmu and Playnite, from w
 | Progress bar per game (days, cubes, badges, % to goal) | Apple Games (achievements), Steam | M | open |
 | Live screenshot of the running game in the detail view | Steam (recording), OBS-style apps | M | open |
 | Play time and last played | Steam, GOG Galaxy, Playnite | S | open |
-| Search and filter (installed, playing, beaten) | Steam, Playnite, GOG Galaxy | S | open |
-| Landing: a real frame from each game in the cards, not only tiles | Apple Games marketing, Steam store | M | open |
 
 ## Blocked on Joshua
 - Run `sudo pmset -a autorestart 1` once at the Mac (needs the password). Without it the Mac stays off after a power cut and the runner with it. Asked 2026-10-05, he was away from the desk.
@@ -108,6 +106,7 @@ Ranked for Duke: Mac native, state it can read (a mod or the save), turn-based o
 Later or never: reflex platformers (Super Meat Boy, Cuphead, Hotline Miami, Geometry Dash, Super Hexagon, VVVVVV), story walks (Firewatch, Gone Home, Stanley Parable), multiplayer (Rust, Dota 2, Don't Starve Together), and the 47 games without a Mac build.
 
 ## Open
+- [ ] Stardew Valley has no saved frame, so its landing card shows its tile. Save one to `web/shots/stardew.jpg` on the next run.
 - [ ] Brand 2 (board on a breaking wave, 2026-10-26) is live on the landing and the Mac menu bar app. The iPhone and Watch apps need a new build to carry the new icon.
 - [ ] FEZ: beat the 32-cube ending for real from Joshua's 67.6% save (slot 3 copy). Status lives in games/fez/README.md. Then add FEZ to the landing next to Duolingo and Factorio.
 - [ ] Pokemon Sapphire: playing; Twitch pending.
@@ -161,20 +160,15 @@ Finished items moved to docs/ROADMAP-DONE.md.
 - [ ] What are we ingesting with Duolingo in Duke? Is it ingested into patois?
 - [ ] Game ports to check: Bioshock 1+2 (see if Infinite ports), Borderlands, Cities Skylines, Cuphead, Towerfall, Spore, Limbo; Windows-only: GTA V (Rockstar account forgotten, any way around it?), Far Cry 3, Destroy All Humans, Skyrim (screenshots notes/attachments/2026-11-29/23502-*.png)
 - [ ] Needs fresh GitHub release
-- [ ] Footer needs scrolling animation
-- [ ] Landing page demo is tiny; make it half the view width or height; landing page needs to demo the app
-- [ ] 'Duke play xyz' must match the demo, not be random
-- [ ] Landing page and app need appearance settings (light and dark)
 - [ ] macOS UI needs simplification; better Steam integration
   - Answer from the Steam screenshot: BioShock Infinite is 32-bit, current macOS cannot run it (notes/attachments/2026-11-29/23502-1.png). Same for any other 32-bit title; check each before queueing.
 
 ## Ingested 2026-12-07
 - [ ] Focus on Duolingo math and chess.
-- [ ] Then refresh the game list by relevancy or progression.
 
 ## Mac app gaps (compared with Flighty, Parcel, GameTrack, Timery, 2026-12-07)
-- [ ] Games list: long lines cut off, and the empty space under the card could show recent lessons (M)
-- [ ] Settings and light mode not checked yet (S)
+- [ ] Games window: the empty space under the card could show recent lessons (M)
+- [ ] Light mode and the new Appearance setting not checked by eye on a Mac yet (S)
 
 ## Ingested 2026-12-08
 

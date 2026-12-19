@@ -3,23 +3,30 @@
 // It goes live when the runner is up (/api/live), otherwise it keeps replaying. No screenshot anywhere. One surface, never a card wall.
 (function () {
   var glyph = { K:'\u2654', Q:'\u2655', R:'\u2656', B:'\u2657', N:'\u2658', P:'\u2659', k:'\u265a', q:'\u265b', r:'\u265c', b:'\u265d', n:'\u265e', p:'\u265f' };
+  // `cmd` is what you would type to get this exact thing and `out` is its one line result. The pill over the card shows
+  // both, from the same entry the card is playing, so the two can never disagree. Every `cmd` is a real one: see bin/duke.
   var puzzles = [
-    { type: 'chess', label: 'Checkmate!', pieces: { e1:'Q', g1:'K', g8:'k', f7:'p', g7:'p', h7:'p' }, from: 'e1', to: 'e8' },
-    { type: 'game', game: 'Factorio', meta: 'Beaten', color: '--g-factorio', label: 'Rocket launched!', move: 'Build the silo, feed it, launch' },
-    { type: 'math',  label: 'Solved!', problem: '3(x + 2) = 21', answer: 'x = 5' },
-    { type: 'game', game: 'FEZ', meta: 'Beaten', color: '--g-fez', label: '32 of 32 cubes', move: 'Rotate the world, take the cube' },
-    { type: 'lang',  label: 'Correct!', prompt: '"How are you?" → Spanish', tokens: ['tú', '¿Cómo', 'estás', '?'], order: [1, 0, 2, 3] },
-    { type: 'game', game: 'Papers, Please', meta: 'Days 1 to 14 done', color: '--g-papers', label: 'Approved', move: 'Passport matches the rulebook' },
-    { type: 'chess', label: 'Checkmate!', pieces: { a1:'R', g1:'K', g8:'k', f7:'p', g7:'p', h7:'p' }, from: 'a1', to: 'a8' },
-    { type: 'game', game: 'Pokemon Sapphire', meta: 'Parked, one badge', color: '--g-pokemon', label: 'Grovyle, level 27', move: 'Treecko evolves' },
-    { type: 'math',  label: 'Solved!', problem: '√144 + 5²', answer: '37' },
-    { type: 'game', game: 'Pikmin 2', meta: 'Paused at day 7', color: '--g-pikmin', label: 'Purples!', move: 'Reds into the Candypop Bud' },
-    { type: 'game', game: 'Oxygen Not Included', meta: 'Parked, colony 7', color: '--g-oni', label: 'Cycle survived', move: 'Dig, build, keep everyone breathing' },
-    { type: 'lang',  label: 'Correct!', prompt: '"The cat sleeps" → Greek', tokens: ['κοιμάται', 'Η', 'γάτα'], order: [1, 2, 0] },
-    { type: 'game', game: 'Game Dev Tycoon', meta: 'Playing in its own slot', color: '--g-gdt', label: 'Shipped!', move: 'Pick a topic and genre, make the game' },
-    { type: 'game', game: 'Mirage', meta: 'Beaten', color: '--g-mirage', label: 'Level clear', move: 'Jump the gap before sunset' },
-    { type: 'chess', label: 'Fork!', pieces: { e5:'N', g1:'K', g8:'k', c8:'q' }, from: 'e5', to: 'f7' }
+    { type: 'chess', cmd: 'duke play duolingo chess', out: 'mate in one', label: 'Checkmate!', pieces: { e1:'Q', g1:'K', g8:'k', f7:'p', g7:'p', h7:'p' }, from: 'e1', to: 'e8' },
+    { type: 'game', cmd: 'duke play factorio', out: 'rocket launched', game: 'Factorio', meta: 'Beaten', color: '--g-factorio', label: 'Rocket launched!', move: 'Build the silo, feed it, launch' },
+    { type: 'math', cmd: 'duke play duolingo math', out: 'x = 5', label: 'Solved!', problem: '3(x + 2) = 21', answer: 'x = 5' },
+    { type: 'game', cmd: 'duke play fez', out: '32 of 32 cubes', game: 'FEZ', meta: 'Beaten', color: '--g-fez', label: '32 of 32 cubes', move: 'Rotate the world, take the cube' },
+    { type: 'lang', cmd: 'duke play duolingo es', out: 'sentence built', label: 'Correct!', prompt: '"How are you?" → Spanish', tokens: ['tú', '¿Cómo', 'estás', '?'], order: [1, 0, 2, 3] },
+    { type: 'game', cmd: 'duke play papers 14', out: 'day 14 approved', game: 'Papers, Please', meta: 'Days 1 to 14 done', color: '--g-papers', label: 'Approved', move: 'Passport matches the rulebook' },
+    { type: 'chess', cmd: 'duke play duolingo chess', out: 'mate in one', label: 'Checkmate!', pieces: { a1:'R', g1:'K', g8:'k', f7:'p', g7:'p', h7:'p' }, from: 'a1', to: 'a8' },
+    { type: 'game', cmd: 'duke play pokemon', out: 'one badge so far', game: 'Pokemon Sapphire', meta: 'Parked, one badge', color: '--g-pokemon', label: 'Grovyle, level 27', move: 'Treecko evolves' },
+    { type: 'math', cmd: 'duke play duolingo math', out: '37', label: 'Solved!', problem: '√144 + 5²', answer: '37' },
+    { type: 'game', cmd: 'duke play pikmin', out: 'day 7 done', game: 'Pikmin 2', meta: 'Paused at day 7', color: '--g-pikmin', label: 'Purples!', move: 'Reds into the Candypop Bud' },
+    { type: 'game', cmd: 'duke play oni', out: 'colony 7, cycle 24', game: 'Oxygen Not Included', meta: 'Parked, colony 7', color: '--g-oni', label: 'Cycle survived', move: 'Dig, build, keep everyone breathing' },
+    { type: 'lang', cmd: 'duke play duolingo el', out: 'sentence built', label: 'Correct!', prompt: '"The cat sleeps" → Greek', tokens: ['κοιμάται', 'Η', 'γάτα'], order: [1, 2, 0] },
+    { type: 'game', cmd: 'duke play gdt', out: 'game shipped', game: 'Game Dev Tycoon', meta: 'Playing in its own slot', color: '--g-gdt', label: 'Shipped!', move: 'Pick a topic and genre, make the game' },
+    { type: 'game', cmd: 'duke play mirage', out: 'beaten in 3,725 steps', game: 'Mirage', meta: 'Beaten', color: '--g-mirage', label: 'Level clear', move: 'Jump the gap before sunset' },
+    { type: 'chess', cmd: 'duke play duolingo chess', out: 'knight fork', label: 'Fork!', pieces: { e5:'N', g1:'K', g8:'k', c8:'q' }, from: 'e5', to: 'f7' }
   ];
+  // The pill: the command while the move is being made, its result once it lands.
+  function readout(cmd, out) {
+    var c = document.getElementById('ro-cmd'), o = document.getElementById('ro-out');
+    if (c) { c.textContent = cmd; o.textContent = out; }
+  }
   var trackName = { chess: 'Chess', math: 'Math', lang: 'Language' };
   function langName(code) { try { return new Intl.DisplayNames(['en'], { type: 'language' }).of(code); } catch (e) { return code; } }
   function chessPos(sq) { var file = sq.charCodeAt(0) - 97, rank = parseInt(sq[1], 10); return { left: (file * 12.5) + '%', top: ((8 - rank) * 12.5) + '%' }; }
@@ -77,10 +84,10 @@
       var p = lane[solved % lane.length];
       trackEl.textContent = p.game ? 'Playing ' + p.game : 'Solving ' + trackName[p.type];
       metaEl.textContent = p.meta || 'Duolingo';
-      labelEl.classList.remove('on');
+      labelEl.classList.remove('on'); readout(p.cmd, 'playing');
       players[p.type](p, function () {
         if (live) return;
-        labelEl.textContent = p.label; labelEl.classList.add('on');
+        labelEl.textContent = p.label; labelEl.classList.add('on'); readout(p.cmd, p.out);
         xp += 10; solved += 1; xpEl.textContent = '+' + xp + ' XP'; solvedEl.textContent = solved;
         if (!still) later(playNext, 1600);
       });
@@ -119,6 +126,7 @@
         var trackChanged = trackEl.dataset.liveTrack !== d.track;
         live = true; trackEl.dataset.liveTrack = d.track;
         trackEl.textContent = 'Live: solving ' + (trackName[d.track] || langName(d.track));
+        readout('duke play duolingo ' + d.track, 'live');
         if (d.xp != null) xpEl.textContent = '+' + d.xp + ' XP';
         var n = d.track === 'chess' ? d.puzzles : d.lessons;
         solvedEl.textContent = n; missesEl.textContent = d.misses;
@@ -132,6 +140,7 @@
     poll(); setInterval(poll, 10000);
   }
 
+  window.DUKE_DEMO = puzzles; // read by scripts/landing.test.mjs
   var wall = document.getElementById('dwall'); if (!wall) return;
   // One card that cycles every game, Duolingo and the rest, in the order the puzzles are listed.
   var c = document.createElement('div'); wall.appendChild(c); later(function () { mount(c, puzzles, true); }, 0);
