@@ -126,7 +126,9 @@ window.__duo.RULES.splice(2, 0,
       .replace(/emphasis|mathbf|textbf|text|\\/g, ' ').replace(/[{}~]/g, ' ')
       .replace(/\s+/g, ' ').toLowerCase();
     const m = A.match(/create a slope of\s*(-?[\d.]+)/);
-    if (m) return { kind: 'eq', v: parseFloat(m[1]) };
+    // slope = \frac{\duodisplay{..}{..}}{2}: the slider is the numerator (2026-12-20)
+    const den = this.ascii(this.promptLatex().join(' ')).match(/frac\s*\{\s*\\duodisplay\s*\{[^}]*\}\s*\{[^}]*\}\s*\}\s*\{\s*(-?\d+)\s*\}/);
+    if (m) return { kind: 'eq', v: parseFloat(m[1]) * (den ? +den[1] : 1) };
     if (/create a negative slope/.test(A)) return { kind: 'neg' };
     if (/create a positive slope/.test(A)) return { kind: 'pos' };
     return null;
