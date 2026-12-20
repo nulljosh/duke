@@ -154,3 +154,7 @@ h1 .dot { color: var(--l-factorio); animation: dot-walk 18s steps(1) infinite; }
 /* a phone: what is playing now gets the full width, the rest sit two across without their tile */
 @media (max-width: 600px) { .games { grid-template-columns: 1fr; gap: var(--sp-5) var(--sp-4); } .g-half { grid-template-columns: 1fr 1fr; } .g-half li { grid-template-columns: 1fr; } .g-half .g-tile { display: none; } .g-half li > span:last-child { grid-column: 1; } .g-shot { margin-bottom: var(--sp-3); }
   .says { grid-template-columns: 1fr; } .says { text-align: center; gap: var(--sp-5); } .shot { padding: var(--sp-2); } }
+
+/* Hero as one framed panel, after Joshua Tree's; the floating tiles go, the live demo is the picture */
+.hero .sky { display: none; }
+.hero { margin: var(--sp-4) max(16px, 2vw) 0; border-radius: 28px; border: 1px solid var(--line); background: radial-gradient(120% 80% at 50% 0%, color-mix(in srgb, #E8691A 10%, var(--bg)), var(--bg) 70%); overflow: hidden; }
