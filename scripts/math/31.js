@@ -231,10 +231,12 @@ window.__duo.solveSetSlider = async function () {
 // drags happen first and markers do not swap places.
 window.__duo.solvePlotData = async function () {
   const pts = this.gridPoints(); if (pts.length < 2) return false;
-  const txt = this.mathParts().join(' ').replace(/\s/g, '');
-  const targets = [...txt.matchAll(/\((-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)\)/g)]
+  // not mathParts(): plainMath() strips commas, so "(1,2)" never matched. Latest line wins
+  // in guided lessons, where earlier steps stay on screen.
+  const pairs = l => [...this.ascii(l).replace(/\\[a-zA-Z]+|[{}&~\s\\]/g, '').matchAll(/\((-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)\)/g)]
     .map(m => [parseFloat(m[1]), parseFloat(m[2])]);
-  if (targets.length !== pts.length) return false;
+  const targets = this.promptLatex().map(pairs).reverse().find(t => t.length === pts.length);
+  if (!targets) return false;
   const free = pts.slice(), left = targets.slice();
   while (left.length) {
     let bi = 0, bj = 0, bd = Infinity;
