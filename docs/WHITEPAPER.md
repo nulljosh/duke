@@ -1,6 +1,6 @@
 # Duke Technical Whitepaper
 
-**v2.2.0** | October 2026
+**v2.3.0** | December 2026
 
 Duke is a personal Duolingo autopilot. It plays language, math and chess courses in a real Chromium window, reading answers out of the client's own grader instead of guessing. One Node runner does the playing. A native status app on every platform shows what it is doing, and a menu bar app on the Mac keeps it alive.
 

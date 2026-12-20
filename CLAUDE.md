@@ -116,6 +116,10 @@ the solver goes through one speed knob, `sleep` in `math/01-*.js` (0.4 since
 board animates at its own pace: faster taps get dropped. With auto-switching off,
 math is pinned (`mathPinned()`): no quest detours, and a stall starts another lap.
 
+## Grader search (2026-12-20)
+
+Every math challenge ships its `grading_function`, and the answer's numbers are usually written in it. `math/53-grader-search.js` takes the widget's output (`getOutputVariables()`), fills its number slots, empty lists and `{x,y}` points from the grader's own constants, small integers and multiples of pi, and keeps the first one `grade()` accepts; `solveInteractive` then forges it. Slot builds (`final_expression`) search token orders through the widget's own update subscribers or its `INPUT_VARIABLES` (`math/49.js`). `node scripts/math-replay.mjs` replays every saved `math-stuck/` case through the search: run it after any change, and add a strategy there before writing a per-widget solver. A typed, choice or dialogue step drops every drag plan (`math/33.js`), whatever graph sits above it.
+
 ## The one rule that matters: don't stack wrappers
 
 This is exactly how `duo.js` (now `math/`) grew to 21k+ lines with

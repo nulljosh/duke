@@ -1,6 +1,6 @@
 <img src="icon.svg" width="80">
 
-[![version](https://img.shields.io/badge/version-2.2.0-E8691A)](docs/WHITEPAPER.md) [![Apache 2.0](https://img.shields.io/badge/license-Apache_2.0-16161A)](LICENSE)
+[![version](https://img.shields.io/badge/version-2.3.0-E8691A)](docs/WHITEPAPER.md) [![Apache 2.0](https://img.shields.io/badge/license-Apache_2.0-16161A)](LICENSE)
 
 Duke plays while you sleep: Duolingo (languages, math, chess), Factorio, Game Dev Tycoon, FEZ, Papers, Please and Oxygen Not Included, around the clock. The games and their status are in [games/README.md](games/README.md). Named for Duke Kahanamoku. Formerly Surf, and Cruise before that.
 
@@ -21,6 +21,7 @@ Redraw both with the runner stopped: `node scripts/snapshot.mjs && python3 scrip
 ## Features
 
 - Plays every language course, math, and chess puzzles and bot matches.
+- Solves math widgets from each challenge's own grader: it tries the grader's numbers in the widget's answer slots until one passes, so a new puzzle type usually needs no new code.
 - Keeps the streak: after 6pm with no XP today, it finishes a language lesson.
 - Moves to the fastest-earning course when one finishes or stalls.
 - Finishes the daily quests, opens chests, sends gifts.
