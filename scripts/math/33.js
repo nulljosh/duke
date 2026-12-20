@@ -234,8 +234,11 @@ window.__duo.GLOSSARY.unshift(
   window.__duo.plan = function () {
     const p = base.call(this);
     if (!p) return null;
-    const soft = ['slider2d', 'gridpoint', 'plotdata', 'tablefill'].includes(p.kind);
-    if (soft && (document.querySelector('[data-test="challenge-choice"]') ||
+    // 'plot': a selectOne step over a drawn line ("Find the change in the y-values",
+    // 2026-12-20) read as a plot task; its buttons are the answer.
+    const soft = ['slider2d', 'gridpoint', 'plotdata', 'tablefill', 'plot'].includes(p.kind);
+    if (soft && (/^select(All|One)$/.test((this.curBlob() || {}).layout || '') ||
+                 document.querySelector('[data-test="challenge-choice"]') ||
                  document.querySelector('[data-test="challenge-text-input"]'))) return null;
     return p;
   };
