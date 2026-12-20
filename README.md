@@ -4,8 +4,6 @@
 
 Duke plays while you sleep: Duolingo (languages, math, chess), Factorio, Game Dev Tycoon, FEZ, Papers, Please and Oxygen Not Included, around the clock. The games and their status are in [games/README.md](games/README.md). Named for Duke Kahanamoku. Formerly Surf, and Cruise before that.
 
-**Live:** https://duke.jaybulb.com
-
 It reads each question's answer out of the page's own React state and clicks it. Math has no answer on the page, so Duke solves those itself. Nothing is guessed. A shape it has never seen gets logged and skipped.
 
 Automating Duolingo is against their terms and can get an account banned. This is a personal study, not a product.
