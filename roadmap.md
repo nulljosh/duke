@@ -167,3 +167,6 @@ Finished items moved to docs/ROADMAP-DONE.md.
 
 ## Ingested 2026-12-17
 - [ ] (Notes "Duke", three of them) Point Duke at Duolingo until math is finished, driving the iPhone app through iPhone Mirroring, since the mobile app differs from the web one: compare the two. Then ingest it into Patois etc. Topics tab now: Arithmetic 1 19/19, Arithmetic 2 12/17, Geometry 28/30, Algebra 17/23, Algebraic Graphing 26/36, Statistics 12/17, Measurement 5/5, Calculus 10/10; the list continues below the screenshot. Supersedes the 2026-12-12 counts above. (notes/attachments/2026-12-17/24271-1.png)
+
+## Ingested 2026-12-19
+- [ ] (Note "Duke": "Duolingo iOS progress") Math Topics tab now: Arithmetic 1 19/19, Arithmetic 2 12/17, Geometry 28/30, Algebra 17/23, Algebraic Graphing 26/36, Statistics 13/17, Measurement 5/5, Calculus 10/10; the list continues below the screenshot. Since 2026-12-17 only Statistics moved, by one. (notes/attachments/2026-12-19/24360-1.png)
