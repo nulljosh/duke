@@ -5,8 +5,8 @@ window.__duo = {
   // The 1400 after pressing CHECK ends as soon as the verdict and its CONTINUE are up. After CONTINUE it runs in full, the next widget needs it.
   sleep: async ms => {
     const w = window.__waits ||= {}; w[ms] = (w[ms] || 0) + 1;
-    const end = Date.now() + ms * 0.4, pause = t => new Promise(r => setTimeout(r, t));
-    if ((ms !== 1400 && ms !== 1500) || window.__blameAtTap !== false) return pause(ms * 0.4);
+    const end = Date.now() + ms * 0.3, pause = t => new Promise(r => setTimeout(r, t));
+    if ((ms !== 1400 && ms !== 1500) || window.__blameAtTap !== false) return pause(ms * 0.3);
     while (Date.now() < end) {
       const n = document.querySelector('[data-test="player-next"]');
       if (document.querySelector('[data-test^="blame"]') && n && /CONTINUE/i.test(n.innerText)) return pause(60);
