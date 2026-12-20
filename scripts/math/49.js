@@ -189,6 +189,7 @@ window.__duo.solveExpressionBuild = async function () {
   const tree = /tokenTreeIndices/.test(b.grading_function);
   let tokens = null; try { tokens = w.eval(tree ? 'originalTokens' : 'tokens'); } catch (e) {}   // some widgets keep it in a closure
   if (tree && !tokens) return false;
+  if (!tokens) { const iv = this.inputVars(); if (iv) tokens = Object.values(iv).filter(Array.isArray).flat(); }   // the real token values
   let order = orders.find(o => o.length === (tree ? tokens : M.entries).length);
   // ponytail: graders that compare term objects ("Create the inverse relation") list
   // no indices, so try every ordered pick of tokens against the grader itself.
