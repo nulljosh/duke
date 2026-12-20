@@ -1005,7 +1005,7 @@ while (true) {
             sleep(12 * 60e3).then(() => ({ ok: false, done: 0, err: 'watchdog' })),
           ]);
           return { ok: true, res };
-        } catch (e) { return { ok: false, err: String(e) }; }
+        } catch (e) { return { ok: false, err: String(e && e.stack || e).slice(0, 3000) }; }
       }).catch(e => ({ ok: false, err: String(e) }));
 
       let r = await runAutoLesson();

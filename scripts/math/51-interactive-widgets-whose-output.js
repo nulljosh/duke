@@ -60,7 +60,10 @@
   const base = D.interactiveCandidates;
   D.interactiveCandidates = function (cur, fb) {
     const out = base.call(this, cur, fb) || [];
-    const paths = nullPaths(cur, [], []); if (!paths.length) return out;
+    // Walk the same JSON clone fill() writes into: the widget's live output can hold
+    // DOM objects and cycles (2026-12-20, unit 849), which overflowed the stack.
+    let plain; try { plain = JSON.parse(JSON.stringify(cur)); } catch (e) { return out; }
+    const paths = nullPaths(plain, [], []); if (!paths.length) return out;
     const n = paths.length;
     if (fb.eq && fb.eq.length >= n) out.push(fill(cur, paths, fb.eq.slice(0, n)));
     if (fb.nums && fb.nums.length >= n) { out.push(fill(cur, paths, fb.nums.slice(0, n))); out.push(fill(cur, paths, fb.nums.slice(-n))); }
