@@ -163,6 +163,7 @@ Keep it that way — edit the function in place, don't shadow it.
 ```bash
 node --check scripts/solver.js && node --check scripts/run.mjs && for f in scripts/math/*.js; do node --check $f; done
 node --test scripts/solver.test.mjs
+node scripts/math-replay.mjs   # replays every saved math-stuck case through the grader search
 ```
 
 For a live check, run `node run.mjs <track>` — it launches its own Chromium,

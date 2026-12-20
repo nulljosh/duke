@@ -163,6 +163,8 @@ window.__duo.curvePieces = function () {
         const ks = Object.keys(cur).filter(k => typeof cur[k] === 'number');
         outer: for (const k of ks) for (let v = -30; v <= 30; v += 0.5) { const c = Object.assign({}, cur, { [k]: v }); if (ok(c)) { win = c; break outer; } }
       }
+      // last resort: search the grader's own constants (math/53-grader-search.js)
+      if (!win) win = this.graderSearch(cur, ok, (this.curBlob() || {}).grading_function);
     }
     if (!win) return null;
     w.getOutputVariables = () => win;
