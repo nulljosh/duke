@@ -187,20 +187,30 @@ window.__duo.solveExpressionBuild = async function () {
   const orders = [...String(b.grading_function).matchAll(/JSON\.stringify\((\[[\d,\s]*\])\)/g)]
     .map(m => JSON.parse(m[1]));
   const tree = /tokenTreeIndices/.test(b.grading_function);
-  let tokens; try { tokens = w.eval(tree ? 'originalTokens' : 'tokens'); } catch (e) {   // closure-scoped: rebuild from INPUT_VARIABLES
-    const iv = this.inputVars(); if (tree || !iv || !iv.algebraic_terms) return false;
-    tokens = [...iv.algebraic_terms, ...(iv.arithmetic_symbols || [])].slice(0, iv.num_tokens);
-  }
+  let tokens = null; try { tokens = w.eval(tree ? 'originalTokens' : 'tokens'); } catch (e) {}   // some widgets keep it in a closure
+  if (tree && !tokens) return false;
   let order = orders.find(o => o.length === (tree ? tokens : M.entries).length);
   // ponytail: graders that compare term objects ("Create the inverse relation") list
   // no indices, so try every ordered pick of tokens against the grader itself.
   // nPk with tokens <= 10, slots <= 5 is at most 30k calls; past that, add a smarter search.
-  if (!order && !tree && tokens.length <= 10 && M.entries.length <= 5) {
+  if (!order && !tree && tokens && tokens.length <= 10 && M.entries.length <= 5) {
     const grade = this.grader(), key = Object.keys(w.getOutputVariables() || {})[0], n = M.entries.length;
     const ok = pre => { try { return this.gOk(grade({ [key]: pre.map(k => tokens[k]) })); } catch (e) { return false; } };
     const go = pre => { if (pre.length === n) return ok(pre) ? pre : null;
       for (let k = 0; k < tokens.length; k++) if (!pre.includes(k)) { const r = go(pre.concat(k)); if (r) return r; } return null; };
     if (grade && key) order = go([]);
+  }
+  // Output not a token list ({finalFraction} from "20 / 1"): fill the model, let the
+  // widget's own subscribers build the output, grade that, then clear it again.
+  const subs = Array.isArray(M.updateSubscribers) ? M.updateSubscribers.filter(s => typeof s === 'function') : [];
+  if (!order && !tree && subs.length && M.entries.length <= 5) {
+    const tiles = [...M.tokenBank.tokenSlots].map(s => s.__token && s.__token.textContent).filter(Boolean), n = M.entries.length, grade = this.grader();
+    const set = v => { v.forEach((x, i) => { M.entries[i] = x; }); subs.forEach(s => { try { s(M); } catch (e) {} }); };
+    const ok = pre => { set(pre.map(k => tiles[k])); try { return this.gOk(grade(w.getOutputVariables())); } catch (e) { return false; } };
+    const go = pre => { if (pre.length === n) return ok(pre) ? pre : null;
+      for (let k = 0; k < tiles.length; k++) if (!pre.includes(k)) { const r = go(pre.concat(k)); if (r) return r; } return null; };
+    if (grade && tiles.length <= 10) { order = go([]); tokens = tiles; }
+    set(new Array(n).fill(null));
   }
   if (!order) return false;
   const drops = tree ? order.map((n, k) => [k, n - 1]).filter(d => d[1] >= 0) : order.map((k, i) => [k, i]);
