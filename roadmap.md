@@ -180,3 +180,4 @@ One row per release. Our tokens and brand, Joshua Tree's layout ideas.
 - [ ] Live numbers in the hero: the course Duke is on right now and its percent, from /state, like Joshua Tree's live clock. S
 - [ ] Drop the floating game tiles from the hero (they compete with the demo once it moves up); keep them in the games grid. S
 - [ ] Dark pass and mobile pass of all four rows side by side with Joshua Tree's, then the apple skill's checks. S
+- [ ] Live demo on the landing does not show the live math data (Joshua says it is broken; /api/live returns it again since the cloudflared reinstall, 2026-12-20). Fix in the next landing pass, 4:43 pm. S
