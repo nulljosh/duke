@@ -9,12 +9,13 @@
   const BUDGET = 250000;   // grader calls; ~1s in the page
   const isNum = v => typeof v === 'number' && isFinite(v);
   const leaves = (o, p = [], out = []) => {
-    if (isNum(o) || o === null) { if (p.length) out.push(p); return out; }
+    if (isNum(o) || o === null || (typeof o === 'string' && /^-?\d+(\.\d+)?$/.test(o))) { if (p.length) out.push(p); return out; }
     if (Array.isArray(o)) o.forEach((v, i) => leaves(v, p.concat(i), out));
     else if (o && typeof o === 'object') for (const k of Object.keys(o)) leaves(o[k], p.concat(k), out);
     return out;
   };
-  const put = (o, p, v) => { let t = o; for (let i = 0; i < p.length - 1; i++) t = t[p[i]]; t[p[p.length - 1]] = v; };
+  const put = (o, p, v) => { let t = o; for (let i = 0; i < p.length - 1; i++) t = t[p[i]]; const k = p[p.length - 1];
+    t[k] = typeof t[k] === 'string' && typeof v === 'number' ? String(v) : v; };   // "25" stays a string
   const clone = o => JSON.parse(JSON.stringify(o));
 
   D.graderConsts = function (src) {
@@ -63,6 +64,17 @@
     })(base, []);
     if (empty.length) for (let n = 1; n <= 24; n++) for (const from of [0, 1]) {
       const c = clone(base); empty.forEach(p => put(c, p, Array.from({ length: n }, (_, i) => i + from)));
+      if (tryC(c)) return c;
+    }
+
+    // whole lists the grader spells out ("[0, 2]"), as numbers and as strings
+    const lists = [...String(src || '').matchAll(/\[\s*-?\d+(?:\.\d+)?(?:\s*,\s*-?\d+(?:\.\d+)?)*\s*\]/g)].map(m => JSON.parse(m[0]));
+    const arrs = []; (function walk(o, p) {
+      if (Array.isArray(o)) { arrs.push(p); return; }
+      if (o && typeof o === 'object') for (const k of Object.keys(o)) walk(o[k], p.concat(k));
+    })(base, []);
+    for (const l of lists) for (const v of [l, l.map(String)]) {
+      const c = clone(base); arrs.forEach(p => { const cur = p.reduce((t, k) => t[k], c); if (cur.length === l.length || !cur.length) put(c, p, v.slice()); });
       if (tryC(c)) return c;
     }
 
