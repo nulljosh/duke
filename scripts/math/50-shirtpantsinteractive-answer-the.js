@@ -203,18 +203,6 @@ window.__duo.curvePieces = function () {
     for (let d = 2; d <= 200; d++) { const n = Math.round(x * d); if (Math.abs(n / d - x) < 1e-9) return n + '/' + d; }
     return String(x);
   };
-  D.solveTypeFill = function () {
-    const b = this.blob(); if (!b || b.layout !== 'typeFill' || !b.grading_function) return null;
-    const grade = this.grader(); if (!grade) return null;
-    const probe = v => { try { return grade({ keyboardInput: { value: v } }); } catch (e) { return null; } };
-    const r0 = probe(''); const v = (r0 && r0[1] && r0[1].value) || '';
-    const m = v.match(/mathbf\{([^}]*)\}/); if (!m) return null;
-    let s = m[1].replace(/\\frac\{(-?[\d.]+)\}\{(-?[\d.]+)\}/g, (_, a, c) => String(+a / +c)).replace(/[−–]/g, '-').replace(/\s/g, '');
-    const cands = [];
-    const n = parseFloat(s); if (isFinite(n)) { cands.push(this.asFraction(n), String(n), s); } else cands.push(s);
-    for (const c of cands) { const r = probe(c); if (r && r[0] === true) return c; }
-    return null;
-  };
   D.typeAnswer = function () {
     const v = this.solveTypeFill();
     if (v !== null) { this.type(v); return v; }
@@ -298,19 +286,6 @@ window.__duo.grader = function () {
     return null;
   };
   D.grader = function () { const b = this.curBlob(); return b && b.grading_function ? loadGrader(b.grading_function) : null; };
-
-  D.solveTypeFill = function () {
-    const b = this.curBlob(); if (!b || b.layout !== 'typeFill' || !b.grading_function) return null;
-    const grade = this.grader(); if (!grade) return null;
-    const probe = v => { try { return grade({ keyboardInput: { value: v } }); } catch (e) { return null; } };
-    const r0 = probe(''); const v = (r0 && r0[1] && r0[1].value) || '';
-    const m = v.match(/mathbf\{([^}]*)\}/); const cands = [];
-    if (m) { const s = m[1].replace(/\\frac\{(-?[\d.]+)\}\{(-?[\d.]+)\}/g, (_, a, c) => String(+a / +c)).replace(/[−–]/g, '-').replace(/\s/g, '');
-      const n = parseFloat(s); if (isFinite(n)) cands.push(this.asFraction(n), String(n)); cands.push(s); }
-    const sh = b.shirt && b.shirt.value && b.shirt.value.match(/duoblank\{([^}]*)\}/); if (sh) cands.push(sh[1].trim());
-    for (const c of cands) { const r = probe(c); if (r && r[0] === true) return c; }
-    return null;
-  };
 
   // Picture choices have no text and are shuffled on screen: walk up React from
   // the tile until one level names exactly one button, by id or by its picture.

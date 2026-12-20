@@ -26,8 +26,9 @@
     const grade = this.grader(); if (!grade) return null;
     const probe = v => { try { return grade({ keyboardInput: { value: v } }); } catch (e) { return null; } };
     const a = this.gAnswer(probe('')); const cands = [];
-    if (a !== null) { const s = a.replace(/\\frac\{(-?[\d.]+)\}\{(-?[\d.]+)\}/g, (_, x, y) => String(+x / +y)).replace(/[−–]/g, '-').replace(/\\[a-zA-Z]+|[{}\s]/g, '');
-      const n = parseFloat(s); if (isFinite(n)) cands.push(this.asFraction(n), String(n)); cands.push(s); }
+    if (a !== null) { const s = a.replace(/\\frac\{(-?[\d.]+)\}\{(-?[\d.]+)\}/g, (_, x, y) => String(+x / +y)).replace(/[−–]/g, '-').replace(/\\[a-zA-Z]+|[{}\s]/g, '').replace(/\\/g, '');   // "50\%" -> "50%"
+      const n = parseFloat(s), sp = (b.pants && b.pants.special_character) || '';
+      if (isFinite(n)) cands.push(this.asFraction(n), String(n)); cands.push(s); if (sp && isFinite(n)) cands.push(n + sp); }
     const sh = b.shirt && b.shirt.value && b.shirt.value.match(/duoblank\{([^}]*)\}/); if (sh) cands.push(sh[1].trim());
     for (const c of cands) if (this.gOk(probe(c))) return c;
     return null;
