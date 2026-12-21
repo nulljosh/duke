@@ -722,6 +722,9 @@ const nextMathTopic = async () => {
 // Open /lesson, falling back to clicking the START node by text on /learn.
 let mathSkip = 0;   // topic a hop chose: /lesson ignores hops, so start from that topic's own page
 // Start the current node on the math path, or open the chest that blocks it (a blocked /lesson used to mean replaying finished levels).
+// A lesson can open on an info card (player-next, no challenge yet): autoLesson steps past it.
+const LESSON_READY = '[data-test^="challenge "], [data-test="player-next"]';
+const navs = []; page.on('framenavigated', f => { if (f === page.mainFrame()) navs.push(new Date().toISOString().slice(14, 19) + ' ' + f.url().replace('https://www.duolingo.com', '')); if (navs.length > 20) navs.shift(); });
 const startMathNode = async () => {
   try {
     {
@@ -744,13 +747,14 @@ const startMathNode = async () => {
         await page.goto('https://www.duolingo.com/lesson', { waitUntil: 'domcontentloaded' });
         await page.waitForSelector('[data-test^="challenge "]', { timeout: 10000 }); await sleep(400);
         await inject(); return true; }
-      const go = page.getByText(/^start \+\d+ xp$/i).first();
-      await go.waitFor({ state: 'attached', timeout: 4000 });
+      // The visible one: a hidden popup from another node stays in the DOM, and clicking it does nothing (2026-12-20).
+      const go = page.getByText(/^start \+\d+ xp$/i).filter({ visible: true }).first();
+      await go.waitFor({ timeout: 4000 }); await sleep(500);   // a click mid pop-in animation is dropped
       await go.evaluate(e => (e.closest('a,button') || e).click());   // a mouse click times out on Match Madness nodes
-      await page.waitForSelector('[data-test^="challenge "]', { timeout: 10000 }); await sleep(400);
+      await page.waitForSelector(LESSON_READY, { timeout: 10000 }); await sleep(400);
       await inject(); return true;
     }
-  } catch (e) { log({ ev: 'math-start-fail', err: String(e).slice(0, 150) }); }
+  } catch (e) { log({ ev: 'math-start-fail', err: String(e).slice(0, 150), url: page.url(), navs: navs.slice(-6), buttons: await page.evaluate(() => [...document.querySelectorAll('button,a')].filter(b => b.offsetParent).map(b => b.innerText.trim()).filter(t => t && t.length < 30).slice(0, 20)).catch(() => null) }); await page.screenshot({ path: path.join(D, 'math-start-fail.png') }).catch(() => {}); }
   return false;
 };
 const openLesson = async () => {
@@ -908,6 +912,12 @@ while (true) {
     idleOpens++;
     // ponytail: 2026-10-25 a 500 page stuck the browser for 8h (5,000 open-fails) and the
     // wedge watchdog never fired because every fail logs. A fresh browser fixed it at once.
+    // A level the server won't open (it bounces /lesson/unit/837/level/1 straight back to /learn, 2026-12-20) never fails a lesson,
+    // so the lesson-fail hop never fires: hop on two failed opens too.
+    if (isMath && idleOpens >= 2 && mathHops < 90) {
+      const topic = await nextMathTopic(); mathSkip = mathTopic; idleOpens = 0;
+      log({ ev: 'math-hop', topic, hops: ++mathHops, why: 'open-fail' });
+    }
     if (++openFailStreak >= 40) { console.error('40 open-fails in a row. Exiting so the status app restarts the runner.'); process.exit(1); }
     // Language tree exhausted (or stuck): move to the best measured earner, or
     // failing that let the page pick the least-XP course, and retry.
