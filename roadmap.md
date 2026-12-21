@@ -171,13 +171,3 @@ Finished items moved to docs/ROADMAP-DONE.md.
 ## Ingested 2026-12-19
 - [ ] (Note "Duke": "Duolingo iOS progress") Math Topics tab now: Arithmetic 1 19/19, Arithmetic 2 12/17, Geometry 28/30, Algebra 17/23, Algebraic Graphing 26/36, Statistics 13/17, Measurement 5/5, Calculus 10/10; the list continues below the screenshot. Since 2026-12-17 only Statistics moved, by one. (notes/attachments/2026-12-19/24360-1.png)
 
-## Landing (mobbin pass vs joshuatree.jaybulb.com, 2026-12-20)
-
-One row per release. Our tokens and brand, Joshua Tree's layout ideas.
-
-- [ ] Hero as one framed, rounded panel (ink with the Great Wave art), headline left, the live demo (Solving Chess board) right, both above the fold. Joshua Tree runs its real desktop in the hero; ours sits below the fold. M
-- [ ] Floating glass pill nav centred over the hero (mark, Games, How it works, GitHub, Watch it play), replacing the flat full-width bar. S
-- [ ] Live numbers in the hero: the course Duke is on right now and its percent, from /state, like Joshua Tree's live clock. S
-- [ ] Drop the floating game tiles from the hero (they compete with the demo once it moves up); keep them in the games grid. S
-- [ ] Dark pass and mobile pass of all four rows side by side with Joshua Tree's, then the apple skill's checks. S
-- [ ] Live demo on the landing does not show the live math data (Joshua says it is broken; /api/live returns it again since the cloudflared reinstall, 2026-12-20). Fix in the next landing pass, 4:43 pm. S
