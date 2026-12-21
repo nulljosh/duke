@@ -202,3 +202,6 @@ Hard rules that came along:
 - Never let Factorio autosave, and never join its server with the real client. Either one crashes the server and rolls the world back.
 - Never commit sprites copied from a Steam install.
 - Back up a game's save folder before the first run, and play only in an empty slot.
+
+## Never open .pw-profile in Chrome (2026-12-21)
+The runner's profile belongs to Playwright's bundled Chromium. Opening it with `channel: 'chrome'` can't decrypt Chromium's cookies, so Chrome drops them and the runner is signed out (it happened once, from a probe). Probes on that profile take the runner's own launch options, with the runner stopped first. To sign back in, `node scripts/login.mjs` opens a window.
