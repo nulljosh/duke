@@ -680,6 +680,54 @@ const chessMove = async (pts) => {
   return false;
 };
 
+// Has to be in place before the first page load and progress read further down.
+// The iPhone has its own math course: same skills, other sections. The web one was at 100% while the phone still had
+// 136 lessons open (2026-12-21). Duolingo picks the tree by user agent, so math always plays and counts the phone's.
+// Below, the tree is swapped into the page's account request and into every /courses/MATH_BT read (progress, ETA).
+const PHONE_UA = 'DuolingoMobile/7.152.1 (iPhone; iOS 26.1; Scale/3.00)';   // an old version number gets an old tree; raise it if the counts drift from the phone's
+const isDaily = o => /daily.?refresh/i.test(`${o.title} ${o.debugName} ${o.id}`);   // resets every day, so math could never read 100%
+// Three kinds only the phone can play (Math Coach talks, life skills, stories): show each as a normal lesson from the same
+// unit, keeping its own progressActionJson body, which is what credits the node. Done in the tree, not in the /sessions
+// reply: the page picks its player from the level's type, and a lesson handed to the talk player crashes it (errors/500).
+const PHONE_ONLY = /^math_(tutor|life_skill|story)$/;
+const asLessons = (unit) => {
+  const meta = l => l?.pathLevelClientData?.sessionMetadatas?.[0];
+  const isLesson = l => l.type === 'math_skill' && /MATH_LESSON/.test(meta(l)?.mathJson || '');
+  const levels = unit.levels || [];
+  levels.forEach((l, i) => {
+    if (!PHONE_ONLY.test(l.type) || l.state === 'passed' || l.state === 'legendary') return;
+    const like = levels.slice(0, i).reverse().find(isLesson) || levels.find(isLesson);   // the lesson just before it is on the same topic
+    let own; try { own = JSON.parse(meta(l).progressActionJson); } catch (e) { return; }
+    if (!like) return;
+    l.type = like.type; l.subtype = like.subtype;
+    l.pathLevelClientData = { ...like.pathLevelClientData, title: l.pathLevelClientData.title || l.debugName,
+      sessionMetadatas: [{ ...meta(like), progressActionJson: JSON.stringify({ type: 'math_lesson', body: own.body }) }] };
+  });
+};
+const phoneMath = async (authorization) => {
+  const r = await ctx.request.get(`https://www.duolingo.com/2017-06-30/users/${uid}/courses/MATH_BT`, { headers: { 'user-agent': PHONE_UA, authorization: authorization || `Bearer ${liveJwt}` } });
+  const j = await r.json();
+  if (!j.pathSectioned?.length) throw new Error('no phone math tree: HTTP ' + r.status());
+  for (const k of ['pathSectioned', 'pathSectionsSummary']) if (j[k]) j[k] = j[k].filter(x => !isDaily(x));
+  for (const x of j.pathSectioned) for (const u of x.units || []) asLessons(u);
+  if (j.pathTabsSummary) j.pathTabsSummary = j.pathTabsSummary.map(t => ({ ...t, pathSectionGroups: t.pathSectionGroups.filter(g => !isDaily(g)) }));
+  return j;
+};
+await ctx.route(/\/\d{4}-\d\d-\d\d\/users\/\d+\/courses\/MATH_BT(\?|$)/, async route => {
+  if (route.request().method() !== 'GET') return route.continue();
+  try { return await route.fulfill({ json: await phoneMath(route.request().headers().authorization) }); }
+  catch (e) { log({ ev: 'phone-math-fail', at2: 'course', err: String(e).slice(0, 150) }); return route.continue().catch(() => {}); }
+});
+await ctx.route(/\/\d{4}-\d\d-\d\d\/users\/\d+\?.*currentCourse/, async route => {
+  if (!isMath || route.request().method() !== 'GET') return route.continue();
+  try {
+    const r = await route.fetch(); const j = await r.json();
+    if (j.currentCourse?.id !== 'MATH_BT' || !j.currentCourse.pathSectioned) return await route.fulfill({ response: r, json: j });
+    const m = await phoneMath(route.request().headers().authorization);
+    for (const k of Object.keys(m)) if (/path/i.test(k)) j.currentCourse[k] = m[k];
+    return await route.fulfill({ response: r, json: j });
+  } catch (e) { log({ ev: 'phone-math-fail', at2: 'page', err: String(e).slice(0, 150) }); return route.continue().catch(() => {}); }
+});
 const setCourse = t => page.evaluate(async ({ u, id }) => fetch(`/2017-06-30/users/${u}?fields=currentCourseId`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ currentCourseId: id }) }), { u: uid, id: courseIdFor(t) });
 
 await page.goto('https://www.duolingo.com/learn', { waitUntil: 'domcontentloaded' });
@@ -776,7 +824,7 @@ await ctx.route('**/2023-05-23/sessions', async route => {
   // The skill itself has no web content, so ask for a sibling skill in the same unit while keeping this
   // level's progressActionJson: finishing it is what credits the node.
   try {
-    const cj = await (await ctx.request.get(new URL(`/2017-06-30/users/${uid}/courses/${courseIdFor(track)}`, req.url()).href, { headers: { authorization: req.headers().authorization || '' } })).json();
+    const cj = await phoneMath(req.headers().authorization);   // multistep only happens in math
     const unit = (cj.pathSectioned || []).flatMap(x => x.units || []).find(u => (u.levels || []).some(l => l.id === body.levelId));
     const skills = new Set();
     for (const l of (unit ? unit.levels : [])) for (const o of [l.pathLevelMetadata, l.pathLevelClientData]) {
