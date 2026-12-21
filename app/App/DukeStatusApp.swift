@@ -16,6 +16,9 @@ struct DukeStatusApp: App {
         #if DEBUG
         chessBoardSelfCheck()
         recentItemsSelfCheck()
+        #if os(macOS)
+        steamPlayedSelfCheck()
+        #endif
         #endif
         #if os(macOS)
         // ponytail: the launchd LaunchAgent (com.nulljosh.cruise-status,
