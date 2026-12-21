@@ -725,6 +725,53 @@ let mathSkip = 0;   // topic a hop chose: /lesson ignores hops, so start from th
 // A lesson can open on an info card (player-next, no challenge yet): autoLesson steps past it.
 const LESSON_READY = '[data-test^="challenge "], [data-test="player-next"]';
 const bad = []; page.on('response', r => { if ((r.status() >= 400 || /\/sessions\b|multistep/i.test(r.url())) && /duolingo\.com/.test(r.url()) && !/web\.json/.test(r.url())) { bad.push(r.status() + ' ' + r.request().method() + ' ' + r.url().replace(/^https:\/\/[^/]+/, '').slice(0, 90)); r.text().then(t => { let k = ''; try { const j = JSON.parse(t); k = Object.keys(j).map(x => x + (Array.isArray(j[x]) ? '[' + j[x].length + ']' : '')).join(','); } catch (e) { k = t.slice(0, 160); } bad.push('  keys ' + k.slice(0, 700)); { const q = String(r.request().postData() || ''); bad.push('  req ' + q.replace(/"challengeTypes":\[[^\]]*\],?/, '').slice(0, 900)); bad.push('  types ' + (q.match(/"challengeTypes":\[([^\]]*)\]/) || ['', ''])[1].slice(700)); } }).catch(() => {}); if (bad.length > 20) bad.splice(0, bad.length - 20); } });
+// Unit 837's multistep lesson comes back from POST /sessions with zero challenges on web, and the page
+// bounces to /learn (2026-12-20). Retry nearby request shapes and hand the page the first one with questions.
+await ctx.route('**/2023-05-23/sessions', async route => {
+  const req = route.request();
+  let body = null; try { body = JSON.parse(req.postData() || ''); } catch (e) {}
+  if (req.method() !== 'POST' || !body || !/MULTISTEP/.test(JSON.stringify(body.metadata || {}) + String(body.type || ''))) return route.continue();
+  const probes = [];
+  const attempt = async (tag, b) => {
+    try {
+      const r = await route.fetch({ postData: JSON.stringify(b) });
+      let j = null; try { j = await r.json(); } catch (e) {}
+      const n = j && Array.isArray(j.challenges) ? j.challenges.length : -1;
+      probes.push(`${tag}:${r.status()}:${n}`); return n > 0 ? { r, j } : null;
+    } catch (e) { probes.push(`${tag}:err:${String(e).slice(0, 60)}`); return null; }
+  };
+  const withMath = (patch, top = {}) => {
+    const b = JSON.parse(JSON.stringify(body)); Object.assign(b, top);
+    try { const m = JSON.parse(b.metadata.mathJson); Object.assign(m, patch); b.metadata.mathJson = JSON.stringify(m); } catch (e) {}
+    return b;
+  };
+  const extra = ['mathMultiStep', 'mathMultistep', 'multiStep', 'mathTutor', 'mathDialogue'];
+  const tries = [
+    ['orig', body],
+    ['types', Object.assign(JSON.parse(JSON.stringify(body)), { challengeTypes: [...(body.challengeTypes || []), ...extra] })],
+    ['lesson', withMath({ type: 'MATH_LESSON' }, body.type ? { type: 'MATH_LESSON' } : {})],
+    ['lessonIdx', withMath({ type: 'MATH_LESSON', lessonIndex: 0 }, { type: 'MATH_LESSON', lessonIndex: 0, useMathChallengesBackend: true })],
+    ['index1', withMath({ levelSessionIndex: 1 })],
+  ];
+  // The skill itself has no web content, so ask for a sibling skill in the same unit while keeping this
+  // level's progressActionJson: finishing it is what credits the node.
+  try {
+    const cj = await (await ctx.request.get(new URL(`/2017-06-30/users/${uid}/courses/${courseIdFor(track)}`, req.url()).href, { headers: { authorization: req.headers().authorization || '' } })).json();
+    const unit = (cj.pathSectioned || []).flatMap(x => x.units || []).find(u => (u.levels || []).some(l => l.id === body.levelId));
+    const skills = new Set();
+    for (const l of (unit ? unit.levels : [])) for (const o of [l.pathLevelMetadata, l.pathLevelClientData]) {
+      const t = JSON.stringify(o || {}); for (const m of t.matchAll(/"skillId":"([^"]+)"/g)) if (m[1] !== body.skillId) skills.add(m[1]);
+    }
+    probes.push('siblings:' + [...skills].slice(0, 6).join('|'));
+    for (const sk of [...skills].slice(0, 6)) tries.push(['swap:' + sk.slice(0, 40), withMath({ skillId: sk, type: 'MATH_LESSON' }, { skillId: sk })]);
+  } catch (e) { probes.push('siblings:err:' + String(e).slice(0, 80)); }
+  let win = null;
+  for (const [tag, b] of tries) if ((win = await attempt(tag, b))) break;
+  log({ ev: 'math-ms-probe', top: Object.keys(body).filter(k => k !== 'challengeTypes').join(','), bodyType: body.type, probes,
+        won: win ? probes[probes.length - 1] : null, ctypes: win ? [...new Set(win.j.challenges.map(c => c.type))] : null });
+  if (win) return route.fulfill({ response: win.r, json: win.j });
+  return route.continue();
+});
 const navs = []; page.on('framenavigated', f => { if (f === page.mainFrame()) navs.push(new Date().toISOString().slice(14, 19) + ' ' + f.url().replace('https://www.duolingo.com', '')); if (navs.length > 20) navs.shift(); });
 let startFailDumped = false;
 const startMathNode = async () => {
