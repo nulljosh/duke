@@ -824,7 +824,25 @@ const bad = []; page.on('response', r => { if ((r.status() >= 400 || /\/sessions
 await ctx.route('**/2023-05-23/sessions', async route => {
   const req = route.request();
   let body = null; try { body = JSON.parse(req.postData() || ''); } catch (e) {}
-  if (req.method() !== 'POST' || !body || !/MULTISTEP/.test(JSON.stringify(body.metadata || {}) + String(body.type || ''))) return route.continue();
+  const isMulti = body && /MULTISTEP/.test(JSON.stringify(body.metadata || {}) + String(body.type || ''));
+  // Some lessons answer the web with a 500 ("Shapes and rounding", 2026-12-21). Each names its own fallback skills, so ask for those;
+  // the progress body is untouched, so finishing one credits the level that failed.
+  if (req.method() === 'POST' && body && !isMulti && isMath) {
+    try {
+      let r = await route.fetch(); const tried = [r.status()];
+      if (r.status() >= 500) {
+        const m = JSON.parse(body.metadata?.mathJson || '{}');
+        for (const sk of [...new Set([...(m.fallbackSkillIds || []), ...(m.skillIds || [])])].filter(x => x !== body.skillId)) {
+          const b = { ...body, skillId: sk, metadata: { ...body.metadata, mathJson: JSON.stringify({ ...m, skillId: sk, ...(m.skillIds && { skillIds: [sk] }) }) } };
+          const x = await route.fetch({ postData: JSON.stringify(b) }); tried.push(sk + ':' + x.status());
+          if (x.ok()) { r = x; break; }
+        }
+        log({ ev: 'math-ms-probe', bodyType: body.type, skill: body.skillId, probes: tried, won: r.ok() ? tried[tried.length - 1] : null });
+      }
+      return await route.fulfill({ response: r });
+    } catch (e) { return route.continue().catch(() => {}); }
+  }
+  if (req.method() !== 'POST' || !isMulti) return route.continue();
   const probes = [];
   const attempt = async (tag, b) => {
     try {
