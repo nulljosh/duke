@@ -724,7 +724,7 @@ let mathSkip = 0;   // topic a hop chose: /lesson ignores hops, so start from th
 // Start the current node on the math path, or open the chest that blocks it (a blocked /lesson used to mean replaying finished levels).
 // A lesson can open on an info card (player-next, no challenge yet): autoLesson steps past it.
 const LESSON_READY = '[data-test^="challenge "], [data-test="player-next"]';
-const bad = []; page.on('response', r => { if ((r.status() >= 400 || /\/sessions\b|multistep/i.test(r.url())) && /duolingo\.com/.test(r.url()) && !/web\.json/.test(r.url())) { bad.push(r.status() + ' ' + r.request().method() + ' ' + r.url().replace(/^https:\/\/[^/]+/, '').slice(0, 90)); r.text().then(t => { let k = ''; try { const j = JSON.parse(t); k = Object.keys(j).map(x => x + (Array.isArray(j[x]) ? '[' + j[x].length + ']' : '')).join(','); } catch (e) { k = t.slice(0, 160); } bad.push('  keys ' + k.slice(0, 700)); { const q = String(r.request().postData() || ''); bad.push('  req ' + q.replace(/"challengeTypes":\[[^\]]*\],?/, '').slice(0, 900)); bad.push('  types ' + (q.match(/"challengeTypes":\[([^\]]*)\]/) || ['', ''])[1].slice(700)); } }).catch(() => {}); if (bad.length > 20) bad.splice(0, bad.length - 20); } });
+const bad = []; page.on('response', r => { if ((r.status() >= 400 || /\/sessions\b|multistep/i.test(r.url())) && /duolingo\.com/.test(r.url()) && !/web\.json/.test(r.url())) { bad.push(r.status() + ' ' + r.request().method() + ' ' + r.url().replace(/^https:\/\/[^/]+/, '').slice(0, 90)); r.text().then(t => { let k = ''; try { const j = JSON.parse(t); k = Object.keys(j).map(x => x + (Array.isArray(j[x]) ? '[' + j[x].length + ']' : '')).join(',') + (j.error || j.message ? ' error=' + JSON.stringify(j.error || j.message).slice(0, 300) : ''); } catch (e) { k = t.slice(0, 160); } bad.push('  keys ' + k.slice(0, 700)); { const q = String(r.request().postData() || ''); bad.push('  req ' + q.replace(/"challengeTypes":\[[^\]]*\],?/, '').slice(0, 900)); bad.push('  types ' + (q.match(/"challengeTypes":\[([^\]]*)\]/) || ['', ''])[1].slice(700)); } }).catch(() => {}); if (bad.length > 20) bad.splice(0, bad.length - 20); } });
 // Unit 837's multistep lesson comes back from POST /sessions with zero challenges on web, and the page
 // bounces to /learn (2026-12-20). Retry nearby request shapes and hand the page the first one with questions.
 await ctx.route('**/2023-05-23/sessions', async route => {
@@ -810,7 +810,7 @@ const startMathNode = async () => {
       return (j.pathSectioned || []).flatMap(s => s.units || []).flatMap(un => (un.levels || []).filter(l => l.state !== 'passed' && l.state !== 'legendary')
         .map(l => ({ unit: un.unitIndex, id: l.id, state: l.state, type: l.type, sub: l.subtype, name: l.debugName, sess: [l.finishedSessions, l.totalSessions], keys: Object.keys(l).join(',') }))).slice(0, 16);
     }, { u: uid, cid: courseIdFor(track) }).catch(e2 => String(e2).slice(0, 200)) }); }
-    log({ ev: 'math-start-fail', err: String(e).slice(0, 150), url: page.url(), navs: navs.slice(-6), bad: bad.slice(-6), buttons: await page.evaluate(() => [...document.querySelectorAll('button,a')].filter(b => b.offsetParent).map(b => b.innerText.trim()).filter(t => t && t.length < 30).slice(0, 20)).catch(() => null) }); await page.screenshot({ path: path.join(D, 'math-start-fail.png') }).catch(() => {}); }
+    log({ ev: 'math-start-fail', err: String(e).slice(0, 150), url: page.url(), navs: navs.slice(-6), bad: bad.slice(-10), buttons: await page.evaluate(() => [...document.querySelectorAll('button,a')].filter(b => b.offsetParent).map(b => b.innerText.trim()).filter(t => t && t.length < 30).slice(0, 20)).catch(() => null) }); await page.screenshot({ path: path.join(D, 'math-start-fail.png') }).catch(() => {}); }
   return false;
 };
 const openLesson = async () => {
@@ -846,7 +846,8 @@ const openLesson = async () => {
     }
   }
   if (await hasChallenge()) return true;
-  if (isMath) { await page.goto('https://www.duolingo.com/learn', { waitUntil: 'domcontentloaded' }); if (await startMathNode()) return true; await inject(); }
+  // Chess paths open the same way (START tip over the node, popup with START +N XP), so it shares the math opener.
+  if (isMath || isChessTrack) { await page.goto('https://www.duolingo.com/learn', { waitUntil: 'domcontentloaded' }); if (await startMathNode()) return true; await inject(); }
   const node = await page.evaluate(() => {
     const tip = [...document.querySelectorAll('*')].find(e => e.childElementCount === 0 && /^(START|JUMP HERE\?|OPEN)$/i.test(e.textContent.trim()));
     const btn = tip && (tip.closest('[data-test^="skill-path-level"]') || tip.parentElement.querySelector('button') || tip.closest('button'));
