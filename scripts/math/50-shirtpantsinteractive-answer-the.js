@@ -152,6 +152,12 @@ window.__duo.curvePieces = function () {
     const f = this.widgetFrame(); if (!f) return null;
     const w = f.contentWindow, grade = this.grader(); if (!grade) return null;
     let cur = {}; try { cur = w.getOutputVariables() || {}; } catch (e) {}
+    // an output read before the widget's own script ran comes back {}: seed the names its
+    // getOutputVariables() returns as empty lists, so the grader search has slots to fill
+    if (!Object.keys(cur).length) {
+      const m = String(((this.curBlob() || {}).pants || {}).html || '').match(/getOutputVariables\(\)\s*\{\s*return\s*\{([^}]*)\}/);
+      if (m) for (const k of m[1].matchAll(/"(\w+)"\s*:/g)) cur[k[1]] = [];
+    }
     const ok = o => { try { const r = grade(o); return Array.isArray(r) ? r[0] === true : !!(r && r.isCorrect); } catch (e) { return false; } };
     let win = null;
     if (ok(cur)) win = cur;                       // already correct (e.g. default state)

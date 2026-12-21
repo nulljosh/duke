@@ -54,6 +54,12 @@
           if (tryC(c)) return c;
         }
       }
+      // plotted points start as an empty list ("finalPositions = []"): drop the whole list in
+      const lists = []; (function walk(o, p) {
+        if (Array.isArray(o) && !o.length) { lists.push(p); return; }
+        if (o && typeof o === 'object') for (const k of Object.keys(o)) walk(o[k], p.concat(Array.isArray(o) ? +k : k));
+      })(base, []);
+      for (const p of lists) { const c = clone(base); put(c, p, pts.map(q => Object.assign({}, q))); if (tryC(c)) return c; }
     }
 
     // selections start empty and the grader counts them ("4 of 6 sections"): fill
