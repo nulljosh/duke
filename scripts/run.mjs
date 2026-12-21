@@ -1193,7 +1193,7 @@ while (true) {
     }
 
     if (st.kind === 'puzzle' && st.plan) {
-      const key = st.plan.moves.join(',');
+      const key = (st.plan.fen || '') + '|' + st.plan.moves.join(',');   // answer alone isn't unique: same-answer puzzles in a row read as 'stuck' and quit the lesson (4 hours lost, 2026-12-21)
       if (key === lastKey && ++repeats >= 2) {
         // player-skip doesn't exist mid chess-puzzle (Duolingo just re-serves the
         // same puzzle) — quit the lesson outright so openLesson() lands somewhere new.

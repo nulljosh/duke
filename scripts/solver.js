@@ -298,7 +298,7 @@ window.__duo = window.__duo || {};
       if (m[4]) out.push(g.promo(b, m[4]));
       return out;
     });
-    return { white, moves, clicks };
+    return { white, moves, clicks, fen: c.fen };   // fen: two puzzles in a row can share one answer (one-rook mates)
   };
 
   // chessPuzzleInfo.moveEvaluationsForPositions: { "<board> <side>": [{move, moveCorrectness}] }.
