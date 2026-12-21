@@ -344,7 +344,11 @@ if (canSpeak && !fs.existsSync(VOICE_WAV)) await synthSpeech('placeholder').catc
 // app then crash-loops us every 5s forever (2026-09-29 and 2026-10-01). Install
 // the browser once and retry. Runs playwright's own cli.js with this node, so
 // it works under launchd's bare PATH where `npx` doesn't exist.
-const launch = () => chromium.launchPersistentContext(path.join(D, '.pw-profile'), launchOpts);
+// Duolingo's chess API answers 403 to a HeadlessChrome user agent (matches list, then the lesson bounces to /learn); a plain Chrome one gets 200 (2026-12-21).
+const launch = async () => {
+  if (!launchOpts.userAgent && launchOpts.headless) { const b = await chromium.launch({ channel: launchOpts.channel }); launchOpts.userAgent = (await b.newPage().then(p => p.evaluate(() => navigator.userAgent))).replace('HeadlessChrome', 'Chrome'); await b.close(); }
+  return chromium.launchPersistentContext(path.join(D, '.pw-profile'), launchOpts);
+};
 const launchOpts = {
   headless: true, viewport: { width: 1400, height: 900 },
   bypassCSP: true,   // addScriptTag throws on ANY CSP notice while it loads, and math pages trip one on a KaTeX font

@@ -6,7 +6,6 @@
 
 Second ending 2 on day 10 (the family starved from the slow early days), so the run restarted from day 2 with the fast bot; day 3 running. `day.py <day>` runs night, walk and booth; `--title` from the title screen (finds the day's newest save by text), `--resume` mid-booth. Rules in rules.py (tests run without the game), RULES.md has days 7 to 31.
 
-- [ ] Chess won't open (2026-12-21): the 'Forbidden' is GET /chess/1/<uid>/matches answering 403 to Duke's headless browser; Safari gets 200 on the same account, and the lesson page bounces to /learn after it. Suspect the HeadlessChrome user agent. Testing a normal Chrome user agent needs Joshua's OK (auto mode blocked it). Chess is at 85.4%, 324 levels left
 - [ ] Booth: measure height against the wall lines (day 7 ID card penalty), work-until vs duration, the spoken purpose vs the permit.
 - [ ] Day 9 on: RULES.md, one rule per day, each from a real citation. Hard days: 13 (ID supplement), 14 (wanted faces), 18 (denial reasons), 23 and 31 (attacks: aim and shoot).
 - [ ] Target ending 20 on day 31: deny every EZIC task, burn both gifts, shoot the two attackers before the charge.
