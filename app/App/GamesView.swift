@@ -170,7 +170,7 @@ struct GamesView: View {
                                 Label {
                                     VStack(alignment: .leading, spacing: 1) {
                                         Text(g.name)
-                                        Text(g.line).font(.caption).foregroundStyle(.secondary).lineLimit(2)
+                                        Text(g.line).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                                     }
                                 } icon: { GameTile(game: g, size: 28) }.tag(g.id)
                             }

@@ -99,9 +99,9 @@ struct SettingsView: View {
             }
         }
         .formStyle(.grouped)
-        .padding(20)
-        .frame(width: 340)
         #if os(macOS)
+        .frame(width: 460)
+        .fixedSize(horizontal: false, vertical: true)   // tall enough for every row, no scrolling
         .onAppear { syncCycle() }
         #endif
     }
