@@ -1222,9 +1222,18 @@ while (true) {
         let ci = st.plan.moves.indexOf(mv), pts;
         if (ci >= 0) pts = st.plan.clicks[ci];
         else pts = await page.evaluate((m) => { const c = __duo.chal(); const g = __duo.chessSquares(c.fen.split(' ')[1] === 'w', innerWidth); const a = g.sq(m.slice(0, 2)), b = g.sq(m.slice(2, 4)); const o = [a, b]; if (m[4]) o.push(g.promo(b, m[4])); return o; }, mv);
-        const moved = await chessMove(pts); done = await graded(); log({ ev: 'pick', mv, via: pick.via, moved, done });
+        const moved = await chessMove(pts); const after = await fen();
+        // Mid-puzzle no grade ever comes: go on as soon as the bot replies (the live position changes again; liveFen's side-to-move field doesn't flip here) instead of
+        // waiting out graded()'s 4s and then 2.2s more (2026-12-21: ~6s a move down to ~1.5s).
+        const settled = await page.waitForFunction((after) => {
+          const cs = __duo.chessState(); const g = cs && cs.guess && cs.guess.gradingState;
+          if ((g && g.type && g.type !== 'ungraded') || /CONTINUE/i.test((document.querySelector('[data-test="player-next"]') || {}).innerText || '')) return 'graded';
+          try { const f = __duo.liveFen(); if (after && f && f !== after) return 'reply'; } catch (e) {}
+          return false;
+        }, after, { timeout: 1500 }).then(h => h.jsonValue()).catch(() => null);   // the bot's reply often lands before `after` is read, so don't wait long for it
+        done = settled === 'graded'; log({ ev: 'pick', mv, via: pick.via, moved, done, settled });
         S.puzzleStep = played.size; saveState();
-        if (!done) await sleep(2200);
+        if (!done) await sleep(600);
       }
       await sleep(400);
       const graded_ = await page.evaluate(() => { const cs = __duo.chessState(); const g = cs && cs.guess && cs.guess.gradingState; return g && g.type && g.type !== 'ungraded' ? g.type : null; });
