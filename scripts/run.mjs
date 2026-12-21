@@ -729,6 +729,27 @@ await ctx.route(/\/\d{4}-\d\d-\d\d\/users\/\d+\?.*currentCourse/, async route =>
     return await route.fulfill({ response: r, json: j });
   } catch (e) { log({ ev: 'phone-math-fail', at2: 'page', err: String(e).slice(0, 150) }); return route.continue().catch(() => {}); }
 });
+// A chest on the phone's path: the page claims a reward from the web's list and gets 400 "does not exist", which blocks
+// every level after it (2026-12-21). Claim it as the phone, and if that id is wrong too, take one from the phone's own list.
+await ctx.route('**/rewards/users/*/consume/PATH_CHEST-*', async route => {
+  const req = route.request();
+  if (!isMath || req.method() !== 'PUT') return route.continue();
+  const headers = { ...req.headers(), 'user-agent': PHONE_UA }, tried = [];
+  try {
+    let r = await route.fetch({ headers }); tried.push('page:' + r.status());
+    if (!r.ok()) {
+      const u = await (await ctx.request.get(`https://www.duolingo.com/2017-06-30/users/${uid}?fields=rewardBundles`, { headers: { 'user-agent': PHONE_UA, authorization: req.headers().authorization || `Bearer ${liveJwt}` } })).json();
+      const ids = (u.rewardBundles || []).filter(b => /PATH_CHEST/.test(b.rewardBundleType || b.id)).flatMap(b => b.rewards || []).filter(x => !x.consumed).map(x => x.id);
+      tried.push('phone ids:' + ids.length);
+      for (const id of ids.slice(0, 3)) {   // one claim opens the chest; stop at the first that works
+        const x = await route.fetch({ headers, url: req.url().replace(/consume\/[^?]+/, 'consume/' + encodeURIComponent(id)) }); tried.push(id.slice(-12) + ':' + x.status());
+        if (x.ok()) { r = x; break; }
+      }
+    }
+    log({ ev: 'math-chest-claim', ok: r.ok(), tried });
+    return await route.fulfill({ response: r });
+  } catch (e) { log({ ev: 'math-chest-claim', ok: false, tried, err: String(e).slice(0, 150) }); return route.continue().catch(() => {}); }
+});
 const setCourse = t => page.evaluate(async ({ u, id }) => fetch(`/2017-06-30/users/${u}?fields=currentCourseId`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ currentCourseId: id }) }), { u: uid, id: courseIdFor(t) });
 
 await page.goto('https://www.duolingo.com/learn', { waitUntil: 'domcontentloaded' });
