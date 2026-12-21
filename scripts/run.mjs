@@ -686,10 +686,11 @@ const chessMove = async (pts) => {
 // Below, the tree is swapped into the page's account request and into every /courses/MATH_BT read (progress, ETA).
 const PHONE_UA = 'DuolingoMobile/7.152.1 (iPhone; iOS 26.1; Scale/3.00)';   // an old version number gets an old tree; raise it if the counts drift from the phone's
 const isDaily = o => /daily.?refresh/i.test(`${o.title} ${o.debugName} ${o.id}`);   // resets every day, so math could never read 100%
-// Three kinds only the phone can play (Math Coach talks, life skills, stories): show each as a normal lesson from the same
+// Four kinds only the phone can play (Math Coach talks, life skills, stories, and the newer Match Madness, which
+// answers the web with a 500): show each as a normal lesson from the same
 // unit, keeping its own progressActionJson body, which is what credits the node. Done in the tree, not in the /sessions
 // reply: the page picks its player from the level's type, and a lesson handed to the talk player crashes it (errors/500).
-const PHONE_ONLY = /^math_(tutor|life_skill|story)$/;
+const PHONE_ONLY = /^math_(tutor|life_skill|story|match_practice)$/;
 const asLessons = (unit) => {
   const meta = l => l?.pathLevelClientData?.sessionMetadatas?.[0];
   const isLesson = l => l.type === 'math_skill' && /MATH_LESSON/.test(meta(l)?.mathJson || '');
