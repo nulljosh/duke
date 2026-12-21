@@ -6,7 +6,7 @@
 
 Second ending 2 on day 10 (the family starved from the slow early days), so the run restarted from day 2 with the fast bot; day 3 running. `day.py <day>` runs night, walk and booth; `--title` from the title screen (finds the day's newest save by text), `--resume` mid-booth. Rules in rules.py (tests run without the game), RULES.md has days 7 to 31.
 
-- [ ] Chess won't open (2026-12-20): the path opener now clicks START +XP, but POST /sessions answers {error}. The runner logs the full error on the next failed open (math-start-fail, bad). Read it, then fix the request. Chess is at 85.4%, 324 levels left
+- [ ] Chess won't open (2026-12-20): the path opener now clicks START +XP, but POST /sessions answers Forbidden for chess lessons on web. The runner logs the full error on the next failed open (math-start-fail, bad). Read it, then fix the request. Chess is at 85.4%, 324 levels left
 - [ ] Booth: measure height against the wall lines (day 7 ID card penalty), work-until vs duration, the spoken purpose vs the permit.
 - [ ] Day 9 on: RULES.md, one rule per day, each from a real citation. Hard days: 13 (ID supplement), 14 (wanted faces), 18 (denial reasons), 23 and 31 (attacks: aim and shoot).
 - [ ] Target ending 20 on day 31: deny every EZIC task, burn both gifts, shoot the two attackers before the charge.
