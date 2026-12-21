@@ -581,7 +581,7 @@ const refreshProgress = async (force = false) => {
   // A short payload would otherwise drag the percentage backwards and (worse)
   // look like a finish. Keep the last good numbers and wait for the next poll.
   const peak = progressPeak.get(track) || 0;
-  if (p.total < peak) { log({ ev: 'progress-partial', track, total: p.total, peak }); return; }
+  if (p.total < peak * 0.99) { log({ ev: 'progress-partial', track, total: p.total, peak }); return; }
   progressPeak.set(track, p.total);
   if (!progressAnchor || progressAnchor.track !== track) {
     progressAnchor = { at: Date.now(), passed: p.passed, track };
@@ -711,6 +711,10 @@ const phoneMath = async (authorization) => {
   if (!j.pathSectioned?.length) throw new Error('no phone math tree: HTTP ' + r.status());
   for (const k of ['pathSectioned', 'pathSectionsSummary']) if (j[k]) j[k] = j[k].filter(x => !isDaily(x));
   for (const x of j.pathSectioned) for (const u of x.units || []) asLessons(u);
+  // /learn opens on the active section, and a finished one stays active with no START to click (2026-12-21): point it at the first unfinished one
+  const next = j.pathSectioned.find(x => (x.units || []).some(u => (u.levels || []).some(l => l.state === 'active' || l.state === 'unit_test')))
+    || j.pathSectioned.find(x => (x.units || []).some(u => (u.levels || []).some(l => l.state !== 'passed' && l.state !== 'legendary')));
+  if (next?.id) j.activePathSectionId = next.id;
   if (j.pathTabsSummary) j.pathTabsSummary = j.pathTabsSummary.map(t => ({ ...t, pathSectionGroups: t.pathSectionGroups.filter(g => !isDaily(g)) }));
   return j;
 };
@@ -903,7 +907,32 @@ const startMathNode = async () => {
     log({ ev: 'math-start-fail', err: String(e).slice(0, 150), url: page.url(), navs: navs.slice(-6), bad: bad.slice(-10), buttons: await page.evaluate(() => [...document.querySelectorAll('button,a')].filter(b => b.offsetParent).map(b => b.innerText.trim()).filter(t => t && t.length < 30).slice(0, 20)).catch(() => null) }); await page.screenshot({ path: path.join(D, 'math-start-fail.png') }).catch(() => {}); }
   return false;
 };
+// Open the phone course's next level by its address. /learn keeps showing a finished topic with nothing to click, so don't
+// read the page: take the first open node from the tree, claim it if it is a chest, else go to its lesson (units and levels count from 1).
+const openPhoneLevel = async (chests = 0) => {
+  const j = await phoneMath();
+  for (const x of j.pathSectioned) for (const u of x.units || []) for (const [i, l] of (u.levels || []).entries()) {
+    if (l.state !== 'active') continue;
+    if (l.type !== 'chest') {
+      await page.goto(`https://www.duolingo.com/lesson/unit/${u.unitIndex + 1}/level/${i + 1}`, { waitUntil: 'domcontentloaded' });
+      await page.waitForSelector(LESSON_READY, { timeout: 12000 }); await sleep(400);
+      await inject(); return true;
+    }
+    if (chests >= 3) return false;
+    const headers = { 'user-agent': PHONE_UA, authorization: `Bearer ${liveJwt}` }, api = `https://www.duolingo.com/2017-06-30`;
+    const b = (await (await ctx.request.get(`${api}/users/${uid}?fields=rewardBundles`, { headers })).json()).rewardBundles || [];
+    const ids = b.flatMap(y => y.rewards || []).filter(y => /^PATH_CHEST/.test(y.id) && !y.consumed).map(y => y.id), tried = [];
+    for (const id of ids.slice(0, 3)) {   // one claim opens it
+      const q = await ctx.request.put(`https://www.duolingo.com/rewards/users/${uid}/consume/${id}`, { headers, data: { courseId: 'MATH_BT', fromLanguage: 'en', pathLevelMetadata: l.pathLevelMetadata, subject: 'math', timezone: 'America/Vancouver' } });
+      tried.push(q.status()); if (q.ok()) break;
+    }
+    log({ ev: 'math-chest-claim', ok: tried.includes(200), by: 'tree', ids: ids.length, tried });
+    return tried.includes(200) ? openPhoneLevel(chests + 1) : false;
+  }
+  return false;
+};
 const openLesson = async () => {
+  if (isMath && await openPhoneLevel().catch(e => { log({ ev: 'phone-level-fail', err: String(e).slice(0, 150), url: page.url() }); return false; })) return true;
   if (isMath && mathSkip) {
     mathTopic = mathSkip - 1;
     if (await nextMathTopic() && mathTopic === mathSkip && await startMathNode()) return true;
