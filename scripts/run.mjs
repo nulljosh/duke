@@ -1029,7 +1029,7 @@ while (true) {
   // XP is the one signal that works on every track: puzzles/matches only move on
   // chess, and S.lessons++ fires unconditionally at the end of the cycle. During
   // the real stall the xp field was byte-identical across every 20-min lesson-end.
-  const xpBefore = S.xp, workBefore = S.puzzles + S.matches;
+  const xpBefore = S.xp;
   const t0 = Date.now();
   let lastKey = null, repeats = 0, lastCountedKey = null;
 
@@ -1377,7 +1377,9 @@ while (true) {
   if (gainedXp) { S.lessons++; bumpCycleCount(); }
   saveState();
   log({ ev: 'lesson-end', xp: S.xp, gainedXp, kinds });
-  if (gainedXp || S.puzzles + S.matches > workBefore) unproductiveCycles = mathStays = 0;
+  // XP only. Solved puzzles used to count too, which hid a 4-hour chess stall on 2026-12-21: 574 lessons solved
+  // three puzzles each and quit with nothing. Every one of the 265 good chess lessons in that log earned XP.
+  if (gainedXp) unproductiveCycles = mathStays = 0;
   else unproductiveCycles++;
   const action = stallAction(unproductiveCycles);
   if (action === 'reset') {
