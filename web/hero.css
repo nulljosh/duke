@@ -53,3 +53,13 @@ h1 .hl { color: var(--accent); }
 .nav-cta { background: var(--accent); color: #fff !important; padding: 8px 14px; border-radius: 8px; font-weight: 600; }
 @media (max-width: 600px) { .readout { font-size: 12px; } .nav-cta { display: none; } }
 .nav-end { display: flex; align-items: center; gap: var(--sp-4); }
+
+/* Laptop and up: headline left, the live demo right, both above the fold (after Joshua Tree's hero). */
+@media (min-width: 1080px) {
+  .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); align-items: center; gap: clamp(32px, 4vw, 72px);
+          text-align: left; padding: clamp(48px, 8vh, 96px) clamp(32px, 4.5vw, 80px); }
+  .hero-copy { align-items: flex-start; }
+  .hero h1 { font-size: clamp(3rem, 5.4vw, 5rem); }
+  .hero .cta { justify-content: flex-start; }
+  .ground { margin: 0; max-width: none; --stage: clamp(220px, 21vw, 380px); }
+}
