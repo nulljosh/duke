@@ -644,11 +644,12 @@ const chessMove = async (pts) => {
   const [a, b, promo] = pts;
   const before = await fen();
   for (let attempt = 0; attempt < 3; attempt++) {
-    if (attempt % 2 === 1) {
+    // Drag first: since 2026-12-21 the held click-click misses on attempt 0 almost every move and the drag lands (3s saved a move).
+    if (attempt % 2 === 0) {
       await page.mouse.move(a[0], a[1]); await page.mouse.down(); await sleep(120);
       await page.mouse.move(b[0], b[1], { steps: 12 }); await sleep(120); await page.mouse.up();
     } else { await click(a); await click(b); }
-    await sleep(700);
+    await sleep(300);
     // ponytail: the drop alone may already auto-promote to queen (no picker shown) —
     // check before firing the extra promo click, which otherwise lands as a bogus
     // third click and gets read as an illegal follow-up move on the dropped piece.
