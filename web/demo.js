@@ -126,7 +126,7 @@
         var trackChanged = trackEl.dataset.liveTrack !== d.track;
         live = true; trackEl.dataset.liveTrack = d.track;
         trackEl.textContent = 'Live: solving ' + (trackName[d.track] || langName(d.track));
-        readout('duke play duolingo ' + d.track, 'live');
+        readout('duke play duolingo ' + d.track, d.pct != null ? d.pct + '% done' : 'live');
         if (d.xp != null) xpEl.textContent = '+' + d.xp + ' XP';
         var n = d.track === 'chess' ? d.puzzles : d.lessons;
         solvedEl.textContent = n; missesEl.textContent = d.misses;

@@ -38,6 +38,7 @@ export async function onRequest(context) {
       puzzles: s.puzzles,
       misses: s.misses,
       lessons: s.lessons,
+      pct: s.progress && s.progress.pct != null ? s.progress.pct : null,   // the course's percent, for the hero readout
       streak: s.streak ?? null,
       paused: s.paused === true,
       // Anything older than this and the Mac is asleep or the tunnel is down;
