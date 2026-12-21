@@ -5,6 +5,7 @@ How fast Duke plays each game, measured on the Mac mini M4. Wall-clock time runs
 | Game | Result | Time to beat | Notes |
 |------|--------|--------------|-------|
 | Duolingo | 838,098 XP, 202-day streak | Never ends | 21,640 XP on 2026-10-27. Fastest courses: Latin 1,555 XP an hour, Hawaiian 1,502, Romanian 1,439. Chess about 514 |
+| Duolingo Math | Beaten, 6,259 of 6,259 levels, 869 units | Finished 2026-12-20 20:44 | The last 14 sat behind a multistep lesson the web serves with no questions; the runner asks for a sibling skill with the same progress tag. Grader search answers the interactive widgets |
 | Factorio | Rocket launched (2 rockets) | Unassisted rocket 2026-10-02 20:45 | 44 of 44 silo techs. The first rocket was assisted |
 | FEZ | Beaten, 32 of 32 cubes | About 18 hours (2026-10-25 13:05 to 2026-10-26 07:00) | Star Gate ending, no cheats. New Game+ max-out parked at 18 gold, 15 anti, 2 bits |
 | Mirage | Beaten | 3,725 steps, about 37 seconds of game time | One hit taken, healed by a prickly pear |
