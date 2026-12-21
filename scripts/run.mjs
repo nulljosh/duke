@@ -22,12 +22,24 @@ import { execFile, execFileSync } from 'node:child_process';
 import { promisify } from 'node:util';
 import { courseIdFor } from './courseId.mjs';
 import { makeEngine } from './stockfish.mjs';
-import { rateLimited as rateLimitedGuard, isValidTrack, shouldRotateLog, cycleDue as cycleDueGuard, nextInRotation as nextInRotationGuard, courseComplete, stallAction, repeatedChallenge, summarizePath, leastComplete, trackForCourseId, diskLow, CLAIM_RE, GIFT_RE, streakAtRisk, questKey, questStalled, crossed, xpRates, fastestTrack, slowTrack, tidyMath } from './guards.mjs';
+import { rateLimited as rateLimitedGuard, isValidTrack, shouldRotateLog, cycleDue as cycleDueGuard, nextInRotation as nextInRotationGuard, courseComplete, stallAction, alertDue, repeatedChallenge, summarizePath, leastComplete, trackForCourseId, diskLow, CLAIM_RE, GIFT_RE, streakAtRisk, questKey, questStalled, crossed, xpRates, fastestTrack, slowTrack, tidyMath } from './guards.mjs';
 
 const D = path.dirname(new URL(import.meta.url).pathname);
 // A /quit leaves quit.flag so the status app's watchdog leaves the runner down; starting again clears it.
 const QUIT_FLAG = path.join(D, 'quit.flag');
 try { fs.unlinkSync(QUIT_FLAG); } catch {}
+// Tell Joshua's phone when only a person can fix it: starts needs-human.yml, which opens an issue assigned to him.
+// Sync because every caller exits next. The stamp is written only once GitHub took it, so a failed try repeats.
+const ALERT_STAMP = path.join(D, 'needs-human.stamp');
+const needsHuman = (reason) => {
+  let last = 0; try { last = Number(fs.readFileSync(ALERT_STAMP, 'utf8')); } catch {}
+  if (!alertDue(last, Date.now())) return;
+  try {
+    execFileSync('gh', ['workflow', 'run', 'needs-human.yml', '-R', 'nulljosh/duke', '-f', `reason=${reason}`],
+      { timeout: 20e3, stdio: 'ignore', env: { ...process.env, PATH: `/opt/homebrew/bin:${process.env.HOME}/.local/bin:${process.env.PATH}` } });
+    fs.writeFileSync(ALERT_STAMP, String(Date.now()));
+  } catch (e) { console.error('Could not send the phone alert:', e.message); }
+};
 // ponytail: disk cleanups purge ~/Library/Caches/ms-playwright and node_modules,
 // which killed the runner overnight (missing module, then a 500MB re-download).
 // Keep the browser inside the repo and reinstall deps if they're gone. The
@@ -377,6 +389,7 @@ if (bootstrapJwt) {
 // already carried from a previous run — is the session this process will use.
 const liveJwt = (await ctx.cookies('https://www.duolingo.com')).find(c => c.name === 'jwt_token')?.value || null;
 if (!liveJwt) {
+  needsHuman('Duolingo signed Duke out. On the Mac, run node scripts/login.mjs and sign in.');
   console.error(
     'No Duolingo session.\n' +
     '  This machine has no signed-in browser profile (scripts/.pw-profile) and no scripts/jwt.txt.\n' +
@@ -391,6 +404,7 @@ try {
   uid = JSON.parse(Buffer.from(liveJwt.split('.')[1], 'base64').toString()).sub;
 } catch {
   // "No Duolingo session" is the phrase the status app matches to show its login alert instead of restarting us every 5s forever.
+  needsHuman('Duolingo signed Duke out. On the Mac, run node scripts/login.mjs and sign in.');
   console.error('No Duolingo session: the cookie is not a readable JWT — re-run scripts/login.mjs.');
   await ctx.close();
   process.exit(1);
@@ -980,7 +994,11 @@ while (true) {
       const topic = await nextMathTopic(); mathSkip = mathTopic; idleOpens = 0;
       log({ ev: 'math-hop', topic, hops: ++mathHops, why: 'open-fail' });
     }
-    if (++openFailStreak >= 40) { console.error('40 open-fails in a row. Exiting so the status app restarts the runner.'); process.exit(1); }
+    if (++openFailStreak >= 40) {
+      // A cookie Duolingo has revoked still looks fine at launch; the account's own XP coming back empty is the tell.
+      if ((await xp().catch(() => null)) == null) needsHuman('Duolingo signed Duke out. On the Mac, run node scripts/login.mjs and sign in.');
+      console.error('40 open-fails in a row. Exiting so the status app restarts the runner.'); process.exit(1);
+    }
     // Language tree exhausted (or stuck): move to the best measured earner, or
     // failing that let the page pick the least-XP course, and retry.
     if (!isMath && !isChessTrack && idleOpens > 2) {

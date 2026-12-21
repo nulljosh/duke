@@ -181,3 +181,6 @@ export const tidyMath = (t) => {
   for (let i = s.indexOf(' '); i > 0; i = s.indexOf(' ', i + 1)) if (bare(s.slice(0, i)) === bare(s.slice(i))) return s.slice(0, i);
   return s;
 };
+
+// One phone alert per six hours: the status app can restart a signed-out runner many times an hour.
+export const alertDue = (lastAt, now, gapMs = 6 * 3600e3) => !(lastAt > 0) || now - lastAt >= gapMs;

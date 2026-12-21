@@ -1,0 +1,31 @@
+# The runner starts this when only a person can help (Duolingo signed it out). The issue is opened by
+# GitHub's bot and assigned to the owner, so GitHub emails them and pushes to the phone. No run goes red.
+name: Needs a human
+run-name: "Needs a human: ${{ inputs.reason }}"
+on:
+  workflow_dispatch:
+    inputs:
+      reason:
+        description: What is wrong and what to do
+        required: true
+permissions:
+  issues: write
+jobs:
+  tell:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      OWNER: ${{ github.repository_owner }}
+      REASON: ${{ inputs.reason }}
+    steps:
+      - run: |
+          gh label create needs-human --color D93F0B --description "The runner is stopped until someone helps" 2>/dev/null || true
+          open=$(gh issue list --label needs-human --state open --json number --jq '.[0].number // empty')
+          if [ -n "$open" ]; then
+            gh issue comment "$open" --body "@$OWNER still waiting: $REASON"
+          else
+            gh issue create --title "Duke needs you: $REASON" --label needs-human --assignee "$OWNER" \
+              --body "@$OWNER $REASON"$'\n\nClose this once Duke is playing again.'
+          fi

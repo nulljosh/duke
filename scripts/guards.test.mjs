@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { rateLimited, isValidTrack, shouldRotateLog, cycleDue, nextInRotation, courseComplete, stallAction, summarizePath, leastComplete, trackForCourseId } from './guards.mjs';
+import { rateLimited, isValidTrack, shouldRotateLog, cycleDue, nextInRotation, courseComplete, stallAction, summarizePath, leastComplete, trackForCourseId, alertDue } from './guards.mjs';
 
 test('rateLimited allows up to max requests in a window', () => {
   const win = { start: 0, count: 0 };
@@ -290,4 +290,12 @@ test('tidyMath reads like the page', async () => {
   assert.equal(tidyMath('16 + 40 ÷ 2 16+40÷2'), '16 + 40 ÷ 2');
   assert.equal(tidyMath('2 2'), '2');
   assert.equal(tidyMath('Match the pairs'), 'Match the pairs');
+});
+
+test('alertDue: first alert goes out, repeats wait six hours', () => {
+  const now = 1e12;
+  assert.equal(alertDue(NaN, now), true);
+  assert.equal(alertDue(0, now), true);
+  assert.equal(alertDue(now - 60e3, now), false);
+  assert.equal(alertDue(now - 6 * 3600e3, now), true);
 });
