@@ -89,22 +89,67 @@ struct LogEvent: Decodable, Identifiable {
     let moves: [String]?
     let mv: String?
     let track: String?
+    let xp: Int?
+    let gainedXp, already: Bool?
+
+    var trackName: String? { track.map { trackNames[$0] ?? $0.capitalized } }
 
     var summary: String {
         switch ev {
         case "puzzle": return ok == true ? String(localized: "Solved puzzle") : String(localized: "Missed puzzle")
         case "match-over": return String(localized: "Match finished")
-        case "switch": return String(localized: "Switched to \(track ?? "?")")
+        case "switch": return String(localized: "Switched to \(trackName ?? "?")")
         case "math": return String(localized: "Math lesson")
         case "story-end": return String(localized: "Finished story")
         case "rotate": return String(localized: "Rotated course")
-        case "track-complete": return String(localized: "Finished \(track ?? "the course")!")
-        case "auto-advance": return String(localized: "Moved on to \(track ?? "the next track")")
+        case "track-complete": return String(localized: "Finished \(trackName ?? "the course")!")
+        case "auto-advance": return String(localized: "Moved on to \(trackName ?? "the next track")")
         case "all-complete": return String(localized: "Every track finished")
         default: return ev ?? String(localized: "Working…")
         }
     }
 }
+
+struct RecentItem: Identifiable, Equatable {
+    let id, text: String
+    let at: Date
+    let xp: Int?
+    var finished = false
+}
+
+/// The last lessons that earned XP and the courses finished, newest first. `events` is newest first too.
+/// The log holds the account's running total, so a lesson's own XP is the step up from the lesson before it.
+func recentItems(_ events: [LogEvent], limit: Int = 6) -> [RecentItem] {
+    let lessons = events.filter { $0.ev == "lesson-end" }
+    var out: [RecentItem] = []
+    for e in events where out.count < limit {
+        guard let at = dukeDateFormatter.date(from: e.at) else { continue }
+        if e.ev == "track-complete", e.already != true {
+            out.append(RecentItem(id: e.id, text: e.summary, at: at, xp: nil, finished: true))
+        } else if e.ev == "lesson-end", e.gainedXp == true {
+            let i = lessons.firstIndex { $0.at == e.at }!
+            let before = lessons.dropFirst(i + 1).first { $0.xp != nil }?.xp
+            let gain = e.xp.flatMap { x in before.map { x - $0 } }
+            out.append(RecentItem(id: e.id, text: "\(e.trackName ?? "Duolingo") lesson", at: at, xp: gain))
+        }
+    }
+    return out
+}
+
+#if DEBUG
+func recentItemsSelfCheck() {
+    let json = #"""
+    [{"at":"2026-12-21T19:50:26.098Z","track":"fi","ev":"lesson-end","xp":130,"gainedXp":true},
+     {"at":"2026-12-21T19:49:12.966Z","track":"ht","ev":"lesson-end","xp":120,"gainedXp":false},
+     {"at":"2026-12-21T19:48:43.246Z","track":"sw","ev":"track-complete","already":true},
+     {"at":"2026-12-21T19:48:12.446Z","track":"ro","ev":"track-complete"},
+     {"at":"2026-12-21T19:47:03.185Z","track":"ro","ev":"lesson-end","xp":120,"gainedXp":true}]
+    """#
+    let r = recentItems(try! JSONDecoder().decode([LogEvent].self, from: Data(json.utf8)))
+    assert(r.map(\.text) == ["Finnish lesson", String(localized: "Finished \("Romanian")!"), "Romanian lesson"])
+    assert(r.map(\.xp) == [10, nil, nil])   // the oldest lesson has nothing before it to measure from
+}
+#endif
 
 // ponytail: plain polling over the LAN endpoint run.mjs serves (/state, /log)
 // — no push, no websocket, a status readout doesn't need either.

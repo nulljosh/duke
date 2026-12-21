@@ -638,7 +638,8 @@ const refreshProgress = async (force = false) => {
   if (courseComplete(p, progressPeak.get(track) || 0)) {
     if (!completedTracks.has(track)) {
       completedTracks.add(track);
-      log({ ev: 'track-complete', track, passed: p.passed, total: p.total });
+      // already: it was at 100% when this visit began, so nothing was finished just now (a restart re-checks every done course)
+      log({ ev: 'track-complete', track, passed: p.passed, total: p.total, ...(progressAnchor.passed === p.total && { already: true }) });
       if (!mark.courses.has(track)) { mark.courses.add(track); milestone('course', track, { levels: p.total }); }
     }
     // Walk forward for the first track we haven't already seen finished, so a

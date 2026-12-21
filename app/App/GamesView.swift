@@ -177,6 +177,9 @@ struct GamesView: View {
         let isDuolingo = g.duke == true
         let installed = games.installed(g)
         let running = isDuolingo ? (!poller.unreachable && poller.state != nil) : games.running(g)
+        let recent = isDuolingo ? recentItems(poller.events) : []
+        ScrollView {
+        VStack(alignment: .leading, spacing: 16) {
         VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 14) {
                 GameTile(game: g, size: 64)
@@ -215,10 +218,34 @@ struct GamesView: View {
         .padding(24)
         .frame(maxWidth: .infinity, alignment: .leading)
         .glassCard()
+        .id(games.tick)
+        if !recent.isEmpty { recentCard(recent) }
+        }
         .padding(24)
+        }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(LinearGradient(colors: [g.tint.opacity(0.35), .clear], startPoint: .topLeading, endPoint: .bottomTrailing))
-        .id(games.tick)
+    }
+
+    private func recentCard(_ items: [RecentItem]) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text("Recent").font(.duke(.headline, .semibold)).padding(.bottom, 8)
+            ForEach(items) { i in
+                if i != items.first { Divider() }
+                HStack(spacing: 12) {
+                    Text(i.text).fontWeight(i.finished ? .semibold : .regular)
+                    Spacer()
+                    if let xp = i.xp { Text("+\(xp) XP").foregroundStyle(Color.duke) }
+                    Text(i.at, style: .time).foregroundStyle(.secondary).frame(minWidth: 64, alignment: .trailing)
+                }
+                .monospacedDigit()
+                .padding(.vertical, 8)
+                .accessibilityElement(children: .combine)
+            }
+        }
+        .padding(24)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .glassCard()
     }
 }
 #endif
