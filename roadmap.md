@@ -24,7 +24,6 @@ is roughly 1.8k points, about 570k more XP, so the end lands near 1M XP.
 | 500k XP | total XP | 4 days |
 | Average course 25% | bench.mjs | 2 days |
 | Russian, Polish, Arabic at 100% | the three furthest along | 1 week |
-| Chess at 100% | 328 levels left at 85% | 1 week |
 | Average course 50% | bench.mjs | 10 days |
 | 750k XP | total XP | 3 weeks |
 | Average course 75% | bench.mjs | 19 days |
