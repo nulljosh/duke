@@ -146,7 +146,6 @@ Finished items moved to docs/ROADMAP-DONE.md.
   - Answer from the Steam screenshot: BioShock Infinite is 32-bit, current macOS cannot run it (notes/attachments/2026-11-29/23502-1.png). Same for any other 32-bit title; check each before queueing.
 
 ## Ingested 2026-12-07
-- [ ] Focus on Duolingo math and chess.
 
 ## Ingested 2026-12-17
 - [ ] Compare the iPhone Duolingo app with the web one, then bring what it teaches into Patois. (The iPhone math course itself is finished, 2026-12-21.)
