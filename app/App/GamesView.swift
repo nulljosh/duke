@@ -89,6 +89,9 @@ final class Games: ObservableObject {
         tick += 1
     }
 
+    /// "14 of 31 days"
+    func goalLine(_ g: Game) -> String? { g.goal.flatMap { goal in reached[g.id].map { "\($0) of \(goal.of) \(goal.unit)" } } }
+
     func folder(_ g: Game) -> URL { Self.root.appendingPathComponent(g.dir) }
     private func pidFile(_ g: Game) -> URL { support.appendingPathComponent("\(g.id).pid") }
     func logFile(_ g: Game) -> URL { support.appendingPathComponent("\(g.id).log") }
@@ -146,6 +149,7 @@ extension Game {
         let v = Int(color, radix: 16) ?? 0x5a5a60
         return Color(red: Double(v >> 16 & 255) / 255, green: Double(v >> 8 & 255) / 255, blue: Double(v & 255) / 255)
     }
+    var steamCover: URL? { steam.flatMap { URL(string: "https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/\($0)/library_600x900.jpg") } }
 }
 
 /// The game's own tile: its colour, its glyph in white, like the landing.
@@ -155,7 +159,7 @@ struct GameTile: View {
     var body: some View {
         let r = RoundedRectangle(cornerRadius: size * 0.26, style: .continuous)
         // `art` in games.json first, then Steam art cropped square; the rest keep the coloured glyph tile.
-        if let u = (game.art ?? game.steam.map { "https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/\($0)/library_600x900.jpg" }).flatMap(URL.init(string:)) {
+        if let u = game.art.flatMap(URL.init(string:)) ?? game.steamCover {
             AsyncImage(url: u) { img in img.resizable().scaledToFill() } placeholder: { glyph }
                 .frame(width: size, height: size).clipShape(r)
         } else { glyph }
@@ -165,6 +169,23 @@ struct GameTile: View {
         Image(systemName: game.symbol).font(.system(size: size * 0.5, weight: .semibold)).foregroundStyle(.white)
             .frame(width: size, height: size)
             .background(game.tint.gradient, in: RoundedRectangle(cornerRadius: size * 0.26, style: .continuous))
+    }
+}
+
+/// A tall box cover: Steam's own, or the game's tile on its colour.
+struct GameCover: View {
+    let game: Game
+    var body: some View {
+        Rectangle().fill(game.tint.gradient)
+            .aspectRatio(2 / 3, contentMode: .fit)
+            .overlay {
+                if let u = game.steamCover {
+                    AsyncImage(url: u) { img in img.resizable().scaledToFill() } placeholder: {
+                        Image(systemName: game.symbol).font(.system(size: 40, weight: .semibold)).foregroundStyle(.white)
+                    }
+                } else { GameTile(game: game, size: 72) }
+            }
+            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
     }
 }
 
@@ -184,7 +205,7 @@ struct GamesView: View {
     @Environment(\.openWindow) private var openWindow
     @ObservedObject private var games = Games.shared
     @ObservedObject private var poller = Poller.shared
-    @State private var selection: String? = UserDefaults.standard.string(forKey: "game") ?? "duolingo"   // `Duke -game pikmin` opens on that one
+    @State private var selection: String? = UserDefaults.standard.string(forKey: "game") ?? "duolingo"   // `Duke -game pikmin` opens on that one, `-game covers` on the grid
     @State private var query = ""
     @AppStorage("gamesFilter") private var filter = "all"
     private let heads = [("playing", "Playing"), ("next", "Next up"), ("parked", "Parked"), ("beaten", "Beaten"), ("queue", "Queue")]
@@ -222,8 +243,11 @@ struct GamesView: View {
             }
             .navigationSplitViewColumnWidth(min: 220, ideal: 260)
         } detail: {
-            if let g = games.all.first(where: { $0.id == selection }) { detail(g) }
-            else { Text("Pick a game").foregroundStyle(.secondary) }
+            if let g = games.all.first(where: { $0.id == selection }) {
+                detail(g).toolbar {
+                    Button("Covers", systemImage: "square.grid.2x2") { selection = nil }.help("Show every game as a cover")
+                }
+            } else { covers }
         }
         .frame(minWidth: 640, minHeight: 420)
         .onAppear {
@@ -251,6 +275,30 @@ struct GamesView: View {
         }
     }
 
+    /// Every game as a cover, for when none is picked. The search box and the Show menu narrow it too.
+    private var covers: some View {
+        ScrollView {
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 120, maximum: 180), spacing: 20, alignment: .top)], spacing: 24) {
+                ForEach(heads, id: \.0) { key, title in
+                    ForEach(games.all.filter { $0.status == key && shown($0) }) { g in
+                        Button { selection = g.id } label: {
+                            VStack(alignment: .leading, spacing: 4) {
+                                GameCover(game: g).padding(.bottom, 4)
+                                Text(g.name).fontWeight(.medium).lineLimit(1)
+                                Text(games.goalLine(g) ?? title).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                                if let f = fraction(g) { progressBar(f).padding(.top, 2) }
+                            }
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+            }
+            .padding(24)
+        }
+        .overlay { if !games.all.contains(where: shown) { Text("No games match").foregroundStyle(.secondary) } }
+    }
+
     @ViewBuilder private func detail(_ g: Game) -> some View {
         let isDuolingo = g.duke == true
         let installed = games.installed(g)
@@ -267,10 +315,10 @@ struct GamesView: View {
                 }
             }
             Text(g.line)
-            if let goal = g.goal, let have = games.reached[g.id], let f = fraction(g) {
+            if let line = games.goalLine(g), let f = fraction(g) {
                 VStack(spacing: 10) {
                     HStack(alignment: .firstTextBaseline) {
-                        Text("\(have) of \(goal.of) \(goal.unit)").font(.duke(.title2, .semibold))
+                        Text(line).font(.duke(.title2, .semibold))
                         Spacer()
                         Text(f, format: .percent.precision(.fractionLength(0))).foregroundStyle(.secondary)
                     }
@@ -309,7 +357,6 @@ struct GamesView: View {
         .padding(24)
         .frame(maxWidth: .infinity, alignment: .leading)
         .glassCard()
-        .id(games.tick)
         if !recent.isEmpty { recentCard(recent) }
         }
         .padding(24)
