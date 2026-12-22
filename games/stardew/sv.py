@@ -231,8 +231,17 @@ PLOT = os.path.join(HERE, "plot.json")
 SHOT = os.path.normpath(os.path.join(HERE, "..", "..", "web", "shots", "stardew.jpg"))  # the landing card's picture
 
 
+def front():
+    """Name of the app in front, or '' if System Events can't say."""
+    r = subprocess.run(["osascript", "-e", 'tell application "System Events" to name of first process whose frontmost is true'], capture_output=True, text=True)
+    return r.stdout.strip()
+
+
 def shot():
-    """Save the screen as the landing card's picture. Stardew runs fullscreen in front, so the whole screen is the game."""
+    """Save the screen as the landing card's picture. Only while Stardew is the app in front, so no other window ends up on the page."""
+    if "stardew" not in front().lower():
+        log("no shot: Stardew is not in front")
+        return
     subprocess.run(["screencapture", "-x", "-t", "jpg", SHOT], check=False)
     subprocess.run(["sips", "-Z", "960", SHOT], capture_output=True)   # ponytail: 960 wide is enough to read the HUD
 
