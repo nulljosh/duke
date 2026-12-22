@@ -81,11 +81,8 @@ Against Apple Games, the Steam library, GOG Galaxy, OpenEmu and Playnite, from w
 
 | Gap | Who has it | Size | Status |
 |---|---|---|---|
-| Status line under each game in the sidebar | Apple Games, Playnite, GOG Galaxy | S | done |
 | Grid view with cover art next to the list | Steam, GOG Galaxy, OpenEmu, Apple Games | M | open |
-| Progress bar per game (days, cubes, badges, % to goal) | Apple Games (achievements), Steam | M | open |
 | Live screenshot of the running game in the detail view | Steam (recording), OBS-style apps | M | open |
-| Play time and last played | Steam, GOG Galaxy, Playnite | S | open |
 
 ## Blocked on Joshua
 - Run `sudo pmset -a autorestart 1` once at the Mac (needs the password). Without it the Mac stays off after a power cut and the runner with it. Asked 2026-10-05, he was away from the desk.

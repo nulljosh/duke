@@ -10,7 +10,7 @@ None is live. The last one watched the iPhone's math course until it finished at
 - Mac app: Recent lessons and play time are in. Checked in pictures, light and dark. To take new ones, run the Mac pictures workflow on GitHub.
 
 ## Next, in order
-1. A progress bar per game in the Games list (issue 37).
+1. A grid of cover art next to the Games list (issue 36).
 2. The other open GitHub issues, one at a time.
 
 ## Restart prompt
