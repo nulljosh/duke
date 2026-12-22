@@ -205,6 +205,26 @@ test('tapComplete clicks nothing when one of its tiles is missing', async () => 
   assert.deepEqual(clicked, []);   // never leave a half-answered challenge on screen
 });
 
+test('orderTapComplete fills its blanks left to right, whatever order the tiles are in', async () => {
+  const clicked = [];
+  const tiles = ['さん', 'やまぐち'].map(word => ({
+    dataset: { test: word + '-challenge-tap-token' }, innerText: word,
+    getAttribute: () => null, querySelector: () => null, click: () => clicked.push(word),
+  }));
+  const document = {
+    querySelector: selector => selector === '[data-test="word-bank"]' ? { querySelectorAll: () => tiles } : null,
+    querySelectorAll: () => [],
+  };
+  const window = {};
+  runInNewContext(readFileSync(new URL('./solver.js', import.meta.url), 'utf8'), { window, document });
+  // a real one, 2026-12-21: no correctIndices anywhere
+  window.__duo.chal = () => ({ type: 'orderTapComplete', choices: [{ text: 'さん' }, { text: 'やまぐち' }], prompt: 'やまぐちさんはやさしいです。',
+    displayTokens: [{ text: 'やまぐち', isBlank: true }, { text: 'さん', isBlank: true }, { text: 'は', isBlank: false }, { text: 'です', isBlank: false }] });
+  window.__duo.sleep = async () => {};
+  assert.equal(await window.__duo.solveLang(), 'tapIndices');
+  assert.deepEqual(clicked, ['やまぐち', 'さん']);
+});
+
 // --- ledgerRow: gapFill/match rows must carry a prompt and pairs, or Lexly can't import them ---
 test('ledgerRow rebuilds cloze prompt and keeps match pairs', () => {
   const document = { querySelector: () => null, querySelectorAll: () => [] };

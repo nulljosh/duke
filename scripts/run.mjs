@@ -983,8 +983,12 @@ const openLesson = async () => {
     }
   }
   if (await hasChallenge()) return true;
-  // Chess paths open the same way (START tip over the node, popup with START +N XP), so it shares the math opener.
-  if (isMath || isChessTrack) { await page.goto('https://www.duolingo.com/learn', { waitUntil: 'domcontentloaded' }); if (await startMathNode()) return true; await inject(); }
+  // Every path opens the same way now: a START tip over the node, then a popup with START +N XP. Languages used to skip this,
+  // so a level /lesson would not serve was never clicked and old ones were replayed (Japanese, 40 lessons and no level, 2026-12-21).
+  await page.goto('https://www.duolingo.com/learn', { waitUntil: 'domcontentloaded' });
+  if (await startMathNode()) return true;
+  if (!isMath && !isChessTrack) await page.goto('https://www.duolingo.com/learn', { waitUntil: 'domcontentloaded' }).then(() => sleep(3000));   // it may have left a half-open lesson
+  await inject();
   const node = await page.evaluate(() => {
     const tip = [...document.querySelectorAll('*')].find(e => e.childElementCount === 0 && /^(START|JUMP HERE\?|OPEN)$/i.test(e.textContent.trim()));
     const btn = tip && (tip.closest('[data-test^="skill-path-level"]') || tip.parentElement.querySelector('button') || tip.closest('button'));

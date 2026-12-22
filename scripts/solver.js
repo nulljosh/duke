@@ -194,14 +194,16 @@ window.__duo = window.__duo || {};
         ta.dispatchEvent(new Event('input', { bubbles: true })); return 'type:bare';
       }
     }
-    if (Array.isArray(c.correctIndices) && c.correctIndices.length && !dom.length && bank().length) {   // tapComplete: fill blanks from the bank, in order
+    // orderTapComplete has no correctIndices: its blanks, left to right, are the answer (Japanese sat on one from 2026-12-09 to 12-21).
+    const fill = Array.isArray(c.correctIndices) && c.correctIndices.length ? c.correctIndices.map(i => choiceText((c.choices || [])[i]))
+      : c.type === 'orderTapComplete' ? (c.displayTokens || []).filter(t => t && t.isBlank).map(choiceText) : [];
+    if (fill.length && !dom.length && bank().length) {   // tapComplete: fill blanks from the bank, in order
       // ponytail: resolve every tile BEFORE clicking any. This used to click
       // its way down the list and bail on the first miss, leaving a
       // half-answered challenge on screen — worse than handing back null,
       // because the next poll sees the same challenge in a dirtier state.
       const picks = [];
-      for (const i of c.correctIndices) {
-        const w = choiceText((c.choices || [])[i]);
+      for (const w of fill) {
         const b = bank().find(b => tokText(b) === w && !picks.includes(b));
         if (!b) return null;
         picks.push(b);
@@ -451,6 +453,7 @@ window.__duo = window.__duo || {};
     const want = Array.isArray(c && c.correctIndices) ? c.correctIndices.map(i => choiceText((c.choices || [])[i])) : null;
     return {
       type: c && c.type, keys, n: tiles.length,
+      raw: c && JSON.stringify(c, (k, v) => typeof v === 'string' && /^https?:/.test(v) ? undefined : v)?.slice(0, 1800),   // the whole question: a new type can be written from one log line
       tiles: cut(tiles.map(tokText)),
       choices: cut([...document.querySelectorAll('[data-test="challenge-choice"]')].map(txt)),
       want: want && cut(want),
