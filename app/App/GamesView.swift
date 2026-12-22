@@ -11,6 +11,23 @@ struct Game: Decodable, Identifiable, Hashable {
     let art: String?
     let play: [String]?
     let duke: Bool?
+    let goal: Goal?
+}
+
+/// What finishing means in one number: 201 treasures, 8 badges. `key` reads how far it is from the last row of the
+/// game's own progress.jsonl; `have` is for games without that log.
+struct Goal: Decodable, Hashable {
+    let of: Int
+    let unit: String
+    let key: String?
+    let have: Int?
+
+    func reached(_ log: String?) -> Int? {
+        guard let key else { return have }
+        guard let row = log?.split(whereSeparator: \.isNewline).last,
+              let o = try? JSONSerialization.jsonObject(with: Data(row.utf8)) as? [String: Any] else { return nil }
+        return o[key] as? Int
+    }
 }
 
 struct Played: Equatable { let minutes: Int; let last: Date }
@@ -35,6 +52,13 @@ func steamPlayedSelfCheck() {
     assert(steamPlayed(vdf, app: 42) == Played(minutes: 201, last: Date(timeIntervalSince1970: 1797106963)))
     assert(steamPlayed(vdf, app: 7) == nil && steamPlayed(vdf, app: 9) == nil)
 }
+
+func goalSelfCheck() {
+    let g = Goal(of: 8, unit: "badges", key: "badges", have: nil)
+    assert(g.reached("{\"badges\": 0}\n{\"badges\": 1, \"note\": \"x\"}\n") == 1)
+    assert(g.reached("{\"day\": 3}") == nil && g.reached("") == nil && g.reached(nil) == nil)
+    assert(Goal(of: 32, unit: "cubes", key: nil, have: 32).reached(nil) == 32)
+}
 #endif
 
 // ponytail: personal tool run from source, so the repo path is hardcoded like SolverProcess's.
@@ -46,6 +70,7 @@ final class Games: ObservableObject {
     private let steamapps = URL(fileURLWithPath: NSString(string: "~/Library/Application Support/Steam/steamapps").expandingTildeInPath)
     @Published var all: [Game] = []
     @Published var tick = 0
+    private(set) var reached: [String: Int] = [:]
     private var played: [String: Played] = [:]
 
     func load() {
@@ -55,6 +80,12 @@ final class Games: ObservableObject {
         let configs = ((try? FileManager.default.contentsOfDirectory(at: users, includingPropertiesForKeys: nil)) ?? [])
             .compactMap { try? String(contentsOf: $0.appendingPathComponent("config/localconfig.vdf"), encoding: .utf8) }
         for g in all { played[g.id] = g.steam.flatMap { id in configs.compactMap { steamPlayed($0, app: id) }.max { $0.last < $1.last } } }
+        refresh()
+    }
+
+    /// Every few seconds while the window is open, so a bar moves as Duke plays.
+    func refresh() {
+        for g in all { reached[g.id] = g.goal?.reached(try? String(contentsOf: folder(g).appendingPathComponent("progress.jsonl"), encoding: .utf8)) }
         tick += 1
     }
 
@@ -153,7 +184,7 @@ struct GamesView: View {
     @Environment(\.openWindow) private var openWindow
     @ObservedObject private var games = Games.shared
     @ObservedObject private var poller = Poller.shared
-    @State private var selection: String? = "duolingo"
+    @State private var selection: String? = UserDefaults.standard.string(forKey: "game") ?? "duolingo"   // `Duke -game pikmin` opens on that one
     @State private var query = ""
     @AppStorage("gamesFilter") private var filter = "all"
     private let heads = [("playing", "Playing"), ("next", "Next up"), ("parked", "Parked"), ("beaten", "Beaten"), ("queue", "Queue")]
@@ -171,6 +202,7 @@ struct GamesView: View {
                                     VStack(alignment: .leading, spacing: 1) {
                                         Text(g.name)
                                         Text(g.line).font(.caption).foregroundStyle(.secondary).lineLimit(4)
+                                        if let f = fraction(g) { progressBar(f).padding(.top, 4) }
                                     }
                                 } icon: { GameTile(game: g, size: 28) }.tag(g.id)
                             }
@@ -198,7 +230,14 @@ struct GamesView: View {
             games.load()
             NSApp.activate(ignoringOtherApps: true)
         }
-        .onReceive(timer) { _ in games.tick += 1 }
+        .onReceive(timer) { _ in games.refresh() }
+    }
+
+    /// How far a game is, 0 to 1. Duolingo's is the course the runner is on now.
+    private func fraction(_ g: Game) -> Double? {
+        if g.duke == true { return poller.state?.progress.map { min(1, max(0, $0.pct / 100)) } }
+        guard let goal = g.goal, let have = games.reached[g.id], goal.of > 0 else { return nil }
+        return min(1, max(0, Double(have) / Double(goal.of)))
     }
 
     /// The search box and the Show menu together.
@@ -228,6 +267,18 @@ struct GamesView: View {
                 }
             }
             Text(g.line)
+            if let goal = g.goal, let have = games.reached[g.id], let f = fraction(g) {
+                VStack(spacing: 10) {
+                    HStack(alignment: .firstTextBaseline) {
+                        Text("\(have) of \(goal.of) \(goal.unit)").font(.duke(.title2, .semibold))
+                        Spacer()
+                        Text(f, format: .percent.precision(.fractionLength(0))).foregroundStyle(.secondary)
+                    }
+                    progressBar(f, height: 12)
+                }
+                .monospacedDigit()
+                .frame(maxWidth: 560)
+            }
             if let played = games.playedLine(g) { Text(played).foregroundStyle(.secondary) }
             if isDuolingo, let s = poller.state {
                 Text("\(s.xp.map { "\($0.formatted()) XP" } ?? "") · \(s.streak.map { "\($0) day streak" } ?? "")").foregroundStyle(.secondary)

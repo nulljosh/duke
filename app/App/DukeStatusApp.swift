@@ -18,6 +18,7 @@ struct DukeStatusApp: App {
         recentItemsSelfCheck()
         #if os(macOS)
         steamPlayedSelfCheck()
+        goalSelfCheck()
         #endif
         #endif
         #if os(macOS)

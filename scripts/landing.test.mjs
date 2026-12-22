@@ -49,3 +49,13 @@ test('the game list sits under the right heading and its frames exist', () => {
   assert.equal(seen, games.filter((g) => g.status !== 'queue').length);
   for (const [, src] of html.matchAll(/src="(shots\/[^"]+)"/g)) assert.ok(fs.existsSync(new URL('web/' + src, root)), src);
 });
+
+test('every goal in games.json has a number behind it', () => {
+  const goals = games.filter((g) => g.goal);
+  assert.ok(goals.length > 4);
+  for (const { id, dir, status, goal } of goals) {
+    const have = goal.key ? JSON.parse(read(`games/${dir}/progress.jsonl`).trim().split('\n').at(-1))[goal.key] : goal.have;
+    assert.ok(Number.isInteger(have) && have >= 0 && have <= goal.of, `${id}: ${have} of ${goal.of}`);
+    if (status === 'beaten') assert.equal(have, goal.of, id);
+  }
+});

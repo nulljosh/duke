@@ -43,6 +43,9 @@ for T in light dark; do
   osascript -e 'tell application "System Events" to keystroke "," using command down'; sleep 3
   snap "settings-$T"
   kill $PID 2>/dev/null; wait $PID 2>/dev/null
+  "$APP/Contents/MacOS/Duke" -game papers >> "$OUT/duke-$T.log" 2>&1 & PID=$!   # a game with a goal and a bar
+  sleep 9; snap "goal-$T"
+  kill $PID 2>/dev/null; wait $PID 2>/dev/null
 done
 kill $MOCK 2>/dev/null
 exit $FAIL

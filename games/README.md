@@ -4,6 +4,8 @@ Every game Duke plays, and the queue. Duke plays for real: it reads the game's s
 
 `games.json` is the list the Duke Mac app reads (menu bar, Games). Add a game there and it shows up with its status, Steam install and play buttons.
 
+Give it a `goal` and it gets a progress bar: `{ "of": 201, "unit": "treasures", "key": "treasures" }`. `key` is read from the last row of the game's `progress.jsonl`, so the bar moves by itself. A game without that log uses `"have": 32` instead, changed by hand. When a run is lost, drop its rows from the log.
+
 ## Playing
 
 | Game | Folder | Status |
@@ -12,7 +14,7 @@ Every game Duke plays, and the queue. Duke plays for real: it reads the game's s
 | Factorio | `factorio/` | Beaten |
 | Game Dev Tycoon | `gdt/` | Playing in slot 5 |
 | FEZ | `fez/` | Beaten 2026-10-26 (32 of 32 cubes, Star Gate ending). New Game+ max-out parked at 18 gold, 15 anti, 2 bits |
-| Papers, Please | `papers/` | Days 1 to 9 beaten, parked at day 10 |
+| Papers, Please | `papers/` | Days 1 to 14 of 31 done, parked at day 15 |
 | Oxygen Not Included | `oni/` | Parked at colony 7, cycle 24; the win is Home Sweet Home ([VICTORY.md](oni/VICTORY.md)) |
 | Pokemon Sapphire | `pokemon/` | Playing as Stitch with Treecko; headless libmgba player, stream to Twitch pending |
 | Stardew Valley | `stardew/` | Playing since 2026-11-29: Duke Farm, read through the Duke Bridge SMAPI mod. Goal: the Community Center |
