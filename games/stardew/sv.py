@@ -228,6 +228,13 @@ def sleep_night(keys):
 
 
 PLOT = os.path.join(HERE, "plot.json")
+SHOT = os.path.normpath(os.path.join(HERE, "..", "..", "web", "shots", "stardew.jpg"))  # the landing card's picture
+
+
+def shot():
+    """Save the screen as the landing card's picture. Stardew runs fullscreen in front, so the whole screen is the game."""
+    subprocess.run(["screencapture", "-x", "-t", "jpg", SHOT], check=False)
+    subprocess.run(["sips", "-Z", "960", SHOT], capture_output=True)   # ponytail: 960 wide is enough to read the HUD
 
 
 def day(keys):
@@ -252,6 +259,7 @@ if __name__ == "__main__":
     log("at", s["location"], s["tile"], f'{s["season"]} {s["day"]} {s["time"]}', s["money"], "g")
     if len(sys.argv) > 1 and sys.argv[1] == "play":
         # ponytail: days run back to back with no planner beyond water, harvest, replant; next is selling and clearing.
+        shot()
         while True:
             day(k)
     if len(sys.argv) > 2 and sys.argv[1] == "walk":
