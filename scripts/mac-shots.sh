@@ -38,7 +38,6 @@ for T in light dark; do
   osascript -e "tell application \"System Events\" to tell appearance preferences to set dark mode to $([ $T = dark ] && echo true || echo false)"
   "$APP/Contents/MacOS/Duke" > "$OUT/duke-$T.log" 2>&1 & PID=$!
   sleep 9; osascript -e "tell application \"System Events\" to set frontmost of (first process whose unix id is $PID) to true"; sleep 3
-  osascript -e "tell application \"System Events\" to tell (first process whose unix id is $PID) to set {position, size} of window 1 to {{20, 40}, {900, 1000}}"; sleep 2   # tall, so the cards below the fold show
   kill -0 $PID 2>/dev/null || { echo "FAIL $T: the app quit"; FAIL=1; cat "$OUT/duke-$T.log"; }
   snap "games-$T"
   osascript -e 'tell application "System Events" to keystroke "," using command down'; sleep 3
