@@ -21,7 +21,7 @@ def state(): return dict(at=iso(0), started=iso(95), track='fi', paused=False, v
     progress=dict(passed=218, total=224, unitsDone=35, unitsTotal=36, pct=97.3, remaining=6, levelsPerHour=31.0, etaHours=0.2))
 class H(BaseHTTPRequestHandler):
     def do_GET(s):
-        b = json.dumps(state() if s.path == '/state' else log()).encode(); s.send_response(200); s.end_headers(); s.wfile.write(b)
+        b = open('web/shots/duolingo.jpg', 'rb').read() if s.path.startswith('/screenshot') else json.dumps(state() if s.path == '/state' else log()).encode(); s.send_response(200); s.end_headers(); s.wfile.write(b)
     do_POST = do_GET
     def log_message(s, *a): pass
 HTTPServer(('127.0.0.1', 8737), H).serve_forever()
@@ -38,6 +38,7 @@ for T in light dark; do
   osascript -e "tell application \"System Events\" to tell appearance preferences to set dark mode to $([ $T = dark ] && echo true || echo false)"
   "$APP/Contents/MacOS/Duke" > "$OUT/duke-$T.log" 2>&1 & PID=$!
   sleep 9; osascript -e "tell application \"System Events\" to set frontmost of (first process whose unix id is $PID) to true"; sleep 3
+  osascript -e "tell application \"System Events\" to tell (first process whose unix id is $PID) to set {position, size} of window 1 to {{20, 40}, {900, 1000}}"; sleep 2   # tall, so the cards below the fold show
   kill -0 $PID 2>/dev/null || { echo "FAIL $T: the app quit"; FAIL=1; cat "$OUT/duke-$T.log"; }
   snap "games-$T"
   osascript -e 'tell application "System Events" to keystroke "," using command down'; sleep 3
