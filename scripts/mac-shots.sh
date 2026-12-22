@@ -30,10 +30,14 @@ MOCK=$!
 cat > "$RUNNER_TEMP/win.swift" <<'S'
 import CoreGraphics
 let all = CGWindowListCopyWindowInfo([.optionOnScreenOnly], kCGNullWindowID) as? [[String: Any]] ?? []
-for w in all where w["kCGWindowOwnerName"] as? String == "Duke" && w["kCGWindowLayer"] as? Int == 0 { print(w["kCGWindowNumber"] as? Int ?? 0) }
+let panel = CommandLine.arguments.contains("panel")   // the menu bar dropdown floats above layer 0; the tall one is it, not the title
+for w in all where w["kCGWindowOwnerName"] as? String == "Duke" && (w["kCGWindowLayer"] as? Int == 0) != panel {
+    let h = (w["kCGWindowBounds"] as? [String: Any])?["Height"] as? Double ?? 0
+    if !panel || h > 100 { print(w["kCGWindowNumber"] as? Int ?? 0) }
+}
 S
 swiftc -O "$RUNNER_TEMP/win.swift" -o "$RUNNER_TEMP/win" || exit 1
-snap() { local id; id=$("$RUNNER_TEMP/win" | head -1); if [ -n "$id" ] && screencapture -x -o -l"$id" "$OUT/$1.png"; then echo "PASS $1"; else echo "FAIL $1: no window"; FAIL=1; fi; }
+snap() { local id; id=$("$RUNNER_TEMP/win" ${2:-} | head -1); if [ -n "$id" ] && screencapture -x -o -l"$id" "$OUT/$1.png"; then echo "PASS $1"; else echo "FAIL $1: no window"; FAIL=1; fi; }
 for T in light dark; do
   osascript -e "tell application \"System Events\" to tell appearance preferences to set dark mode to $([ $T = dark ] && echo true || echo false)"
   "$APP/Contents/MacOS/Duke" > "$OUT/duke-$T.log" 2>&1 & PID=$!
@@ -42,6 +46,8 @@ for T in light dark; do
   snap "games-$T"
   osascript -e 'tell application "System Events" to keystroke "," using command down'; sleep 3
   snap "settings-$T"
+  osascript -e "tell application \"System Events\" to tell (first process whose unix id is $PID) to click menu bar item 1 of menu bar 2"; sleep 4
+  snap "panel-$T" panel
   kill $PID 2>/dev/null; wait $PID 2>/dev/null
   for G in papers covers; do   # a game with a goal and a bar, then the grid
     "$APP/Contents/MacOS/Duke" -game $G >> "$OUT/duke-$T.log" 2>&1 & PID=$!

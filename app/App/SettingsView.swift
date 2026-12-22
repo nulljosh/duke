@@ -22,12 +22,18 @@ struct SettingsView: View {
     @AppStorage("cycleCount") private var cycleCount = 5
     #endif
 
+    private var connection: some View {
+        Section("Connection") {
+            TextField("Mac address", text: $host)
+            SecureField("API token", text: $token)
+        }
+    }
+
     var body: some View {
         Form {
-            Section("Connection") {
-                TextField("Mac address", text: $host)
-                SecureField("API token", text: $token)
-            }
+            #if !os(macOS)
+            connection
+            #endif
 
             #if os(macOS)
             Section("Playing") {
@@ -97,6 +103,9 @@ struct SettingsView: View {
                     .onChange(of: hideDockIcon) { NSApp.setActivationPolicy($1 ? .accessory : .regular) }
                 #endif
             }
+            #if os(macOS)
+            connection   // last: on the Mac itself it is always localhost
+            #endif
         }
         .formStyle(.grouped)
         #if os(macOS)

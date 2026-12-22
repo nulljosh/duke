@@ -93,6 +93,13 @@ Ranked for Duke: Mac native, state it can read (a mod or the save), turn-based o
 10. Don't Starve: survival, no ending; Adventure Mode is the goal.
 Later or never: reflex platformers (Super Meat Boy, Cuphead, Hotline Miami, Geometry Dash, Super Hexagon, VVVVVV), story walks (Firewatch, Gone Home, Stanley Parable), multiplayer (Rust, Dota 2, Don't Starve Together), and the 47 games without a Mac build.
 
+Mac versions, from the Steam store listings (2026-12-21, not run here):
+- Has one: BioShock Remastered (27 GB), BioShock 2 Remastered (22 GB), Borderlands 2 (13 GB), Cities: Skylines (4 GB), Cuphead (4 GB), TowerFall (0.4 GB), Limbo.
+- Listed, but Steam's page carries its 32-bit warning, so test before counting on it: BioShock Infinite.
+- Windows only: Borderlands 1 (both editions), Spore, GTA V, Far Cry 3, Destroy All Humans, Skyrim. The old BioShock 1 and 2 are Windows only too; the Remastered ones are the Mac versions.
+- GTA V: the lost Rockstar account does not matter here, there is no Mac version to sign in to. Rockstar support can recover it for a PC.
+- None of these beats the list above for Duke: they are shooters, reflex games or sandboxes. Cities: Skylines is the one already on it.
+
 ## Open
 - [ ] Stardew Valley has no saved frame, so its landing card shows its tile. Save one to `web/shots/stardew.jpg` on the next run.
 - [ ] Brand 2 (board on a breaking wave, 2026-10-26) is live on the landing and the Mac menu bar app. The iPhone and Watch apps need a new build to carry the new icon.
@@ -136,7 +143,6 @@ Finished items moved to docs/ROADMAP-DONE.md.
 - [ ] Next game: 'that game that's like among something something, monsters, eight-bit'. We never played through it; Joshua wants to actually watch us play it. (Question: which game is this?)
 
 ## Ingested 2026-11-29
-- [ ] Game ports to check: Bioshock 1+2 (see if Infinite ports), Borderlands, Cities Skylines, Cuphead, Towerfall, Spore, Limbo; Windows-only: GTA V (Rockstar account forgotten, any way around it?), Far Cry 3, Destroy All Humans, Skyrim (screenshots notes/attachments/2026-11-29/23502-*.png)
 - [ ] Needs fresh GitHub release
 - [ ] macOS UI needs simplification; better Steam integration
   - Answer from the Steam screenshot: BioShock Infinite is 32-bit, current macOS cannot run it (notes/attachments/2026-11-29/23502-1.png). Same for any other 32-bit title; check each before queueing.

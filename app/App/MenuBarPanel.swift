@@ -77,7 +77,7 @@ struct MenuBarPanel: View {
                 // ponytail: blurReplace is a stdlib transition — the swap between
                 // board/prompt/screenshot/spinner gets a soft cross-fade instead of
                 // an instant pop, no custom animator.
-                Group {
+                Button { NSApp.activate(ignoringOtherApps: true); openWindow(id: "live") } label: {
                     if poller.switching {
                         ProgressView().frame(width: 220, height: 140)
                     } else if s.track == "chess", let fen = poller.fen {
@@ -97,14 +97,13 @@ struct MenuBarPanel: View {
                             .opacity(s.paused == true ? 0.5 : 1)
                     }
                 }
+                .buttonStyle(.plain)
+                .help("Watch live")
+                .accessibilityLabel("Watch live")
                 .transition(.blurReplace)
                 .animation(.smooth, value: poller.switching)
 
                 HStack {
-                    if let u = s.username {
-                        Text(u).font(.duke(.caption)).foregroundStyle(.secondary)
-                    }
-                    Spacer()
                     // Today's gain, not the session's: xp0 resets on every
                     // restart, so the session number reads low after a crash.
                     if let today = s.xpToday {
@@ -112,49 +111,16 @@ struct MenuBarPanel: View {
                         Text("+\(today) XP today")
                             .font(.duke(.title3, .bold).monospacedDigit())
                             .foregroundStyle(Color.duke)
-                    } else if let xp0 = s.xp0, let xp = s.xp {
-                        Text("+\(xp - xp0) XP")
-                            .font(.duke(.title3, .bold).monospacedDigit())
-                            .foregroundStyle(Color.duke)
+                    }
+                    Spacer()
+                    if let streak = s.streak {
+                        Text("\(streak) day streak").font(.duke(.caption)).foregroundStyle(.secondary)
                     }
                 }
 
-                HStack(spacing: 12) {
-                    if s.track == "chess" {
-                        Text("\(s.puzzles) puzzles")
-                        Text("\(s.misses) misses").foregroundStyle(s.misses > 0 ? .red : .secondary)
-                    } else {
-                        Text("\(s.lessons) lessons")
-                    }
-                    if let streak = s.streak { Text("\(streak) day streak") }
-                }
-                .font(.duke(.caption))
-                .foregroundStyle(.secondary)
-
-                HStack(spacing: 4) {
-                    Text(uptimeString(since: s.started))
-                    if let rate = perHourRate(s.track == "chess" ? s.puzzles : s.lessons, since: s.started) {
-                        Text("· \(rate, specifier: "%.0f")/hr")
-                    }
-                }
-                .font(.duke(.caption2))
-                .foregroundStyle(.secondary)
-
-                // Two different things, deliberately not merged: the bar is the
-                // task in flight right now, the line under it is the whole course.
-                VStack(alignment: .leading, spacing: 4) {
-                    if let step = s.puzzleStep, let total = s.puzzleTotal, total > 0 {
-                        progressBar(min(1, max(0, Double(step) / Double(total))))
-                        Text("Move \(min(step + 1, total)) of \(total) in this puzzle")
-                            .font(.duke(.caption2)).foregroundStyle(.secondary)
-                    } else if let p = s.progress {
-                        // Nothing in flight — fall back to the course bar so the row isn't dead.
+                if let p = s.progress {
+                    VStack(alignment: .leading, spacing: 4) {
                         progressBar(min(1, max(0, p.pct / 100)))
-                    }
-
-                    if let p = s.progress {
-                        // The countdown is about finishing the ENTIRE track, not
-                        // the current puzzle — say so in words, don't make it guessable.
                         Text(courseCountdown(p, track: s.track))
                             .font(.duke(.caption2))
                             .foregroundStyle(.secondary)
@@ -191,10 +157,6 @@ struct MenuBarPanel: View {
                             }
                         }
                     }
-                }
-
-                Button { NSApp.activate(ignoringOtherApps: true); openWindow(id: "live") } label: {
-                    Text("Watch live").frame(maxWidth: .infinity)
                 }
 
                 HStack {

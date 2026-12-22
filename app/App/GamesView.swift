@@ -207,10 +207,13 @@ struct GamesView: View {
                         NSWorkspace.shared.open(URL(string: "steam://\(installed ? "run" : "install")/\(s)")!)
                     }.glassButton()
                 }
-                Button("Folder") { NSWorkspace.shared.activateFileViewerSelecting([games.folder(g)]) }.glassButton()
-                if FileManager.default.fileExists(atPath: games.logFile(g).path) {
-                    Button("Log") { NSWorkspace.shared.open(games.logFile(g)) }.glassButton()
-                }
+                Menu {
+                    Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([games.folder(g)]) }
+                    if FileManager.default.fileExists(atPath: games.logFile(g).path) {
+                        Button("Open Log") { NSWorkspace.shared.open(games.logFile(g)) }
+                    }
+                } label: { Image(systemName: "ellipsis") }
+                    .menuIndicator(.hidden).fixedSize().glassButton().accessibilityLabel("More")
             }
         }
         .padding(24)

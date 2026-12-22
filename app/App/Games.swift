@@ -44,8 +44,19 @@ func steamPlayed(_ vdf: String, app: Int) -> Played? {
     return nil
 }
 
+/// "3 of 49 achievements", from the page Steam caches for a game in librarycache/<app>.json: a list of [name, {data}] pairs.
+func steamAchievements(_ json: Data) -> String? {
+    guard let rows = try? JSONSerialization.jsonObject(with: json) as? [[Any]],
+          let row = rows.first(where: { $0.first as? String == "achievements" }), row.count > 1,
+          let d = (row[1] as? [String: Any])?["data"] as? [String: Any],
+          let have = d["nAchieved"] as? Int, let of = d["nTotal"] as? Int, of > 0 else { return nil }
+    return "\(have) of \(of) achievements"
+}
+
 #if DEBUG
 func steamPlayedSelfCheck() {
+    assert(steamAchievements(Data(#"[["x",{"data":"y"}],["achievements",{"data":{"nAchieved":3,"nTotal":49}}]]"#.utf8)) == "3 of 49 achievements")
+    assert(steamAchievements(Data("[]".utf8)) == nil)
     let vdf = #"""
     "apps" { "42" { "cloud" { "x" "1" } } "4" { "LastPlayed" "100" "Playtime" "9" } "42" { "LastPlayed" "1797106963" "Playtime" "201" "cloud" { } } "7" { "LastPlayed" "0" "Playtime" "0" } }
     """#
@@ -72,12 +83,19 @@ final class Games: ObservableObject {
     @Published var tick = 0
     private(set) var reached: [String: Int] = [:]
     private var played: [String: Played] = [:]
+    private var achievements: [String: String] = [:]
 
     func load() {
         if let d = try? Data(contentsOf: Self.root.appendingPathComponent("games.json")),
            let g = try? JSONDecoder().decode([Game].self, from: d) { all = g }
         let users = steamapps.deletingLastPathComponent().appendingPathComponent("userdata")
-        let configs = ((try? FileManager.default.contentsOfDirectory(at: users, includingPropertiesForKeys: nil)) ?? [])
+        let accounts = (try? FileManager.default.contentsOfDirectory(at: users, includingPropertiesForKeys: nil)) ?? []
+        for g in all {
+            achievements[g.id] = g.steam.flatMap { id in
+                accounts.compactMap { try? Data(contentsOf: $0.appendingPathComponent("config/librarycache/\(id).json")) }.compactMap(steamAchievements).first
+            }
+        }
+        let configs = accounts
             .compactMap { try? String(contentsOf: $0.appendingPathComponent("config/localconfig.vdf"), encoding: .utf8) }
         for g in all { played[g.id] = g.steam.flatMap { id in configs.compactMap { steamPlayed($0, app: id) }.max { $0.last < $1.last } } }
         refresh()
@@ -100,7 +118,7 @@ final class Games: ObservableObject {
     func playedLine(_ g: Game) -> String? {
         if let p = played[g.id] {
             let time = Duration.seconds(p.minutes * 60).formatted(.units(allowed: [.hours, .minutes], width: .narrow))
-            return "\(time) played, last on \(p.last.formatted(date: .abbreviated, time: .omitted))"
+            return ["\(time) played, last on \(p.last.formatted(date: .abbreviated, time: .omitted))", achievements[g.id]].compactMap { $0 }.joined(separator: " · ")
         }
         guard let last = try? logFile(g).resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate else { return nil }
         return "Last played \(last.formatted(date: .abbreviated, time: .omitted))"
