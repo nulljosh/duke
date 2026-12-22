@@ -1532,7 +1532,7 @@ while (true) {
         lastQuestKey = key;
       }
       if (claimed) log({ ev: 'quest-claim', claimed });
-      else log({ ev: 'quest-visit', buttons: await page.evaluate(() => [...document.querySelectorAll('button')].filter(b => b.offsetParent).map(b => b.innerText.trim().slice(0, 30)).filter(Boolean).slice(0, 15)).catch(() => []) });   // no claim found: record what was on screen so a wrong label is visible
+      log({ ev: 'quest-visit', buttons: await page.evaluate(() => [...document.querySelectorAll('button')].filter(b => b.offsetParent).map(b => b.innerText.trim().slice(0, 30)).filter(Boolean).slice(0, 15)).catch(() => []) });   // every visit, claim or not: a finished friends quest can show a claim and a gift together, and a wrong label must stay visible
     } catch (e) { log({ ev: 'quest-error', err: String(e && e.message || e).slice(0, 200) }); }
   }
   // Treasure chests on the path: open every one on /learn, every 30 min.
