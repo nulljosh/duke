@@ -24,9 +24,9 @@ Give it a `goal` and it gets a progress bar: `{ "of": 201, "unit": "treasures", 
 
 The LaCie drive and its Steam library are gone (2026-11-29), so each game is reinstalled only when its turn comes. Stardew first, then Undertale. Ranked for Duke from the Steam library (142 games, 2026-10-26): Mac native, readable state, turn-based or pausable, and a real ending. Papers, Please and Oxygen Not Included have moved up to Playing.
 
-2. Undertale. A short pacifist route; the bullet hell is the hard part.
-3. FTL: Faster Than Light. Pausable, an hour a run; the goal is the Flagship.
-4. Plague Inc: Evolved. One decision screen, short games.
+2. FTL: Faster Than Light. Pausable, an hour a run; the goal is the Flagship.
+3. Plague Inc: Evolved. One decision screen, short games.
+4. Undertale. A short pacifist route; the bullet hell is the hard part.
 5. Civilization V. Turn-based and long.
 6. Terraria. tModLoader on Mac; the Moon Lord ends it.
 7. Cities: Skylines. A sandbox, milestones only.
