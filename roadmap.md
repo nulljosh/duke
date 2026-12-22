@@ -148,7 +148,7 @@ Finished items moved to docs/ROADMAP-DONE.md.
 ## Ingested 2026-12-07
 
 ## Ingested 2026-12-17
-- [ ] Compare the iPhone Duolingo app with the web one, then bring what it teaches into Patois. (The iPhone math course itself is finished, 2026-12-21.)
+- [ ] Finish comparing the iPhone Duolingo app with the web one, then bring what it teaches into Patois. Math is compared in docs/IPHONE-VS-WEB.md; languages, chess, music and the app's own screens (iPhone Mirroring) are left. (The iPhone math course itself is finished, 2026-12-21.)
 
 ## Ingested 2026-12-19
 
