@@ -22,6 +22,7 @@ import { execFile, execFileSync } from 'node:child_process';
 import { promisify } from 'node:util';
 import { courseIdFor } from './courseId.mjs';
 import { makeEngine } from './stockfish.mjs';
+import * as B from './browser.mjs';
 import { rateLimited as rateLimitedGuard, isValidTrack, shouldRotateLog, cycleDue as cycleDueGuard, nextInRotation as nextInRotationGuard, courseComplete, stallAction, alertDue, repeatedChallenge, summarizePath, leastComplete, trackForCourseId, diskLow, CLAIM_RE, GIFT_RE, streakAtRisk, questKey, questStalled, crossed, xpRates, fastestTrack, slowTrack, tidyMath } from './guards.mjs';
 
 const D = path.dirname(new URL(import.meta.url).pathname);
@@ -413,10 +414,7 @@ let page = ctx.pages()[0] || await ctx.newPage();
 const stockfish = makeEngine();
 // ponytail: exposeFunction survives navigations, so once per page is enough.
 // On the context, not the page: survives a reopened page and a live /switch to math.
-const realDrag = async (from, to) => {
-  await page.mouse.move(from[0], from[1]); await page.mouse.down(); await sleep(120);
-  await page.mouse.move(to[0], to[1], { steps: 15 }); await sleep(120); await page.mouse.up();
-};
+const realDrag = (from, to) => B.realDrag(page, from, to);
 await page.context().exposeFunction('__realDrag', realDrag);
 // A math widget nothing could answer leaves its data and a picture in math-stuck/,
 // one per instruction, so the next solver is written from the real shape.
@@ -651,34 +649,8 @@ const refreshProgress = async (force = false) => {
   }
 };
 
-// held click: instant down/up is ignored by the Rive chess board
-const click = async ([x, y]) => { await page.mouse.move(x, y); await page.mouse.down(); await sleep(90); await page.mouse.up(); await sleep(550); };
-const fen = () => page.evaluate(() => { try { return __duo.liveFen(); } catch (e) { return null; } });
-// a chess move: select + drop with a held click, drag as fallback, verify via live FEN change
-const chessMove = async (pts) => {
-  const [a, b, promo] = pts;
-  const before = await fen();
-  for (let attempt = 0; attempt < 3; attempt++) {
-    // Drag first: since 2026-12-21 the held click-click misses on attempt 0 almost every move and the drag lands (3s saved a move).
-    if (attempt % 2 === 0) {
-      await page.mouse.move(a[0], a[1]); await page.mouse.down(); await sleep(120);
-      await page.mouse.move(b[0], b[1], { steps: 12 }); await sleep(120); await page.mouse.up();
-    } else { await click(a); await click(b); }
-    await sleep(300);
-    // ponytail: the drop alone may already auto-promote to queen (no picker shown) —
-    // check before firing the extra promo click, which otherwise lands as a bogus
-    // third click and gets read as an illegal follow-up move on the dropped piece.
-    let changed = before === null; for (let i = 0; i < 4 && !changed; i++) { await sleep(250); changed = (await fen()) !== before; }
-    if (changed) return true;
-    if (promo) {
-      await click(promo);
-      for (let i = 0; i < 4 && !changed; i++) { await sleep(300); changed = (await fen()) !== before; }
-    }
-    if (changed) return true;
-    log({ ev: 'move-retry', attempt, from: a, to: b, promo });
-  }
-  return false;
-};
+const fen = () => B.fen(page);
+const chessMove = (pts) => B.chessMove(page, pts, log);
 
 // Has to be in place before the first page load and progress read further down.
 // The iPhone has its own math course: same skills, other sections. The web one was at 100% while the phone still had
@@ -769,23 +741,9 @@ enrolledTracks = await page.evaluate(async (u) => {
 }, uid).then((ids) => ids.map(trackForCourseId).filter(Boolean)).catch(() => []);
 await refreshProgress(true);   // seed the percentage immediately; ETA fills in once there's a measured rate
 
-const hasChallenge = () => page.evaluate(() => !!document.querySelector('[data-test^="challenge "], [data-test="stories-element"]'));
+const hasChallenge = () => B.hasChallenge(page);
 let forceQuitOnOpen = true;   // true on cold start too — see openLesson()
-// walk the tree and pick the next non-radio level by URL (0-based tree, 1-based URL),
-// advancing localStorage.treeCursor each call so repeated calls rotate through levels
-const pickTreeTarget = () => page.evaluate(() => {
-  const units = [...document.querySelectorAll('[data-test^="skill-path-unit-"]')]; if (!units.length) return null;
-  const uo = units.some(u => u.dataset.test.endsWith('-0')) ? 1 : 0;
-  const cur = JSON.parse(localStorage.treeCursor || '0');
-  const list = [];
-  for (const u of units) for (const l of u.querySelectorAll('[data-test^="skill-path-level-"]')) {
-    const m = l.dataset.test.match(/skill-path-level-(\d+) skill-path-level-(\w+)/);
-    if (m && m[2] !== 'duo_radio') list.push([+u.dataset.test.replace('skill-path-unit-', '') + uo, +m[1] + 1]);
-  }
-  if (!list.length) return null;
-  const i = cur % list.length; localStorage.treeCursor = String(cur + 1);
-  return list[i];
-});
+const pickTreeTarget = () => B.pickTreeTarget(page);
 const gotoTreeTarget = async (tgt) => {
   await page.goto(`https://www.duolingo.com/lesson/unit/${tgt[0]}/level/${tgt[1]}`, { waitUntil: 'domcontentloaded' });
   await sleep(6000); await inject();
@@ -889,11 +847,7 @@ let startFailDumped = false;
 const startMathNode = async () => {
   try {
     {
-      const tip = page.getByText(/^(start|open)$/i).filter({ visible: true }).first();
-      await tip.waitFor({ timeout: 8000 });
-      await tip.evaluate(e => e.scrollIntoView({ block: 'center' })); await sleep(600);
-      const b = await tip.boundingBox(), chest = /open/i.test(await tip.innerText());
-      await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2 + 77);
+      const { b, chest } = await B.clickStartTip(page);
       if (chest) {
         // Stay until the next node says START. Leaving after 2s left the chest unopened (4 tries in a row, 2026-12-07).
         const shows = re => page.getByText(re).filter({ visible: true }).count();
@@ -908,10 +862,7 @@ const startMathNode = async () => {
         await page.goto('https://www.duolingo.com/lesson', { waitUntil: 'domcontentloaded' });
         await page.waitForSelector('[data-test^="challenge "]', { timeout: 10000 }); await sleep(400);
         await inject(); return true; }
-      // The visible one: a hidden popup from another node stays in the DOM, and clicking it does nothing (2026-12-20).
-      const go = page.getByText(/^start \+\d+ xp$/i).filter({ visible: true }).first();
-      await go.waitFor({ timeout: 4000 }); await sleep(500);   // a click mid pop-in animation is dropped
-      await go.evaluate(e => (e.closest('a,button') || e).click());   // a mouse click times out on Match Madness nodes
+      await B.clickStartPopup(page);
       await page.waitForSelector(LESSON_READY, { timeout: 10000 }); await sleep(400);
       await inject(); return true;
     }
@@ -1017,19 +968,7 @@ const openLesson = async () => {
   return false;
 };
 
-// buttons with no data-test: end-of-lesson upsells (Legendary, streak, quests)
-const clickByText = () => page.evaluate(() => {
-  const live = (b) => b && !b.disabled && b.getAttribute('aria-disabled') !== 'true';
-  const pn = document.querySelector('[data-test="player-next"]');
-  const n = (live(pn) ? pn : null) ||
-    // aria-disabled, not just .disabled — Duolingo disables buttons that way,
-    // and clicking a dead one reports success to the caller. Same class of bug
-    // that cost a whole overnight run.
-    [...document.querySelectorAll('button')].find(b => live(b) && /^START \+\d+ XP$/i.test(b.innerText.trim())) ||
-    [...document.querySelectorAll('button')].find(b => live(b) && /^(CONTINUE|NO THANKS|GOT IT|CLAIM|KEEP LEARNING)$/i.test(b.innerText.trim()));
-  if (n) { n.click(); return n.innerText.trim(); }
-  return null;
-});
+const clickByText = () => B.clickByText(page);
 
 let idleOpens = 0;
 let lastQuestAt = 0;
@@ -1409,26 +1348,15 @@ while (true) {
       else if (r.err) { log({ ev: 'match-err', err: r.err }); await sleep(3000); }
       else await sleep(1500);
     } else if (st.kind === 'story') {
-      let idle = 0, tStory = Date.now();
-      while (Date.now() - tStory < 10 * 60e3) {
-        const s = await page.evaluate(() => __duo.storyStep()).catch(e => 'ERR:' + e);
-        if (!s) { if (++idle > 120) { await page.evaluate(() => { const q = document.querySelector('[data-test="close-button-stories"], [data-test="quit-button"]'); q && q.click(); }); await sleep(1000); await clickByText();
-          // ponytail: same "log the shape, don't guess it" rule solveLang()'s
-          // player-skip path already follows — an abort used to record nothing,
-          // so 1033 of them said nothing about WHICH story shape storyStep()
-          // can't answer.
-          const dump = await page.evaluate(() => { const e = __duo.storyEl() || {}; return { type: e.type, keys: Object.keys(e).slice(0, 40) }; }).catch(() => null);
-          log({ ev: 'story-abort', dump });
-          // ponytail: the close buttons above do NOT end the story session
-          // server-side, so the next /lesson resumed the SAME unsolvable story
-          // — 1033 identical 80-second abort cycles on 'pt' before this line.
-          // forceQuitOnOpen makes openLesson() dismiss it and fall through to
-          // the tree-walker, which picks a different node.
-          forceQuitOnOpen = true;
-          break; } await sleep(500); continue; }
-        idle = 0;
-        const stillStory = await page.evaluate(() => !!document.querySelector('[data-test="stories-player-continue"], [data-test="stories-player-done"], [data-test="stories-element"]'));
-        if (!stillStory) break;
+      const { aborted, dump } = await B.playStory(page);
+      if (aborted) {
+        log({ ev: 'story-abort', dump });
+        // ponytail: the close buttons do NOT end the story session
+        // server-side, so the next /lesson resumed the SAME unsolvable story
+        // — 1033 identical 80-second abort cycles on 'pt' before this line.
+        // forceQuitOnOpen makes openLesson() dismiss it and fall through to
+        // the tree-walker, which picks a different node.
+        forceQuitOnOpen = true;
       }
       for (let i = 0; i < 8; i++) { const t = await clickByText(); if (!t) break; await sleep(1200); }
       log({ ev: 'story-end' }); break;   // story node ends the "lesson"

@@ -6,12 +6,15 @@ None is live. The last one watched the iPhone's math course until it finished at
 ## Where things stand
 - Duolingo Math: finished on both the web and the iPhone. The iPhone course is 8,320 of 8,320 lessons, checked with a fresh read. Only Daily Refresh stays open, and it resets every day.
 - Duolingo Chess: finished, 2,221 of 2,221 levels.
-- Runner: moved on to the language courses by itself.
+- Runner: on Japanese (6,783 levels, the longest course). It was stuck there from December 9 to 21 on one question type; fixed, and levels pass again.
 - Mac app: Recent lessons, play time, progress bars, the cover grid and the live picture are in. The live picture has not been seen with a game other than Duolingo yet. Checked in pictures, light and dark. To take new ones, run the Mac pictures workflow on GitHub.
 
 ## Next, in order
-1. Simplify the Mac app (issue 56).
-2. The other open GitHub issues, one at a time.
+1. Issue 56, a simpler Mac app: the code is pushed and builds. It still needs a look at the pictures (Mac pictures workflow, newest run: menu bar panel, More menu, Settings), then install it and close the issue.
+2. Issue 3, browser tests: written and passing on the Mac. Close it once the Tests workflow is green on GitHub.
+3. Issue 77: compare the iPhone Duolingo with the web, then Patois.
+4. Papers, Please (24, 25, 26) and Oxygen Not Included (29) need the game reinstalled first.
+5. Waiting on something else: Stardew's picture (74, another session is on it), Pokemon (28, the game file is gone from this Mac), which game Joshua means (34), and a gift showing up on the quests page (12).
 
 ## Restart prompt
 ```
