@@ -139,6 +139,7 @@ Finished items moved to docs/ROADMAP-DONE.md.
 ## Ingested 2026-11-18
 - [ ] Has it been working? Duolingo seems to be racking up XP. Are we ingesting Duolingo info/data? What does Duke do aside from playing the game?
 - [ ] Next game: 'that game that's like among something something, monsters, eight-bit'. We never played through it; Joshua wants to actually watch us play it. (Question: which game is this?)
+  - Best match: Undertale (a child among monsters, 8-bit look), inferred from the clue and not confirmed by Joshua. It is next in the queue in games/README.md after Stardew Valley. Left: install it, build the player, and play it where Joshua can watch.
 
 ## Ingested 2026-11-29
 - [ ] Needs fresh GitHub release
