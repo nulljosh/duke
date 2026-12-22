@@ -105,9 +105,7 @@ Mac versions, from the Steam store listings (2026-12-21, not run here):
 - [ ] Brand 2 (board on a breaking wave, 2026-10-26) is live on the landing and the Mac menu bar app. The iPhone and Watch apps need a new build to carry the new icon.
 - [ ] Pokemon Sapphire: playing; Twitch pending.
 - [ ] Oxygen Not Included (parked 2026-10-28): win Home Sweet Home (cycle 200, 12 dupes, Great Monument) or the Great Escape, headless through the Duke Bridge. Parked at colony 7, cycle 24; resume in docs/LOOP-HANDOFF.md, rules in games/oni/GUIDE.md. ETA a few days. Don't Starve after it (Steam marked it damaged on 2026-10-05; reinstall first).
-- [ ] Nobody is told when the runner needs a human away from the Mac. A lost session shows an alert on the Mac only; the phone and watch apps just read stale. The session cookie runs to 2169, so this is rare.
 - Disk: 4.2GB free on 2026-10-05, and the runner pauses under 2GB. The streak guard now plays through that pause down to 300MB, but XP stops. Free space before it gets there.
-- [ ] Russian earns nothing: the last 1% is almost all speaking exercises (131 speak against 61 other challenges over 28 lessons) and they come back `unanswerable` with no skip button. Either the fake-mic path needs to work on that screen, or speaking exercises get turned off in the account settings (that changes the phone app too, so it is Joshua's call).
 - [ ] Gift sender (2026-10-05): clicks `SEND GIFT` on `/quests`. No friends quest was active when built, so the label is unverified. When one starts, check `log.jsonl` for `gift-sent`; if absent, read the button list in `quest-visit` and fix `GIFT_RE`.
 - [ ] Chest opener (2026-10-05): matches `[data-test*="chest"]` on `/learn`, but no chest nodes were on the chess or Spanish path when probed. Watch `log.jsonl` for `chest-open`; if chests show up under another name, fix the selector.
   showed the real gap was not tapComplete (44 misses) but translate (849, mostly ja):
@@ -154,5 +152,4 @@ Finished items moved to docs/ROADMAP-DONE.md.
 - [ ] Compare the iPhone Duolingo app with the web one, then bring what it teaches into Patois. (The iPhone math course itself is finished, 2026-12-21.)
 
 ## Ingested 2026-12-19
-- [ ] (Note "Duke": "Duolingo iOS progress") Math Topics tab now: Arithmetic 1 19/19, Arithmetic 2 12/17, Geometry 28/30, Algebra 17/23, Algebraic Graphing 26/36, Statistics 13/17, Measurement 5/5, Calculus 10/10; the list continues below the screenshot. Since 2026-12-17 only Statistics moved, by one. (notes/attachments/2026-12-19/24360-1.png)
 
