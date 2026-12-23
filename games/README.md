@@ -16,7 +16,7 @@ Give it a `goal` and it gets a progress bar: `{ "of": 201, "unit": "treasures", 
 | FEZ | `fez/` | Beaten 2026-10-26 (32 of 32 cubes, Star Gate ending). New Game+ max-out parked at 18 gold, 15 anti, 2 bits |
 | Papers, Please | `papers/` | Days 1 to 14 of 31 done, parked at day 15 |
 | Oxygen Not Included | `oni/` | Parked at colony 7, cycle 24; the win is Home Sweet Home ([VICTORY.md](oni/VICTORY.md)) |
-| Pokemon Sapphire | `pokemon/` | Playing as Stitch with Treecko; headless libmgba player, stream to Twitch pending |
+| Pokemon Sapphire | `pokemon/` | Parked at one badge, as Stitch with Treecko; headless libmgba player. `stream.sh` sends it to Twitch, not tried live yet |
 | Stardew Valley | `stardew/` | Playing since 2026-11-29: Duke Farm, read through the Duke Bridge SMAPI mod. Goal: the Community Center |
 | Mirage (Joshua Tree's platformer) | `mirage/` | Played by the Joshua Tree loop |
 

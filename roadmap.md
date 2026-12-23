@@ -103,7 +103,7 @@ Mac versions, from the Steam store listings (2026-12-21, not run here):
 ## Open
 - [ ] Stardew Valley has no saved frame, so its landing card shows its tile. Save one to `web/shots/stardew.jpg` on the next run.
 - [ ] Brand 2 (board on a breaking wave, 2026-10-26) is live on the landing and the Mac menu bar app. The iPhone and Watch apps need a new build to carry the new icon.
-- [ ] Pokemon Sapphire: playing; Twitch pending.
+- [ ] Pokemon Sapphire: parked at one badge, the game file is gone from this Mac. `games/pokemon/stream.sh` is ready for Twitch; left: put the game file and the stream key back, then try it live.
 - [ ] Oxygen Not Included (parked 2026-10-28): win Home Sweet Home (cycle 200, 12 dupes, Great Monument) or the Great Escape, headless through the Duke Bridge. Parked at colony 7, cycle 24; resume in docs/LOOP-HANDOFF.md, rules in games/oni/GUIDE.md. ETA a few days. Don't Starve after it (Steam marked it damaged on 2026-10-05; reinstall first).
 - Disk: 4.2GB free on 2026-10-05, and the runner pauses under 2GB. The streak guard now plays through that pause down to 300MB, but XP stops. Free space before it gets there.
 - [ ] Gift sender (2026-10-05): clicks `SEND GIFT` on `/quests`. No friends quest was active when built, so the label is unverified. When one starts, check `log.jsonl` for `gift-sent`; if absent, read the button list in `quest-visit` and fix `GIFT_RE`.
