@@ -74,6 +74,12 @@ def check():
     assert verdict(w("Tuirvoska, Lumina", "Shingleton", "1983.08.09", "FL404-05C4C") + o("is hereby granted to", "LUMINA TUIRVOSHU", "FL4 14-05C40", "1982.12.17"), 8) == "deny"
     norma = w("Tarnoff, Norma", "| 1938.03.15", "East Grestin", "1983.06.12", "ARSTOTZKA")
     assert verdict(norma + o("IDENTITY CARD", "7920.03.15"), 4) == "deny" and verdict(norma + o("IDENTITY CARD", "1938.03.15"), 4) == "approve"
+    # ending 20: EZIC's people are denied on their day even with good papers, and nobody else is
+    dip = lambda name: w("KOLECHIA", name, "Vedor", "1984.04.09") + o("DIPLOMATIC AUTHORIZATION", "ARSTOTZKA")
+    assert verdict(dip("Kallo, Kordon"), 27) == "deny" and verdict(dip("Hallo, Hordon"), 27) == "deny"
+    assert verdict(dip("Mahnumus, Anne"), 27) == "approve" and verdict(dip("Kallo, Kordon"), 28) == "approve"
+    sar = w("KOLECHIA", "Saratov, Mikhail", "Vedor", "1984.04.09") + o("is hereby granted to", "MIKHAIL SARATOV", "1982.12.20")
+    assert verdict(sar, 11) == "deny" and verdict(sar, 12) == "approve"
     assert verdict(aza + o("MICHE PIETROWSHA", "MAHUFACTURING"), 7) == "deny" and verdict(aza + o("AZA HUDSONSHO", "MAHUFACTURING"), 7) == "approve" and verdict(aza + o("AZA HUDSONSHO", "FISHING"), 7) == "approve"
 
 

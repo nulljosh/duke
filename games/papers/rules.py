@@ -14,6 +14,9 @@ CITIES = {"ANTEGRIA": ["ST. MARMERO", "GLORIAN", "OUTER GROUSE"], "ARSTOTZKA": [
 DISTRICTS = {"ALTAN", "VESCILLO", "BURNTON", "OCTOVALIS", "GENNISTORA", "LENDIFORMA", "WOZENFIELD", "FARDESTO"}
 
 
+OPERATIVES = {11: "SARATOV", 14: "GRAIRE", 17: "ESCALLI", 27: "KALLO"}   # EZIC's tasks by day: ending 20 denies all four (RULES.md)
+
+
 def near(s, options, cut=0.75):
     m = difflib.get_close_matches(s, options, 1, cut); return m[0] if m else None
 
@@ -118,6 +121,7 @@ def verdict(words, day):
         sur = next((m.group(1) for t in mine for m in [re.match(r"^([A-Z']{3,})[,.]\s+[A-Z]", t)] if m), None)
         names = [t for t in rest if re.fullmatch(r"[A-Z']{3,} ?[A-Z']{3,}", t) and len(t) >= 7 and not near(t, list(WORDS), 0.75)]   # OCR misspells fields too
         ok = ok and (not sur or all(any(same(sur, wd, 0.6) for wd in t.split()) or sur[:4] in t.replace(" ", "") for t in names))   # the pass names someone else
+    if day in OPERATIVES and any(near(wd, [OPERATIVES[day]]) for t in mine for wd in re.findall(r"[A-Z']{4,}", t)): ok = False   # whatever the papers say: Kallo's are valid. Passport only, a parked EZIC note may name him too
     return "approve" if ok else "deny"
 
 

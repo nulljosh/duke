@@ -163,6 +163,7 @@ def entrant(day, base):
     global EMPTY, SAME, FACE, DECIDED
     if not at_booth(shot()): return None
     if day == 15 and DECIDED >= 1 and os.environ.get("PAPERS_BOMB"): raise SystemExit("day 15: the bomber is next, play him and the bomb by hand")   # set PAPERS_BOMB=1 on a day 15 replay; resume without it
+    if day == 31 and DECIDED >= 6: raise SystemExit("day 31: EZIC attacks at entrant 8, finish by hand: shoot the lower attacker, then the upper one before the charge")   # ponytail: until the rifle is mapped; 6, not 7, as Jorji (entrant 5) may leave uncounted
     keep_gifts()   # the last citation goes to the corner
     for _ in range(3):   # a paper left on the counter by someone who has walked off (Calensk's envelope) is ours: park it
         img = shot(); left = doc_on_counter(img, base)

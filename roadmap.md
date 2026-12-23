@@ -8,7 +8,7 @@ Second ending 2 on day 10 (the family starved from the slow early days), so the 
 
 - [ ] Booth: measure height against the wall lines (day 7 ID card penalty), work-until vs duration, the spoken purpose vs the permit.
 - [ ] Day 9 on: RULES.md, one rule per day, each from a real citation. Hard days: 13 (ID supplement), 14 (wanted faces), 18 (denial reasons), 23 and 31 (attacks: aim and shoot).
-- [ ] Target ending 20 on day 31: deny every EZIC task, burn both gifts, shoot the two attackers before the charge.
+- [ ] Target ending 20 on day 31: deny every EZIC task, burn both gifts, shoot the two attackers before the charge. Denials and gifts are in the code; day 31 stops before the attack to be played by hand until the rifle is mapped from a real frame.
 
 ## Benchmarks: finishing Duolingo (measured 2026-10-02)
 "Finished" means every course on the account at 100%, plus math and chess. Run
