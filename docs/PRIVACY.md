@@ -19,4 +19,4 @@ duke.jaybulb.com (surf.jaybulb.com still serves) is a static page on Cloudflare 
 Duke isn't made for children under 13 and doesn't knowingly collect anything from them.
 
 ## Contact
-trommatic@icloud.com
+info@jaybulb.com
