@@ -24,9 +24,9 @@ def pairs(words):
     return out
 
 
-def check(words):
-    """None when every pair matches, else the name of the first that didn't."""
-    p, todo = _p(), pairs(words)
+def check(words, day):
+    """None when every pair matches, else the name of the first that didn't. Before day 13 only the ID card's height."""
+    p, todo = _p(), [t for t in pairs(words) if day >= 13 or t[0] == "height"]
     if not todo: return None
     p.click(p.INSPECT); time.sleep(0.8)
     bad = None

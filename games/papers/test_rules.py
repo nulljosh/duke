@@ -46,6 +46,8 @@ def check():
     kov = w("ANTEGRIA", "1944.11.27", "St. Marmero", "1983.09.20") + o("is hereby granted to", "ODAH HOVARS", "FP931-H375V", "Purpose", "WORH", "1 MONTH", "1982.12.22")
     assert verdict(kov + o("Minirtry ef Laber", "prk Pass", "HOLDER", "FIELD"), 6) == "approve"
     assert verdict(kov, 6) == "deny" and verdict(kov, 5) == "approve"
+    until = lambda d: kov + [{"t": "HOLDER", "x": 500, "y": 400}, {"t": d, "x": 500, "y": 460}]   # a work pass ending before the 1 month stay does
+    assert verdict(until("1982.12.10"), 6) == "deny" and verdict(until("1983.03.01"), 6) == "approve"
     assert verdict(kol + permit, 7) == "deny" and verdict(kol + permit, 8) == "approve"
     assert verdict(kol + permit, 13) == "deny" and verdict(kol + permit + o("ID SUPPLEMENT", "DESCRIPTION"), 13) == "approve"
     # day 7 citations: enter-by cut off the desk, and a permit header read as the passport's country
