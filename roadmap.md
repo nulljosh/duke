@@ -112,11 +112,6 @@ Mac versions, from the Steam store listings (2026-12-21, not run here):
   zero tiles and no text box on screen, so the keyboard fallback never ran. New
   `type:bare` branch opens keyboard mode and types the solution. If misses continue,
   the unknown-challenge log now carries a `dt` list of on-screen data-test ids.
-- [ ] `run.mjs`'s browser-bound orchestration (drag retries, story loop,
-  tree-walk fallback) still has no test coverage — most of it is
-  `page.evaluate`-bound and needs a live browser, not a pure-function test.
-  Pure orchestration functions (cycleDue, nextInRotation, courseIdFor, guards)
-  are now fully tested.
 
 ## Won't fix
 - Music track: not a solver gap. Verified live (2026-09-10) — this account's

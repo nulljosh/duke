@@ -75,6 +75,24 @@ test('a drag moves in steps and lets go on the target', async () => {
   assert.deepEqual(ev.at(-1).slice(0, 3), ['mouseup', 250, 160]);
 });
 
+test('a math drag is tried again until the lesson moves on, three times at most', async () => {
+  // The stand-in lesson asks for a drag until one has been let go on the target `takes` times.
+  const widget = (takes, to = [300, 200]) => `<script>window.n = 0; addEventListener('mouseup', e => { if (e.clientX === 300 && e.clientY === 200) n++; });
+    window.__duo = { pendingDrag: () => ({ from: ${to[0] ? '[100, 100]' : '[0, 0]'}, to: ${JSON.stringify(to)} }) };
+    window.tail = () => n >= ${takes} ? 'done' : 'needdrag';</script>`;
+  const run = async () => ({ ok: true, res: { tail: await page.evaluate(() => tail()) } });
+  const log = [];
+  await show(widget(2));
+  assert.deepEqual(await B.dragRetries(page, run, e => log.push(e)), { r: { ok: true, res: { tail: 'done' } }, drags: 2 });
+  assert.deepEqual(log.map(e => [e.ev, e.attempt]), [['math-drag', 1], ['math-drag', 2]]);
+  await show(widget(99));
+  assert.equal((await B.dragRetries(page, run)).drags, 3);
+  await show(widget(99, [0, 0]));   // the multi-token marker: nothing one drag can answer
+  assert.equal((await B.dragRetries(page, run)).drags, 0);
+  assert.equal(await page.evaluate(() => window.n), 0);
+  assert.deepEqual(await B.dragRetries(page, async () => ({ ok: false, err: 'x' })), { r: { ok: false, err: 'x' }, drags: 0 });
+});
+
 test('a story plays to its end, and one nothing can answer is closed and described', async () => {
   await show(`<div data-test="stories-element"></div><script>let k = 0; window.__duo = { storyStep: async () => { if (++k === 3) document.querySelector('div').remove(); return 'cont'; } };</script>`);
   assert.deepEqual(await B.playStory(page), { aborted: false });

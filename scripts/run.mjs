@@ -1159,25 +1159,10 @@ while (true) {
         } catch (e) { return { ok: false, err: String(e && e.stack || e).slice(0, 3000) }; }
       }).catch(e => ({ ok: false, err: String(e) }));
 
-      let r = await runAutoLesson();
       // dragSynth() (synthetic pointer events) never works on these widgets —
       // that's why run2 bails to 'needdrag' instead of trying. run.mjs has a
       // real Playwright mouse, so do the drag here and let autoLesson retry.
-      let drags = 0;
-      while (r.ok && r.res && String(r.res.tail || '').includes('needdrag') && drags < 3) {
-        const plan = await page.evaluate(() => (window.__duo.pendingDrag ? __duo.pendingDrag() : null)).catch(() => null);
-        // 'tokenslots' is a sentinel (from/to both [0,0]) for a *multi*-token
-        // drag sequence autoDrag drives internally via dragXY() — a single
-        // external drag can't answer it, and dragXY is itself the same
-        // synthetic-event path that never works on this widget (documented
-        // dead end). Nothing to click here; go straight to skip/advance.
-        if (!plan || (plan.from[0] === 0 && plan.from[1] === 0 && plan.to[0] === 0 && plan.to[1] === 0)) break;
-        drags++;
-        await realDrag(plan.from, plan.to);
-        await sleep(800);
-        log({ ev: 'math-drag', plan, attempt: drags });
-        r = await runAutoLesson();
-      }
+      const { r, drags } = await B.dragRetries(page, runAutoLesson, log);
       if (!r.ok) { log({ ev: 'math-err', err: r.err }); break; }
       log({ ev: 'math', res: r.res, drags });
       if (r.res && !r.res.ok) log({ ev: 'math-stuck', name: await saveStuck().catch(e => String(e)) });
