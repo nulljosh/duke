@@ -14,6 +14,9 @@ CITIES = {"ANTEGRIA": ["ST. MARMERO", "GLORIAN", "OUTER GROUSE"], "ARSTOTZKA": [
 DISTRICTS = {"ALTAN", "VESCILLO", "BURNTON", "OCTOVALIS", "GENNISTORA", "LENDIFORMA", "WOZENFIELD", "FARDESTO"}
 
 
+OPERATIVES = {11: "SARATOV", 14: "GRAIRE", 17: "ESCALLI", 27: "KALLO"}   # EZIC's tasks by day: ending 20 denies all four (RULES.md)
+
+
 def near(s, options, cut=0.75):
     m = difflib.get_close_matches(s, options, 1, cut); return m[0] if m else None
 
@@ -114,10 +117,19 @@ def verdict(words, day):
     if day >= 13 and scale and any(abs(int(m[1]) - scale) > 4 for t in mine + rest for m in [re.search(r"\b(\d{2,3})\s?KG\b", t)] if m): ok = False   # day 14: weight lies on the ID supplement
     if day == 7 and country == "KOLECHIA": ok = False   # search every Kolechian; denying unsearched costs no citation (ponytail: no scanner yet)
     if day >= 6 and any(re.fullmatch(r"WOR[KH]", t) for t in rest):   # purpose WORK needs the Ministry of Labor's work pass
-        ok = ok and bool(re.search(r"LAB[OE]R|HOLDER|FIELD", text))   # ponytail: work-until vs duration not checked yet
+        ok = ok and bool(re.search(r"LAB[OE]R|HOLDER|FIELD", text))
+        span = next(((int(m[1]), m[2]) for t in rest for m in [re.fullmatch(r"(\d{1,2})\s?(DAY|WEEK|MONTH|YEAR)S?", t)] if m), None)
+        stay = span[0] * {"DAY": 1, "WEEK": 7, "MONTH": 28, "YEAR": 365}[span[1]] if span else 0   # short months, so a close call passes
+        need = (datetime.date(1982, 11, 22) + datetime.timedelta(day + stay)).strftime("%Y.%m.%d")
+        hold = next((w for w in words if "HOLDER" in w["t"].upper()), None)   # the pass's end date sits below HOLDER, in its column
+        eb = next((w for w in words if re.search(r"ENTER\s*BY", w["t"].upper())), None)
+        ends = [d for w in words if hold and abs(w["x"] - hold["x"]) < 125 and 0 < w["y"] - hold["y"] < 150 and not (eb and abs(w["y"] - eb["y"]) < 12)
+                for d in re.findall(r"19\d\d\.\d\d\.\d\d", re.sub(DATE, r"\1.\2.\3", w["t"])) if d >= "1982"]
+        ok = ok and (not ends or max(ends) >= need)   # work must last as long as the stay; an unread date passes
         sur = next((m.group(1) for t in mine for m in [re.match(r"^([A-Z']{3,})[,.]\s+[A-Z]", t)] if m), None)
         names = [t for t in rest if re.fullmatch(r"[A-Z']{3,} ?[A-Z']{3,}", t) and len(t) >= 7 and not near(t, list(WORDS), 0.75)]   # OCR misspells fields too
         ok = ok and (not sur or all(any(same(sur, wd, 0.6) for wd in t.split()) or sur[:4] in t.replace(" ", "") for t in names))   # the pass names someone else
+    if day in OPERATIVES and any(near(wd, [OPERATIVES[day]]) for t in mine for wd in re.findall(r"[A-Z']{4,}", t)): ok = False   # whatever the papers say: Kallo's are valid. Passport only, a parked EZIC note may name him too
     return "approve" if ok else "deny"
 
 

@@ -46,6 +46,8 @@ def check():
     kov = w("ANTEGRIA", "1944.11.27", "St. Marmero", "1983.09.20") + o("is hereby granted to", "ODAH HOVARS", "FP931-H375V", "Purpose", "WORH", "1 MONTH", "1982.12.22")
     assert verdict(kov + o("Minirtry ef Laber", "prk Pass", "HOLDER", "FIELD"), 6) == "approve"
     assert verdict(kov, 6) == "deny" and verdict(kov, 5) == "approve"
+    until = lambda d: kov + [{"t": "HOLDER", "x": 500, "y": 400}, {"t": d, "x": 500, "y": 460}]   # a work pass ending before the 1 month stay does
+    assert verdict(until("1982.12.10"), 6) == "deny" and verdict(until("1983.03.01"), 6) == "approve"
     assert verdict(kol + permit, 7) == "deny" and verdict(kol + permit, 8) == "approve"
     assert verdict(kol + permit, 13) == "deny" and verdict(kol + permit + o("ID SUPPLEMENT", "DESCRIPTION"), 13) == "approve"
     # day 7 citations: enter-by cut off the desk, and a permit header read as the passport's country
@@ -74,6 +76,12 @@ def check():
     assert verdict(w("Tuirvoska, Lumina", "Shingleton", "1983.08.09", "FL404-05C4C") + o("is hereby granted to", "LUMINA TUIRVOSHU", "FL4 14-05C40", "1982.12.17"), 8) == "deny"
     norma = w("Tarnoff, Norma", "| 1938.03.15", "East Grestin", "1983.06.12", "ARSTOTZKA")
     assert verdict(norma + o("IDENTITY CARD", "7920.03.15"), 4) == "deny" and verdict(norma + o("IDENTITY CARD", "1938.03.15"), 4) == "approve"
+    # ending 20: EZIC's people are denied on their day even with good papers, and nobody else is
+    dip = lambda name: w("KOLECHIA", name, "Vedor", "1984.04.09") + o("DIPLOMATIC AUTHORIZATION", "ARSTOTZKA")
+    assert verdict(dip("Kallo, Kordon"), 27) == "deny" and verdict(dip("Hallo, Hordon"), 27) == "deny"
+    assert verdict(dip("Mahnumus, Anne"), 27) == "approve" and verdict(dip("Kallo, Kordon"), 28) == "approve"
+    sar = w("KOLECHIA", "Saratov, Mikhail", "Vedor", "1984.04.09") + o("is hereby granted to", "MIKHAIL SARATOV", "1982.12.20")
+    assert verdict(sar, 11) == "deny" and verdict(sar, 12) == "approve"
     assert verdict(aza + o("MICHE PIETROWSHA", "MAHUFACTURING"), 7) == "deny" and verdict(aza + o("AZA HUDSONSHO", "MAHUFACTURING"), 7) == "approve" and verdict(aza + o("AZA HUDSONSHO", "FISHING"), 7) == "approve"
 
 

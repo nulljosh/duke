@@ -8,7 +8,7 @@ Second ending 2 on day 10 (the family starved from the slow early days), so the 
 
 - [ ] Booth: measure height against the wall lines (day 7 ID card penalty), work-until vs duration, the spoken purpose vs the permit.
 - [ ] Day 9 on: RULES.md, one rule per day, each from a real citation. Hard days: 13 (ID supplement), 14 (wanted faces), 18 (denial reasons), 23 and 31 (attacks: aim and shoot).
-- [ ] Target ending 20 on day 31: deny every EZIC task, burn both gifts, shoot the two attackers before the charge.
+- [ ] Target ending 20 on day 31: deny every EZIC task, burn both gifts, shoot the two attackers before the charge. Denials and gifts are in the code; day 31 stops before the attack to be played by hand until the rifle is mapped from a real frame.
 
 ## Benchmarks: finishing Duolingo (measured 2026-10-02)
 "Finished" means every course on the account at 100%, plus math and chess. Run
@@ -104,7 +104,7 @@ Mac versions, from the Steam store listings (2026-12-21, not run here):
 - [ ] Stardew Valley has no saved frame, so its landing card shows its tile. Save one to `web/shots/stardew.jpg` on the next run.
 - [ ] Brand 2 (board on a breaking wave, 2026-10-26) is live on the landing and the Mac menu bar app. The iPhone and Watch apps need a new build to carry the new icon.
 - [ ] Pokemon Sapphire: playing; Twitch pending.
-- [ ] Oxygen Not Included (parked 2026-10-28): win Home Sweet Home (cycle 200, 12 dupes, Great Monument) or the Great Escape, headless through the Duke Bridge. Parked at colony 7, cycle 24; resume in docs/LOOP-HANDOFF.md, rules in games/oni/GUIDE.md. ETA a few days. Don't Starve after it (Steam marked it damaged on 2026-10-05; reinstall first).
+- [ ] Oxygen Not Included (parked 2026-10-28): win Home Sweet Home (cycle 200, 12 dupes, Great Monument) or the Great Escape, headless through the Duke Bridge. Parked at colony 7, cycle 24; resume in games/oni/README.md, rules in games/oni/GUIDE.md. ETA a few days. Don't Starve after it (Steam marked it damaged on 2026-10-05; reinstall first).
 - Disk: 4.2GB free on 2026-10-05, and the runner pauses under 2GB. The streak guard now plays through that pause down to 300MB, but XP stops. Free space before it gets there.
 - [ ] Gift sender (2026-10-05): clicks `SEND GIFT` on `/quests`. No friends quest was active when built, so the label is unverified. When one starts, check `log.jsonl` for `gift-sent`; if absent, read the button list in `quest-visit` and fix `GIFT_RE`.
 - [ ] Chest opener (2026-10-05): matches `[data-test*="chest"]` on `/learn`, but no chest nodes were on the chess or Spanish path when probed. Watch `log.jsonl` for `chest-open`; if chests show up under another name, fix the selector.
@@ -112,11 +112,6 @@ Mac versions, from the Steam store listings (2026-12-21, not run here):
   zero tiles and no text box on screen, so the keyboard fallback never ran. New
   `type:bare` branch opens keyboard mode and types the solution. If misses continue,
   the unknown-challenge log now carries a `dt` list of on-screen data-test ids.
-- [ ] `run.mjs`'s browser-bound orchestration (drag retries, story loop,
-  tree-walk fallback) still has no test coverage — most of it is
-  `page.evaluate`-bound and needs a live browser, not a pure-function test.
-  Pure orchestration functions (cycleDue, nextInRotation, courseIdFor, guards)
-  are now fully tested.
 
 ## Won't fix
 - Music track: not a solver gap. Verified live (2026-09-10) — this account's

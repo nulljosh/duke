@@ -13,7 +13,7 @@ None is live. The last one watched the iPhone's math course until it finished at
 1. Issue 56, a simpler Mac app: the code is pushed and builds. It still needs a look at the pictures (Mac pictures workflow, newest run: menu bar panel, More menu, Settings), then install it and close the issue.
 2. Issue 3, browser tests: written and passing on the Mac. Close it once the Tests workflow is green on GitHub.
 3. Issue 77: compare the iPhone Duolingo with the web, then Patois.
-4. Papers, Please (24, 25, 26) and Oxygen Not Included (29) need the game reinstalled first.
+4. Papers, Please (24, 25, 26) and Oxygen Not Included (29) need the game reinstalled first. Resume steps for 29 are in games/oni/README.md.
 5. Waiting on something else: Stardew's picture (74, another session is on it), Pokemon (28, the game file is gone from this Mac), which game Joshua means (34), and a gift showing up on the quests page (12).
 
 ## Restart prompt

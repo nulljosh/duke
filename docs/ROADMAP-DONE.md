@@ -1,5 +1,6 @@
 # Duke roadmap: done (moved 2026-11-29)
 
+- 2026-12-22: The runner's browser steps (drag retries, story loop, tree walk) have tests in `scripts/browser.test.mjs`, run against a stand-in page. The math drag retry loop was the last to move into `scripts/browser.mjs`.
 - 2026-12-22: macOS UI simplification and better Steam integration (#56). The Games sidebar shows only name and progress bar, since the description is already on the game's page. Installed games are found in every Steam library folder (`libraryfolders.vdf`), not only the default one. Not yet run on a Mac.
 - 2026-10-02: Speaking exercises no longer eat a lesson. Russian logged 25 lessons in a row at zero XP because the record button never matched and the runner quit after five tries. It now takes the Skip button when one is on screen. Russian earned XP again on the next lesson. Also: the runner pauses itself under 2GB free disk, claims finished quest rewards every 30 min (logs `quest-visit` with the buttons it saw when there is nothing to claim, so a wrong label shows up), and `scripts/bench.mjs` prints the progress ladder above. Verified from the logs that the bare-translate fix works: no unrecognized ja translate questions in 130 lessons since, down from about 250 a day.
 - 2026-09-19: Stalled-loop fixed. The solver had been stuck in 1033 identical

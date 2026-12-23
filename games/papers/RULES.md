@@ -287,3 +287,33 @@ Combat bonus: 10 for firing during a terror attack, 20 for killing every attacke
 ### Conflicts to check
 - Rent step: day 4 or day 5.
 - Lorun's watch: the day 21 page says detaining him that day auto-sells it for 10. The end-of-day log says the sale happens on day 22.
+
+## 4. One rule per day, day 9 to 31
+
+Each rule is the one the desk teaches that day. The citation column names the penalty the wiki gives for breaking it, with the line in section 2 where it is written. "None on the wiki" means the wiki names no citation for that day, so the rule needs a citation from play before it counts as sourced.
+
+| Day | Rule | Citation (source) |
+|---|---|---|
+| 9 | Do not give the real papers to someone who only claims to be from the Ministry of Interior. Check the set first. | None on the wiki (day 9, E7) |
+| 10 | A missing passport or permit means deny, then detain. Expect a citation either way. | Citation either way (day 10 E4, line 69) |
+| 11 | Check the seal on every entry permit. A forged permit is denied or detained. | Approving a missing-permit entrant costs a citation and an EZIC task (day 11 E6, line 76) |
+| 12 | Give the engineer one business card. A third offer costs the Arstotzka token. | None on the wiki (day 12 E8) |
+| 13 | Foreigners need an ID supplement. Check its height, weight and description. | None on the wiki (day 13) |
+| 14 | Compare each face with the wanted list. Detain a wanted person on sight. | Approving a traveler with two passports costs a citation (day 14 E7, line 98) |
+| 15 | If a bomb is dropped, remove the four screws and cut the wires in number order within one minute. | None on the wiki (day 15, E2) |
+| 16 | Deny an entrant with no papers, even when offered money. | Approving costs a citation (day 16 E4, line 109) |
+| 17 | A journalist with only a press ID: deny with a reason, or approve and take the citation. | Approve costs a citation (day 17 E7, line 115) |
+| 18 | Every denial needs the REASON FOR DENIAL stamp. | Without it: "Denial reason not given" citation (day 18, line 42) |
+| 19 | Deny all travelers from Impor. | None on the wiki (day 19) |
+| 20 | Before Dimitri checks the wall, take off any pennant, drawing or family photo. | A 20 fine and a warning if one is left up (day 20, line 131) |
+| 21 | Approve valid papers even when a bribe is offered. Denying valid papers costs a citation. | Denial costs a citation (day 21 E4, line 138) |
+| 22 | Do not sell Lorun's watch if you want the Republia token. | None on the wiki (day 22, E9) |
+| 23 | Never shoot the man in red. Shoot to kill ends the game at once. | None on the wiki (day 23, E2) |
+| 24 | Take Altan Arstotzkans' passports and give a seizure slip. Refusing leads to detain. | None on the wiki (day 24) |
+| 25 | Deny Shae Piersovska without detaining her. Detaining her is ending 12. | None on the wiki (day 25, E9) |
+| 26 | Admit Elisa Katsenja on her Kolechian passport. | Admit costs a citation; she brings 100 on day 27 if Sergiu lives (day 26 E3, line 169) |
+| 27 | For ending 20, deny Kordon Kallo. | Deny costs a citation (day 27 E7, line 177) |
+| 28 | Confiscate every Arstotzkan passport. Do not confiscate foreign passports. | None on the wiki (day 28) |
+| 29 | Jorji Costava's Obristan ad costs a citation whatever you do. | Costs a citation whatever you do (day 29 E3, line 188) |
+| 30 | Deny Obri immigrants without an access permit. | Approving costs a citation (day 30 E9, line 196) |
+| 31 | For ending 20, shoot the lower agent first, then the upper one before it places the charge. | None on the wiki (day 31, E8) |
