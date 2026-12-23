@@ -138,7 +138,7 @@ Finished items moved to docs/ROADMAP-DONE.md.
 
 ## Ingested 2026-11-18
 - [ ] Has it been working? Duolingo seems to be racking up XP. Are we ingesting Duolingo info/data? What does Duke do aside from playing the game?
-- [ ] Next game: 'that game that's like among something something, monsters, eight-bit'. We never played through it; Joshua wants to actually watch us play it. (Question: which game is this?)
+- [ ] Next game: 'that game that's like among something something, monsters, eight-bit'. We never played through it; Joshua wants to actually watch us play it. Answer: most likely Undertale (pixel-art monsters, GameMaker). It is the game queued after Stardew in `games/README.md`. Not confirmed with Joshua yet.
 
 ## Ingested 2026-11-29
 - [ ] Needs fresh GitHub release
