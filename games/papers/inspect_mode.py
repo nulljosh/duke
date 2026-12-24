@@ -1,21 +1,22 @@
 """Let the game judge what OCR can't: in inspect mode, click a field, then what it should match (the entrant's
-face, the scale); the game prints MATCHING DATA at the link's midpoint when they agree. Measured day 14 by hand:
+face, the height lines on the wall, the scale); the game prints MATCHING DATA at the link's midpoint when they agree. Measured day 14 by hand:
 description vs face and weight vs scale read "MATCHING DATA"; a mismatch reads "DISCREPANCY DETECTED" (day 14)."""
 import re, sys, time
 
 FACE, SCALE = (180, 345), (322, 630)
+WALL = (12, 340)   # the 1.5 mark in the height lines' label column, clear of every shoulder; placed from web/shots/papers.jpg, not yet clicked in a live day
 
 
 def _p(): return sys.modules.get("play") or sys.modules["__main__"]
 
 
 def pairs(words):
-    """The supplement or ID card fields worth a check before an approval: height and description against the face,
-    weight against the scale."""
+    """The supplement or ID card fields worth a check before an approval: height against the wall lines,
+    weight against the scale, description against the face."""
     desk = [w for w in words if w["x"] > 360 and w["y"] > 236]
     out = []
     ht = next((w for w in desk if re.fullmatch(r"\d{3}\s?CM", w["t"].upper())), None)
-    if ht: out.append(("height", (ht["x"], ht["y"]), FACE))
+    if ht: out.append(("height", (ht["x"], ht["y"]), WALL))
     wt = next((w for w in desk if re.fullmatch(r"\d{2,3}\s?KG", w["t"].upper())), None)
     if wt: out.append(("weight", (wt["x"], wt["y"]), SCALE))
     d = next((w for w in desk if re.search(r"DES[CS]R", w["t"].upper())), None)
