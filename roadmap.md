@@ -7,7 +7,7 @@
 Second ending 2 on day 10 (the family starved from the slow early days), so the run restarted from day 2 with the fast bot; day 3 running. `day.py <day>` runs night, walk and booth; `--title` from the title screen (finds the day's newest save by text), `--resume` mid-booth. Rules in rules.py (tests run without the game), RULES.md has days 7 to 31.
 
 - [ ] Booth: measure height against the wall lines (day 7 ID card penalty), work-until vs duration, the spoken purpose vs the permit.
-- [ ] Day 9 on: RULES.md, one rule per day, each from a real citation. Hard days: 13 (ID supplement), 14 (wanted faces), 18 (denial reasons), 23 and 31 (attacks: aim and shoot).
+- [ ] Day 9 on: RULES.md section 4 has one rule per day. Days 9, 12 to 15, 19, 22 to 25, 27, 28 and 31 still need a real citation, which only play can give: the wiki names none. The forged seal on day 11 needs one too. Hard days: 13 (ID supplement), 14 (wanted faces), 23 and 31 (attacks: aim and shoot).
 - [ ] Target ending 20 on day 31: deny every EZIC task, burn both gifts, shoot the two attackers before the charge. Denials and gifts are in the code; day 31 stops before the attack to be played by hand until the rifle is mapped from a real frame.
 
 ## Benchmarks: finishing Duolingo (measured 2026-10-02)
