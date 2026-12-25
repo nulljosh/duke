@@ -1,5 +1,7 @@
 """Self-checks for rules.py: OCR word lists from real desks, the verdict they must get."""
 import re
+from unittest import mock
+import inspect_mode
 from rules import *   # noqa: F403
 from rules import split, passport, verdict, KEEP
 
@@ -83,6 +85,12 @@ def check():
     sar = w("KOLECHIA", "Saratov, Mikhail", "Vedor", "1984.04.09") + o("is hereby granted to", "MIKHAIL SARATOV", "1982.12.20")
     assert verdict(sar, 11) == "deny" and verdict(sar, 12) == "approve"
     assert verdict(aza + o("MICHE PIETROWSHA", "MAHUFACTURING"), 7) == "deny" and verdict(aza + o("AZA HUDSONSHO", "MAHUFACTURING"), 7) == "approve" and verdict(aza + o("AZA HUDSONSHO", "FISHING"), 7) == "approve"
+    # day 7 citation: an ID card's height is linked to the wall lines, not the face, and the game's mismatch label fails it
+    for label, bad in (("DISCREPANCY DETECTED", "height"), ("METEHING DATA", None)):
+        game = mock.MagicMock(); game.ocr.return_value = [{"t": label, "x": 500, "y": 370}]
+        with mock.patch.object(inspect_mode, "_p", lambda: game), mock.patch.object(inspect_mode.time, "sleep"):
+            assert inspect_mode.check(o("IDENTITY CARD", "179 cm"), 7) == bad
+        assert [c.args[0] for c in game.click.call_args_list] == [game.INSPECT, (950, 400), inspect_mode.WALL, game.INSPECT]
 
 
 if __name__ == "__main__":
