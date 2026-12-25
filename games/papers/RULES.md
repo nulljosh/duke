@@ -296,7 +296,7 @@ Each rule is the one the desk teaches that day. The citation column names the pe
 |---|---|---|
 | 9 | Do not give the real papers to someone who only claims to be from the Ministry of Interior. Check the set first. | None on the wiki. Rule from the day 9 bulletin (line 62) and E7 (line 64) |
 | 10 | A missing passport or permit means deny, then detain. Expect a citation either way. | Citation either way (day 10 E4, line 69) |
-| 11 | Check the seal on every entry permit. A forged permit is denied or detained. | None on the wiki. Rule from the day 11 bulletin (line 72) and E1 (line 73) |
+| 11 | Every foreigner needs an entry permit with a real seal. Deny a missing or forged one. | Approving Saratov, whose permit is missing, costs a citation (day 11 E6, line 76). None on the wiki for a forged seal: that half is from the day 11 bulletin (line 72) and E1 (line 73) |
 | 12 | Give the engineer one business card. A third offer costs the Arstotzka token. | None on the wiki. Rule from E8 (line 83) |
 | 13 | Foreigners need an ID supplement. Check its height, weight and description. | None on the wiki. Rule from the day 13 bulletin (line 87) |
 | 14 | Compare each face with the wanted list. Detain a wanted person on sight. | None on the wiki for faces. Rule from the day 14 bulletin (line 94). Line 98 is a two-passport citation, not a face check |
@@ -308,12 +308,12 @@ Each rule is the one the desk teaches that day. The citation column names the pe
 | 20 | Before Dimitri checks the wall, take off any pennant, drawing or family photo. | A 20 fine and a warning if one is left up (day 20, line 131) |
 | 21 | Approve valid papers even when a bribe is offered. Denying valid papers costs a citation. | Denial costs a citation (day 21 E4, line 138) |
 | 22 | Do not sell Lorun's watch if you want the Republia token. | None on the wiki. Rule from E9 (line 145) |
-| 23 | Never shoot the man in red. Shoot to kill ends the game at once. | None on the wiki. Rule from E2 (line 149) and the note at line 153 |
+| 23 | When the jumper comes with a grenade, aim the tranquilizer at the jumper only. Never shoot the man in red. | None on the wiki. Rule from E8 (line 152) and the note at line 153. Hitting the man in red is ending 9 or 10 (line 233) |
 | 24 | Take Altan Arstotzkans' passports and give a seizure slip. Refusing leads to detain. | None on the wiki. Rule from the day 24 bulletin (line 155) and E1 and E6 (line 156) |
 | 25 | Deny Shae Piersovska without detaining her. Detaining her is ending 12. | None on the wiki. Rule from E9 (line 166) |
-| 26 | Every entrant needs a vaccination certificate that lists polio. | None on the wiki. Rule from the day 26 bulletin (line 168) and E4 (line 170) |
+| 26 | Every entrant needs a vaccination certificate that lists polio. | Admitting Elisa Katsenja, who has only a passport, costs a citation (day 26 E3, line 169). Rule from the day 26 bulletin (line 168) and E4 (line 170) |
 | 27 | Foreigners need an access permit, which replaces the entry permit and ID supplement. | None on the wiki. Rule from the day 27 bulletin (line 174) |
 | 28 | Confiscate every Arstotzkan passport. Do not confiscate foreign passports. | None on the wiki. Rule from the day 28 bulletin (line 180) |
-| 29 | Jorji Costava's Obristan ad costs a citation whatever you do. | Costs a citation whatever you do (day 29 E3, line 188) |
+| 29 | Do not confiscate Obristan passports. Only the escape endings need them. | Confiscating one costs a citation (day 29 E2 and E6, line 187) |
 | 30 | Deny Obri immigrants without an access permit. | Approving costs a citation (day 30 E9, line 196) |
 | 31 | For ending 20, shoot the lower agent first, then the upper one before it places the charge. | None on the wiki. Rule from the day 31 shared rules (line 219) |
