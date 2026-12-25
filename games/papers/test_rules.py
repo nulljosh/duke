@@ -82,6 +82,14 @@ def check():
     dip = lambda name: w("KOLECHIA", name, "Vedor", "1984.04.09") + o("DIPLOMATIC AUTHORIZATION", "ARSTOTZKA")
     assert verdict(dip("Kallo, Kordon"), 27) == "deny" and verdict(dip("Hallo, Hordon"), 27) == "deny"
     assert verdict(dip("Mahnumus, Anne"), 27) == "approve" and verdict(dip("Kallo, Kordon"), 28) == "approve"
+    # days 13, 19, 25 and 27 from the bulletins: made-up desks, not yet seen in play
+    assert verdict(dip("Mahnumus, Anne"), 14) == "approve"   # a diplomat has no ID supplement to show
+    papers = o("is hereby granted to", "1982.12.30", "ID SUPPLEMENT")
+    imp, fed = w("Haihan", "1983.11.23", "IMPOR") + papers, w("Shingleton", "1984.04.09", "UNITED FEDERATION") + papers
+    assert [verdict(imp, d) for d in (18, 19, 20)] == ["approve", "deny", "approve"] and verdict(fed, 19) == "approve"
+    assert [verdict(fed, d) for d in (24, 25, 26)] == ["approve", "deny", "approve"] and verdict(imp, 25) == "approve"
+    titled = lambda title: kol + o(title, "is hereby granted to", "RIRUS CLAASSENS", "1T609-T0H4R", "1982.12.30", "ID SUPPLEMENT")
+    assert verdict(titled("Entry Permit"), 26) == "approve" and verdict(titled("Entry Permit"), 27) == "deny" and verdict(titled("Access Permit"), 27) == "approve"
     sar = w("KOLECHIA", "Saratov, Mikhail", "Vedor", "1984.04.09") + o("is hereby granted to", "MIKHAIL SARATOV", "1982.12.20")
     assert verdict(sar, 11) == "deny" and verdict(sar, 12) == "approve"
     assert verdict(aza + o("MICHE PIETROWSHA", "MAHUFACTURING"), 7) == "deny" and verdict(aza + o("AZA HUDSONSHO", "MAHUFACTURING"), 7) == "approve" and verdict(aza + o("AZA HUDSONSHO", "FISHING"), 7) == "approve"

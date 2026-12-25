@@ -15,6 +15,7 @@ DISTRICTS = {"ALTAN", "VESCILLO", "BURNTON", "OCTOVALIS", "GENNISTORA", "LENDIFO
 
 
 OPERATIVES = {11: "SARATOV", 14: "GRAIRE", 17: "ESCALLI", 27: "KALLO"}   # EZIC's tasks by day: ending 20 denies all four (RULES.md)
+BANNED = {19: "IMPOR", 25: "UNITED FEDERATION"}   # the bulletin turns away one whole country for the day, diplomats too (RULES.md)
 
 
 def near(s, options, cut=0.75):
@@ -111,7 +112,9 @@ def verdict(words, day):
     spoken = next((p for p, pat in PURPOSES.items() if re.search(pat, said)), None)
     written = next((p for p, pat in PURPOSES.items() for t in rest if re.fullmatch(pat, t)), None)
     if day >= 5 and spoken and written and spoken != written: ok = False   # day 8 Karina Gulieva: said one purpose, her permit another
-    if 13 <= day <= 26 and country != "ARSTOTZKA":   # foreigners show an ID supplement (height, weight, description, thumbprint)
+    if day in BANNED and country == BANNED[day]: ok = False
+    if day >= 27 and country != "ARSTOTZKA" and any(re.search(r"ENTRY\s*PERMIT", t) for t in mine + rest): ok = False   # the access permit replaced it
+    if 13 <= day <= 26 and country != "ARSTOTZKA" and not re.search(r"DIPLOMAT|AUTHORI", text):   # foreigners show an ID supplement (height, weight, description, thumbprint); diplomats carry none
         ok = ok and bool(re.search(r"SUPPLEM|DESCRIPT|THUMB", text))   # ponytail: its height, weight and expiry not checked yet
     scale = next((int(m[1]) for w in words if (w["x"], w["y"]) == (322, 630) for m in [re.fullmatch(r"(\d{2,3})KG", w["t"].upper())] if m), None)   # scale.read's word only: the full-screen OCR read 59 kg as "39 kg"
     if day >= 13 and scale and any(abs(int(m[1]) - scale) > 4 for t in mine + rest for m in [re.search(r"\b(\d{2,3})\s?KG\b", t)] if m): ok = False   # day 14: weight lies on the ID supplement
