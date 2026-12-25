@@ -296,7 +296,7 @@ Each rule is the one the desk teaches that day. The citation column names the pe
 |---|---|---|
 | 9 | Do not give the real papers to someone who only claims to be from the Ministry of Interior. Check the set first. | None on the wiki. Rule from the day 9 bulletin (line 62) and E7 (line 64) |
 | 10 | A missing passport or permit means deny, then detain. Expect a citation either way. | Citation either way (day 10 E4, line 69) |
-| 11 | Check the seal on every entry permit. A forged permit is denied or detained. | Approving a missing-permit entrant costs a citation and an EZIC task (day 11 E6, line 76) |
+| 11 | Check the seal on every entry permit. A forged permit is denied or detained. | None on the wiki. Rule from the day 11 bulletin (line 72) and E1 (line 73) |
 | 12 | Give the engineer one business card. A third offer costs the Arstotzka token. | None on the wiki. Rule from E8 (line 83) |
 | 13 | Foreigners need an ID supplement. Check its height, weight and description. | None on the wiki. Rule from the day 13 bulletin (line 87) |
 | 14 | Compare each face with the wanted list. Detain a wanted person on sight. | None on the wiki for faces. Rule from the day 14 bulletin (line 94). Line 98 is a two-passport citation, not a face check |
@@ -311,8 +311,8 @@ Each rule is the one the desk teaches that day. The citation column names the pe
 | 23 | Never shoot the man in red. Shoot to kill ends the game at once. | None on the wiki. Rule from E2 (line 149) and the note at line 153 |
 | 24 | Take Altan Arstotzkans' passports and give a seizure slip. Refusing leads to detain. | None on the wiki. Rule from the day 24 bulletin (line 155) and E1 and E6 (line 156) |
 | 25 | Deny Shae Piersovska without detaining her. Detaining her is ending 12. | None on the wiki. Rule from E9 (line 166) |
-| 26 | Admit Elisa Katsenja on her Kolechian passport. | Admit costs a citation; she brings 100 on day 27 if Sergiu lives (day 26 E3, line 169) |
-| 27 | For ending 20, deny Kordon Kallo. | Deny costs a citation (day 27 E7, line 177) |
+| 26 | Every entrant needs a vaccination certificate that lists polio. | None on the wiki. Rule from the day 26 bulletin (line 168) and E4 (line 170) |
+| 27 | Foreigners need an access permit, which replaces the entry permit and ID supplement. | None on the wiki. Rule from the day 27 bulletin (line 174) |
 | 28 | Confiscate every Arstotzkan passport. Do not confiscate foreign passports. | None on the wiki. Rule from the day 28 bulletin (line 180) |
 | 29 | Jorji Costava's Obristan ad costs a citation whatever you do. | Costs a citation whatever you do (day 29 E3, line 188) |
 | 30 | Deny Obri immigrants without an access permit. | Approving costs a citation (day 30 E9, line 196) |
