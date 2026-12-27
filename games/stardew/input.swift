@@ -1,4 +1,4 @@
-// input click X Y | input key CODE [holdMs] | input text "STR": real HID events to the front app (Stardew runs fullscreen in front).
+// input click X Y | input key CODE [holdMs] | input text "STR" | input window: real HID events to the front app (Stardew runs fullscreen in front).
 import Foundation
 import CoreGraphics
 let a = CommandLine.arguments
@@ -24,5 +24,13 @@ case "key":
     let c = CGKeyCode(a[2])!; key(c, true); usleep(UInt32((a.count > 3 ? Int(a[3])! : 80) * 1000)); key(c, false)
 case "text":
     for ch in a[2] { key(0, true, String(ch)); usleep(40_000); key(0, false, String(ch)); usleep(40_000) }
+case "window":  // the id of the game's biggest window, for screencapture -l; nothing when it isn't open
+    let all = CGWindowListCopyWindowInfo([.optionOnScreenOnly], kCGNullWindowID) as? [[String: Any]] ?? []
+    let mine = all.filter { ($0[kCGWindowOwnerName as String] as? String ?? "").lowercased().contains("stardew") }
+    let area = { (w: [String: Any]) -> Double in
+        let b = w[kCGWindowBounds as String] as? [String: Double] ?? [:]
+        return (b["Width"] ?? 0) * (b["Height"] ?? 0)
+    }
+    if let w = mine.max(by: { area($0) < area($1) }), let id = w[kCGWindowNumber as String] { print(id) }
 default: break
 }
