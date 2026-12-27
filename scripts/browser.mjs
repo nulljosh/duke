@@ -7,6 +7,27 @@ export const realDrag = async (page, from, to) => {
   await page.mouse.move(to[0], to[1], { steps: 15 }); await sleep(120); await page.mouse.up();
 };
 
+// Run a math lesson; each time it stops on 'needdrag', do the drag with the real mouse and run it again (3 drags at most).
+export const dragRetries = async (page, runLesson, log = () => {}) => {
+  let r = await runLesson();
+  let drags = 0;
+  while (r.ok && r.res && String(r.res.tail || '').includes('needdrag') && drags < 3) {
+    const plan = await page.evaluate(() => (window.__duo.pendingDrag ? __duo.pendingDrag() : null)).catch(() => null);
+    // 'tokenslots' is a sentinel (from/to both [0,0]) for a *multi*-token
+    // drag sequence autoDrag drives internally via dragXY() — a single
+    // external drag can't answer it, and dragXY is itself the same
+    // synthetic-event path that never works on this widget (documented
+    // dead end). Nothing to click here; go straight to skip/advance.
+    if (!plan || (plan.from[0] === 0 && plan.from[1] === 0 && plan.to[0] === 0 && plan.to[1] === 0)) break;
+    drags++;
+    await realDrag(page, plan.from, plan.to);
+    await sleep(800);
+    log({ ev: 'math-drag', plan, attempt: drags });
+    r = await runLesson();
+  }
+  return { r, drags };
+};
+
 // held click: instant down/up is ignored by the Rive chess board
 const click = async (page, [x, y]) => { await page.mouse.move(x, y); await page.mouse.down(); await sleep(90); await page.mouse.up(); await sleep(550); };
 export const fen = (page) => page.evaluate(() => { try { return __duo.liveFen(); } catch (e) { return null; } });

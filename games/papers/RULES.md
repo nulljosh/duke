@@ -287,3 +287,33 @@ Combat bonus: 10 for firing during a terror attack, 20 for killing every attacke
 ### Conflicts to check
 - Rent step: day 4 or day 5.
 - Lorun's watch: the day 21 page says detaining him that day auto-sells it for 10. The end-of-day log says the sale happens on day 22.
+
+## 4. One rule per day, day 9 to 31
+
+Each rule is the one the desk teaches that day. The citation column names the penalty the wiki gives for breaking it, with the line in section 2 where it is written. "None on the wiki" means the wiki names no citation for that day, so the rule needs a citation from play before it counts as sourced.
+
+| Day | Rule | Citation (source) |
+|---|---|---|
+| 9 | Do not give the real papers to someone who only claims to be from the Ministry of Interior. Check the set first. | None on the wiki. Rule from the day 9 bulletin (line 62) and E7 (line 64) |
+| 10 | A missing passport or permit means deny, then detain. Expect a citation either way. | Citation either way (day 10 E4, line 69) |
+| 11 | Every foreigner needs an entry permit with a real seal. Deny a missing or forged one. | Approving Saratov, whose permit is missing, costs a citation (day 11 E6, line 76). None on the wiki for a forged seal: that half is from the day 11 bulletin (line 72) and E1 (line 73) |
+| 12 | Give the engineer one business card. A third offer costs the Arstotzka token. | None on the wiki. Rule from E8 (line 83) |
+| 13 | Foreigners need an ID supplement. Check its height, weight and description. | None on the wiki. Rule from the day 13 bulletin (line 87) |
+| 14 | Compare each face with the wanted list. Detain a wanted person on sight. | None on the wiki for faces. Rule from the day 14 bulletin (line 94). Line 98 is a two-passport citation, not a face check |
+| 15 | If a bomb is dropped, remove the four screws and cut the wires in number order within one minute. | None on the wiki. Rule from E2 (line 102) |
+| 16 | Deny an entrant with no papers, even when offered money. | Approving costs a citation (day 16 E4, line 109) |
+| 17 | A journalist with only a press ID: deny with a reason, or approve and take the citation. | Approve costs a citation (day 17 E7, line 115) |
+| 18 | Every denial needs the REASON FOR DENIAL stamp. | Without it: "Denial reason not given" citation (day 18, line 42) |
+| 19 | Deny all travelers from Impor. | None on the wiki. Rule from the day 19 bulletin (line 125) |
+| 20 | Before Dimitri checks the wall, take off any pennant, drawing or family photo. | A 20 fine and a warning if one is left up (day 20, line 131) |
+| 21 | Approve valid papers even when a bribe is offered. Denying valid papers costs a citation. | Denial costs a citation (day 21 E4, line 138) |
+| 22 | Do not sell Lorun's watch if you want the Republia token. | None on the wiki. Rule from E9 (line 145) |
+| 23 | When the jumper comes with a grenade, aim the tranquilizer at the jumper only. Never shoot the man in red. | None on the wiki. Rule from E8 (line 152) and the note at line 153. Hitting the man in red is ending 9 or 10 (line 233) |
+| 24 | Take Altan Arstotzkans' passports and give a seizure slip. Refusing leads to detain. | None on the wiki. Rule from the day 24 bulletin (line 155) and E1 and E6 (line 156) |
+| 25 | Deny Shae Piersovska without detaining her. Detaining her is ending 12. | None on the wiki. Rule from E9 (line 166) |
+| 26 | Every entrant needs a vaccination certificate that lists polio. | Admitting Elisa Katsenja, who has only a passport, costs a citation (day 26 E3, line 169). Rule from the day 26 bulletin (line 168) and E4 (line 170) |
+| 27 | Foreigners need an access permit, which replaces the entry permit and ID supplement. | None on the wiki. Rule from the day 27 bulletin (line 174) |
+| 28 | Confiscate every Arstotzkan passport. Do not confiscate foreign passports. | None on the wiki. Rule from the day 28 bulletin (line 180) |
+| 29 | Do not confiscate Obristan passports. Only the escape endings need them. | Confiscating one costs a citation (day 29 E2 and E6, line 187) |
+| 30 | Deny Obri immigrants without an access permit. | Approving costs a citation (day 30 E9, line 196) |
+| 31 | For ending 20, shoot the lower agent first, then the upper one before it places the charge. | None on the wiki. Rule from the day 31 shared rules (line 219) |

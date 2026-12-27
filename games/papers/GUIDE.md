@@ -18,12 +18,12 @@ This is how Duke plays Papers, Please, what the game asks for each day, and a lo
 | 13 to 26 | Foreigners need an ID supplement | not yet |
 | 14 on | Wanted criminals may not enter (photos on the bulletin) | not yet |
 | 18 on | Every denial needs a reason stamp, so interrogate first | not yet |
-| 19 | No entry from Impor | not yet |
+| 19 | No entry from Impor | yes, not yet played |
 | 21 on | Asylum seekers need a grant | not yet |
 | 24 to 27 | Confiscate Arstotzkan passports from Altan district | not yet |
-| 25 | No entry from the United Federation | not yet |
+| 25 | No entry from the United Federation | yes, not yet played |
 | 26 on | Polio vaccine certificate for everyone | not yet |
-| 27 on | Foreigners need an access permit (replaces most other papers) | not yet |
+| 27 on | Foreigners need an access permit (replaces most other papers) | partly: denies the old entry permit, not yet played |
 | 28 on | Confiscate all Arstotzkan passports | not yet |
 
 Issuing cities: Antegria (St. Marmero, Glorian, Outer Grouse), Arstotzka (Orvech Vonor, East Grestin, Paradizna), Impor (Enkyo, Haihan, Tsunkeido), Kolechia (Yurko City, Vedor, West Grestin), Obristan (Skal, Lorndaz, Mergerous), Republia (True Glorian, Lesrenadi, Bostan), United Federation (Great Rapid, Shingleton, Korista City).

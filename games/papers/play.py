@@ -163,6 +163,7 @@ def entrant(day, base):
     global EMPTY, SAME, FACE, DECIDED
     if not at_booth(shot()): return None
     if day == 15 and DECIDED >= 1 and os.environ.get("PAPERS_BOMB"): raise SystemExit("day 15: the bomber is next, play him and the bomb by hand")   # set PAPERS_BOMB=1 on a day 15 replay; resume without it
+    if day == 31 and DECIDED >= 6: raise SystemExit("day 31: EZIC attacks at entrant 8, finish by hand: shoot the lower attacker, then the upper one before the charge")   # ponytail: until the rifle is mapped; 6, not 7, as Jorji (entrant 5) may leave uncounted
     keep_gifts()   # the last citation goes to the corner
     for _ in range(3):   # a paper left on the counter by someone who has walked off (Calensk's envelope) is ours: park it
         img = shot(); left = doc_on_counter(img, base)
@@ -240,7 +241,7 @@ def decide(day, spots, base=None):
         else: interrogate.missing_passport(); shot(); words = ocr(); v = "deny"   # none after the waits and the lift: interrogate for the visa slip. A deny with nothing stamped kept her at the booth (day 14)
     visa = next((w for w in words if re.search(r"VISA|STAMP ?HE", w["t"].upper())), None)
     if visa: wanted.match(words)   # log only: 32x40 correlation could not tell criminals (0.44 to 0.64) from honest faces (to 0.65)
-    if v == "approve" and day >= 13 and inspect_mode.check(words): v = "deny"   # the game's own check: height, weight, description
+    if v == "approve" and day >= 4 and inspect_mode.check(words, day): v = "deny"   # the game's own check: height (ID cards, day 7 citation), then weight and description
     if day == 14 and DECIDED in (1, 6): v = "deny"   # the two scripted wanted criminals, entrants 1 and 6 (RULES.md); denying costs nothing
     if visa:   # the passport: slide its visa box under the chosen stamp
         grab = (visa["x"], min(visa["y"] + 150, 580))   # a temporary visa slip sits low on the desk

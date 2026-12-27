@@ -53,8 +53,12 @@ func steamAchievements(_ json: Data) -> String? {
     return "\(have) of \(of) achievements"
 }
 
+/// Every library folder Steam knows, from libraryfolders.vdf, so a game on another drive counts as installed.
+func steamLibraries(_ vdf: String) -> [String] { vdf.matches(of: /"path"\s*"([^"]+)"/).map { String($0.1) } }
+
 #if DEBUG
 func steamPlayedSelfCheck() {
+    assert(steamLibraries(#""libraryfolders" { "0" { "path" "/a/Steam" "apps" { "42" "1" } } "1" { "path" "/Volumes/My Drive/Steam" } }"#) == ["/a/Steam", "/Volumes/My Drive/Steam"])
     assert(steamAchievements(Data(#"[["x",{"data":"y"}],["achievements",{"data":{"nAchieved":3,"nTotal":49}}]]"#.utf8)) == "3 of 49 achievements")
     assert(steamAchievements(Data("[]".utf8)) == nil)
     let vdf = #"""
@@ -82,12 +86,15 @@ final class Games: ObservableObject {
     @Published var all: [Game] = []
     @Published var tick = 0
     private(set) var reached: [String: Int] = [:]
+    private var libraries: [URL] = []
     private var played: [String: Played] = [:]
     private var achievements: [String: String] = [:]
 
     func load() {
         if let d = try? Data(contentsOf: Self.root.appendingPathComponent("games.json")),
            let g = try? JSONDecoder().decode([Game].self, from: d) { all = g }
+        let folders = (try? String(contentsOf: steamapps.appendingPathComponent("libraryfolders.vdf"), encoding: .utf8)) ?? ""
+        libraries = [steamapps] + steamLibraries(folders).map { URL(fileURLWithPath: $0).appendingPathComponent("steamapps") }
         let users = steamapps.deletingLastPathComponent().appendingPathComponent("userdata")
         let accounts = (try? FileManager.default.contentsOfDirectory(at: users, includingPropertiesForKeys: nil)) ?? []
         for g in all {
@@ -124,10 +131,10 @@ final class Games: ObservableObject {
         return "Last played \(last.formatted(date: .abbreviated, time: .omitted))"
     }
 
-    /// Steam games need their appmanifest, emulator games need the ROM folder.
+    /// Steam games need their appmanifest in any Steam library, emulator games need the ROM folder.
     func installed(_ g: Game) -> Bool {
         let fm = FileManager.default
-        if let s = g.steam { return fm.fileExists(atPath: steamapps.appendingPathComponent("appmanifest_\(s).acf").path) }
+        if let s = g.steam { return libraries.contains { fm.fileExists(atPath: $0.appendingPathComponent("appmanifest_\(s).acf").path) } }
         if let r = g.rom { return fm.fileExists(atPath: NSString(string: r).expandingTildeInPath) }
         return true
     }

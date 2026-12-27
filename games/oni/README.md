@@ -18,4 +18,16 @@ The game rules the bot relies on, and what killed each colony, are in [GUIDE.md]
 
 ## Now
 
-Parked 2026-10-28 at colony 7 ("The Hapless Beyond", cycle 24), the first colony whose pump worked from day one. Resume steps are in ../../docs/LOOP-HANDOFF.md.
+Parked 2026-10-28 at colony 7 ("The Hapless Beyond", cycle 24), the first colony whose pump worked from day one. Its last row in `progress.jsonl` has 4 dupes, 1,400 kcal of food and no clean water within reach, so water comes first.
+
+To resume:
+
+1. Reinstall the game through Steam in the default library, since `bridge/DukeBridge.csproj` looks for it there. Back up the save folder before the first run.
+2. Run `dotnet build` in `bridge/`, then `python3 oni.py restart` in this folder. It launches the game and loads the latest save. Check that it is colony 7.
+3. Run `python3 play.py 250`. It carries on from the save and stops after cycle 250, or when everyone is dead.
+4. If colony 7 is lost or its save is gone, raise `COLONY` in `play.py` to 8 and follow the new game steps above.
+
+`play.py` can't reach Home Sweet Home yet:
+
+- It stops taking new dupes at four (`printables`), and the win needs 12. Its plan has three beds and one oxygen diffuser, so add beds, oxygen, food and water before raising that limit.
+- Its plan has no Metal Refinery for the steel and no Great Monument.

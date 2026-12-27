@@ -6,9 +6,8 @@
 
 Second ending 2 on day 10 (the family starved from the slow early days), so the run restarted from day 2 with the fast bot; day 3 running. `day.py <day>` runs night, walk and booth; `--title` from the title screen (finds the day's newest save by text), `--resume` mid-booth. Rules in rules.py (tests run without the game), RULES.md has days 7 to 31.
 
-- [ ] Booth: measure height against the wall lines (day 7 ID card penalty), work-until vs duration, the spoken purpose vs the permit.
-- [ ] Day 9 on: RULES.md, one rule per day, each from a real citation. Hard days: 13 (ID supplement), 14 (wanted faces), 18 (denial reasons), 23 and 31 (attacks: aim and shoot).
-- [ ] Target ending 20 on day 31: deny every EZIC task, burn both gifts, shoot the two attackers before the charge.
+- [ ] Day 9 on: RULES.md section 4 has one rule per day. Days 9, 12 to 15, 19, 22 to 25, 27, 28 and 31 still need a real citation, which only play can give: the wiki names none. The forged seal on day 11 needs one too. Hard days: 13 (ID supplement), 14 (wanted faces), 23 and 31 (attacks: aim and shoot).
+- [ ] Target ending 20 on day 31: deny every EZIC task, burn both gifts, shoot the two attackers before the charge. Denials and gifts are in the code; day 31 stops before the attack to be played by hand until the rifle is mapped from a real frame.
 
 ## Benchmarks: finishing Duolingo (measured 2026-10-02)
 "Finished" means every course on the account at 100%, plus math and chess. Run
@@ -104,7 +103,7 @@ Mac versions, from the Steam store listings (2026-12-21, not run here):
 - [ ] Stardew Valley has no saved frame, so its landing card shows its tile. Save one to `web/shots/stardew.jpg` on the next run.
 - [ ] Brand 2 (board on a breaking wave, 2026-10-26) is live on the landing and the Mac menu bar app. The iPhone and Watch apps need a new build to carry the new icon.
 - [ ] Pokemon Sapphire: playing; Twitch pending.
-- [ ] Oxygen Not Included (parked 2026-10-28): win Home Sweet Home (cycle 200, 12 dupes, Great Monument) or the Great Escape, headless through the Duke Bridge. Parked at colony 7, cycle 24; resume in docs/LOOP-HANDOFF.md, rules in games/oni/GUIDE.md. ETA a few days. Don't Starve after it (Steam marked it damaged on 2026-10-05; reinstall first).
+- [ ] Oxygen Not Included (parked 2026-10-28): win Home Sweet Home (cycle 200, 12 dupes, Great Monument) or the Great Escape, headless through the Duke Bridge. Parked at colony 7, cycle 24; resume in games/oni/README.md, rules in games/oni/GUIDE.md. ETA a few days. Don't Starve after it (Steam marked it damaged on 2026-10-05; reinstall first).
 - Disk: 4.2GB free on 2026-10-05, and the runner pauses under 2GB. The streak guard now plays through that pause down to 300MB, but XP stops. Free space before it gets there.
 - [ ] Gift sender (2026-10-05): clicks `SEND GIFT` on `/quests`. No friends quest was active when built, so the label is unverified. When one starts, check `log.jsonl` for `gift-sent`; if absent, read the button list in `quest-visit` and fix `GIFT_RE`.
 - [ ] Chest opener (2026-10-05): matches `[data-test*="chest"]` on `/learn`, but no chest nodes were on the chess or Spanish path when probed. Watch `log.jsonl` for `chest-open`; if chests show up under another name, fix the selector.
@@ -112,11 +111,6 @@ Mac versions, from the Steam store listings (2026-12-21, not run here):
   zero tiles and no text box on screen, so the keyboard fallback never ran. New
   `type:bare` branch opens keyboard mode and types the solution. If misses continue,
   the unknown-challenge log now carries a `dt` list of on-screen data-test ids.
-- [ ] `run.mjs`'s browser-bound orchestration (drag retries, story loop,
-  tree-walk fallback) still has no test coverage — most of it is
-  `page.evaluate`-bound and needs a live browser, not a pure-function test.
-  Pure orchestration functions (cycleDue, nextInRotation, courseIdFor, guards)
-  are now fully tested.
 
 ## Won't fix
 - Music track: not a solver gap. Verified live (2026-09-10) — this account's
@@ -138,17 +132,16 @@ Finished items moved to docs/ROADMAP-DONE.md.
 
 ## Ingested 2026-11-18
 - [ ] Has it been working? Duolingo seems to be racking up XP. Are we ingesting Duolingo info/data? What does Duke do aside from playing the game?
-- [ ] Next game: 'that game that's like among something something, monsters, eight-bit'. We never played through it; Joshua wants to actually watch us play it. (Question: which game is this?)
+- [ ] Next game: 'that game that's like among something something, monsters, eight-bit'. We never played through it; Joshua wants to actually watch us play it. Answer: most likely Undertale (pixel-art monsters, GameMaker). It is the game queued after Stardew in `games/README.md`. Not confirmed with Joshua yet.
 
 ## Ingested 2026-11-29
 - [ ] Needs fresh GitHub release
-- [ ] macOS UI needs simplification; better Steam integration
-  - Answer from the Steam screenshot: BioShock Infinite is 32-bit, current macOS cannot run it (notes/attachments/2026-11-29/23502-1.png). Same for any other 32-bit title; check each before queueing.
+- Answer from the Steam screenshot: BioShock Infinite is 32-bit, current macOS cannot run it (notes/attachments/2026-11-29/23502-1.png). Same for any other 32-bit title; check each before queueing.
 
 ## Ingested 2026-12-07
 
 ## Ingested 2026-12-17
-- [ ] Compare the iPhone Duolingo app with the web one, then bring what it teaches into Patois. (The iPhone math course itself is finished, 2026-12-21.) Math is compared in docs/PHONE-VS-WEB.md; left: the language and music paths on a real iPhone, then the work in the Patois repo.
+- [ ] Compare the iPhone Duolingo app with the web one, then bring what it teaches into Patois. (The iPhone math course itself is finished, 2026-12-21.) Joshua chose the web version only for now. Math and the web language lessons are written up in docs/PHONE-VS-WEB.md, with what to build in order; left: the work in the Patois repo.
 
 ## Ingested 2026-12-19
 
