@@ -15,7 +15,7 @@ This is how Duke plays Papers, Please, what the game asks for each day, and a lo
 | 6 on | Workers need a work pass | not yet |
 | 7 on | No weapons or contraband (day 7: search every Kolechian) | not yet |
 | 8 on | Diplomats need an authorization | not yet |
-| 13 to 26 | Foreigners need an ID supplement | not yet |
+| 13 to 26 | Foreigners need an ID supplement | partly: shown, in date (not on day 26), and height, weight and description match; not the thumbprint |
 | 14 on | Wanted criminals may not enter (photos on the bulletin) | not yet |
 | 18 on | Every denial needs a reason stamp, so interrogate first | not yet |
 | 19 | No entry from Impor | yes, not yet played |
