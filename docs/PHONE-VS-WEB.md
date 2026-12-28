@@ -52,7 +52,7 @@ Patois lives outside this repo. What Duke can hand it today:
 - **Language questions:** `courses/<code>.jsonl`, one `{type, prompt, answer}` per line, about 90,000 lines over 27 languages. They come from web lessons. The deepest are Greek, Romanian, Polish and Klingon; Chinese, Arabic and Portuguese have under 25 lines each.
 - **Lesson ideas from the phone:** the web math course lacks a talk with a coach, a real-life task, a story and a timed match. Those are formats to build, not content to copy.
 
-**Check the language before using a line.** Some rows sit in the wrong file. Eight of the ten lines in `zh.jsonl` are Turkish, `fr.jsonl` has Greek ones, and `en.jsonl` has Hebrew ones.
+**Check the language before using a line.** Some rows sit in the wrong file. Run `python3 scripts/courses.py` first: it moves the Greek and Hindi ones (850 lines, nearly all in `fr.jsonl`) to their own files. It can't place the rest: eight of the ten lines in `zh.jsonl` are Turkish, and `en.jsonl`, `es.jsonl`, `fr.jsonl` and `nl.jsonl` have lines in Hebrew letters, which can be Hebrew or Yiddish.
 
 What to build in Patois, in this order. Skip any it already has:
 
