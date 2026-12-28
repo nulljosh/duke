@@ -115,7 +115,8 @@ def verdict(words, day):
     if day in BANNED and country == BANNED[day]: ok = False
     if day >= 27 and country != "ARSTOTZKA" and any(re.search(r"ENTRY\s*PERMIT", t) for t in mine + rest): ok = False   # the access permit replaced it
     if 13 <= day <= 26 and country != "ARSTOTZKA" and not re.search(r"DIPLOMAT|AUTHORI", text):   # foreigners show an ID supplement (height, weight, description, thumbprint); diplomats carry none
-        ok = ok and bool(re.search(r"SUPPLEM|DESCRIPT|THUMB", text))   # ponytail: its height, weight and expiry not checked yet
+        ok = ok and bool(re.search(r"SUPPLEM|DESCRIPT|THUMB", text))   # inspect_mode checks its height, weight and description; ponytail: the thumbprint is not checked yet
+        ok = ok and (day == 26 or not any("1982" <= d < today for d in re.findall(r"19\d\d\.\d\d\.\d\d", text)))   # a supplement expires on its own date, whatever the permit says; day 26's vaccine certificates carry valid past dates
     scale = next((int(m[1]) for w in words if (w["x"], w["y"]) == (322, 630) for m in [re.fullmatch(r"(\d{2,3})KG", w["t"].upper())] if m), None)   # scale.read's word only: the full-screen OCR read 59 kg as "39 kg"
     if day >= 13 and scale and any(abs(int(m[1]) - scale) > 4 for t in mine + rest for m in [re.search(r"\b(\d{2,3})\s?KG\b", t)] if m): ok = False   # day 14: weight lies on the ID supplement
     if day == 7 and country == "KOLECHIA": ok = False   # search every Kolechian; denying unsearched costs no citation (ponytail: no scanner yet)

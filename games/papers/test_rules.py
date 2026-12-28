@@ -52,6 +52,9 @@ def check():
     assert verdict(until("1982.12.10"), 6) == "deny" and verdict(until("1983.03.01"), 6) == "approve"
     assert verdict(kol + permit, 7) == "deny" and verdict(kol + permit, 8) == "approve"
     assert verdict(kol + permit, 13) == "deny" and verdict(kol + permit + o("ID SUPPLEMENT", "DESCRIPTION"), 13) == "approve"
+    sup = lambda d: kol + permit + o("ID SUPPLEMENT", "DESCRIPTION", d)   # made-up desks: a supplement out of date under a permit that is not
+    assert verdict(sup("1982.12.05"), 14) == "deny" and verdict(sup("1982.12.06"), 14) == "approve" and verdict(sup("1983.01.20"), 14) == "approve"
+    assert verdict(sup("1982.12.30") + o("VACCINATION", "POLIO", "1982.03.04"), 26) == "approve"   # a vaccine's date is meant to be past
     # day 7 citations: enter-by cut off the desk, and a permit header read as the passport's country
     assert verdict(w("Zopenho, Carlota", "1936.04.23", "Tsunheido", "1983.09.13", "400T4-RRMSH") + o("is hereby granted to", "CARLOTA 20PENHO", "40QT4-RRMSV", "IMMIGRATE", "FOREVER"), 7) == "approve"
     assert verdict(w("Risa, Misha", "1936.11.28", "True Glorian", "1983.12.18", "REPUBLI", "SHFG5-BRKAG") + o("Permit", "is hereby granted to", "MISHA RISA", "SHFG5-BRKAG", "IMMIGRATE", "FOREVER"), 7) == "approve"
