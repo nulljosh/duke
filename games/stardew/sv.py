@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Duke plays Stardew Valley for real. The Duke Bridge mod writes the game's own state to ~/.config/Duke/stardew
 (state.json 15 times a second, map.json once a second); this reads it and presses real keys. No cheats."""
-import collections, json, os, subprocess, sys, time
+import collections, json, os, re, subprocess, sys, time
 
 D = os.path.expanduser("~/.config/Duke/stardew")
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -229,6 +229,7 @@ def sleep_night(keys):
 
 PLOT = os.path.join(HERE, "plot.json")
 SHOT = os.path.normpath(os.path.join(HERE, "..", "..", "web", "shots", "stardew.jpg"))  # the landing card's picture
+PAGE = os.path.normpath(os.path.join(HERE, "..", "..", "web", "index.html"))
 
 
 def shot():
@@ -239,6 +240,20 @@ def shot():
         return
     if subprocess.run(["screencapture", "-x", "-o", "-t", "jpg", "-l", w, SHOT]).returncode == 0:
         subprocess.run(["sips", "-Z", "960", SHOT], capture_output=True)   # ponytail: 960 wide is enough to read the HUD
+        card()
+
+
+def card():
+    """Swap the landing card's tile for the saved picture. Does nothing once the picture is in."""
+    with open(PAGE, encoding="utf-8") as f:
+        html = f.read()
+    img = ('<img class="g-shot" src="shots/stardew.jpg" alt="Stardew Valley, a frame from Duke&rsquo;s own run" '
+           'width="720" height="480" loading="lazy" decoding="async">')
+    new = re.sub(r'<span class="g-shot g-none".*?</svg></span>(?=.*<b>Stardew Valley</b>)', img, html)
+    if new != html:
+        with open(PAGE, "w", encoding="utf-8") as f:
+            f.write(new)
+        log("landing card now shows the picture: commit web/index.html and web/shots/stardew.jpg together")
 
 
 def day(keys):
