@@ -16,6 +16,12 @@ None is live. The last one watched the iPhone's math course until it finished at
 4. Papers, Please (24, 25, 26) and Oxygen Not Included (29) need the game reinstalled first. Resume steps for 29 are in games/oni/README.md.
 5. Waiting on something else: Stardew's picture (74, another session is on it), Pokemon (28, the game file is gone from this Mac), which game Joshua means (34), and a gift showing up on the quests page (12).
 
+## Games, 2026-12-28
+- Factorio: beaten again on the native server (assisted). Done.
+- FEZ: reinstalled with HAT, FEZUG and SurfBridge, saves intact. Blocked until the terminal has Screen Recording and Accessibility. The planner also needs the map data unpacked again (FEZRepacker, built with dotnet).
+- Pikmin 2: the disc is on the LaCie, which is not plugged in.
+- Pokemon: the ROM is not on this Mac.
+
 ## Restart prompt
 ```
 /loop on GitHub issues until they're all solved.

@@ -152,7 +152,7 @@ def start(slot=3):
     mine = SAVES / f"SaveSlot{slot - 1}"; mine.touch()   # the picker opens on the newest save, so make ours the newest
     ours = mine.read_bytes()   # a stray Enter on the menu once started a new game over it (2026-10-26): restored below if so
     if not subprocess.run(["pgrep", "-x", "HAT.bin.osx"], capture_output=True).stdout:
-        subprocess.run(["open", "-g", "/Volumes/LaCie/Steam/steamapps/common/FEZ/FEZ.app"])
+        subprocess.run(["open", "-g", str(Path.home() / "Library/Application Support/Steam/steamapps/common/FEZ/FEZ.app")])
         for _ in range(45):   # the LaCie is a spinning disk: launch can take well over 30 s
             time.sleep(2)
             if subprocess.run(["pgrep", "-x", "HAT.bin.osx"], capture_output=True).stdout: break
