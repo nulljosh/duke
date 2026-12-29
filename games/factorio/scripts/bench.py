@@ -41,7 +41,7 @@ out = {"parts": a["parts"], "prod": a["prod"], "crafts_left": crafts, "stock": a
        "rate_per_game_min": {n: round(sum(recent[n]) / len(recent[n]), 1) for n in ITEMS},
        "ups": round(ups), "speed_set": a["speed"], "save_played_h": round(a["played"] / 216000, 1),
        "eta_real_min": {p: round(real(q(v))) for p, v in (("p10", .1), ("p50", .5), ("p90", .9))},
-       "bs_prob_under": {f"{m}m": round(under(m * ups * 60 / 3600), 2) for m in (15, 30, 60, 120)},
+       "bs_prob_under": {f"{m}m": round(under(m * ups * 60 / 3600), 2) for m in (5, 10, 15, 30)},
        "limiter_pct": {n: round(100 * k / len(runs)) for n, k in limiter.items()},
        "history_per_min": [dict(minute=i - 59, **{n: mins[n][i] for n in ITEMS}) for i in range(start, 60)]}
 (ROOT / "runs").mkdir(exist_ok=True); (ROOT / "runs" / "bench.json").write_text(json.dumps(out))

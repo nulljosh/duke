@@ -11,7 +11,7 @@ Give it a `goal` and it gets a progress bar: `{ "of": 201, "unit": "treasures", 
 | Game | Folder | Status |
 |---|---|---|
 | Duolingo (languages, math, chess, music) | `../scripts` | Runs around the clock |
-| Factorio | `factorio/` | Beaten |
+| Factorio | `factorio/` | Beaten again 2026-12-28 on the game's own server, watched live (assisted) |
 | Game Dev Tycoon | `gdt/` | Playing in slot 5 |
 | FEZ | `fez/` | Beaten 2026-10-26 (32 of 32 cubes, Star Gate ending). New Game+ max-out parked at 18 gold, 15 anti, 2 bits |
 | Papers, Please | `papers/` | Days 1 to 14 of 31 done, parked at day 15 |
