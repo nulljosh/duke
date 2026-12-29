@@ -28,27 +28,27 @@ final class MarkerModel: ObservableObject {
     @Published var combat: CombatData?
     @Published var silo: SiloData?
     private var miniStamp: Date?
-    private let miniPath = NSString(string: "~/Documents/Code/conveyer/minimap.png").expandingTildeInPath
-    private let miniMetaPath = NSString(string: "~/Documents/Code/conveyer/minimap.json").expandingTildeInPath
+    private let miniPath = NSString(string: "~/Documents/Code/duke/games/factorio/minimap.png").expandingTildeInPath
+    private let miniMetaPath = NSString(string: "~/Documents/Code/duke/games/factorio/minimap.json").expandingTildeInPath
     private var dotsStamp: Date?
-    private let dotsPath = NSString(string: "~/Documents/Code/conveyer/live_status.json").expandingTildeInPath
+    private let dotsPath = NSString(string: "~/Documents/Code/duke/games/factorio/live_status.json").expandingTildeInPath
     private var timer: Timer?
     private var pollEvery = 0.2
     private var streamSource: DispatchSourceFileSystemObject?
-    private let streamPath = NSString(string: "~/Documents/Code/conveyer/stream.json").expandingTildeInPath
+    private let streamPath = NSString(string: "~/Documents/Code/duke/games/factorio/stream.json").expandingTildeInPath
     private var frameStamp: Date?
-    private let livePath = NSString(string: "~/Documents/Code/conveyer/live.json").expandingTildeInPath
-    private let framePath = NSString(string: "~/Documents/Code/conveyer/frame.json").expandingTildeInPath
+    private let livePath = NSString(string: "~/Documents/Code/duke/games/factorio/live.json").expandingTildeInPath
+    private let framePath = NSString(string: "~/Documents/Code/duke/games/factorio/frame.json").expandingTildeInPath
     private var hotbarStamp: Date?
-    private let hotbarPath = NSString(string: "~/Documents/Code/conveyer/hotbar.json").expandingTildeInPath
+    private let hotbarPath = NSString(string: "~/Documents/Code/duke/games/factorio/hotbar.json").expandingTildeInPath
     private var eventsStamp: Date?
-    private let eventsPath = NSString(string: "~/Documents/Code/conveyer/events.json").expandingTildeInPath
+    private let eventsPath = NSString(string: "~/Documents/Code/duke/games/factorio/events.json").expandingTildeInPath
     private var engineerStamp: Date?
-    private let engineerPath = NSString(string: "~/Documents/Code/conveyer/engineer.json").expandingTildeInPath
+    private let engineerPath = NSString(string: "~/Documents/Code/duke/games/factorio/engineer.json").expandingTildeInPath
     private var combatStamp: Date?
-    private let combatPath = NSString(string: "~/Documents/Code/conveyer/combat.json").expandingTildeInPath
+    private let combatPath = NSString(string: "~/Documents/Code/duke/games/factorio/combat.json").expandingTildeInPath
     private var siloStamp: Date?
-    private let siloPath = NSString(string: "~/Documents/Code/conveyer/silo.json").expandingTildeInPath
+    private let siloPath = NSString(string: "~/Documents/Code/duke/games/factorio/silo.json").expandingTildeInPath
 
     func start() {
         guard timer == nil else { return }

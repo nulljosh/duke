@@ -13,11 +13,11 @@ import steelfeed
 
 ROOT = Path(__file__).resolve().parent.parent
 PLAN = ROOT / ".world" / "tiles.json"
-TARGETS = {"low-density-structure": 1000}   # the silo already stands (siloline.py feeds it); the launch needs nothing else from tiles: all 44 silo techs are done, so science packs stop; an empty rocket wins, so no solar, radar, accumulator or satellite
+TARGETS = {"low-density-structure": 1000, "advanced-circuit": 2000}   # the silo already stands (siloline.py feeds it); advanced circuits (and the electronic circuits under them) feed the processing unit row in acid.py, 2 and 20 per unit; the launch needs nothing else from tiles: all 44 silo techs are done, so science packs stop; an empty rocket wins, so no solar, radar, accumulator or satellite
 # tiles per item (default 1). 12 labs eat about 0.6 packs/s of each color; one tile makes 0.08 to 0.15/s, so the blue chain is the wall
-MULT = {"accumulator": 2, "low-density-structure": 6, "automation-science-pack": 2, "logistic-science-pack": 3, "chemical-science-pack": 4, "production-science-pack": 3, "electric-furnace": 2, "productivity-module": 2, "rail": 2, "advanced-circuit": 6, "engine-unit": 4, "copper-cable": 4, "electronic-circuit": 6}
+MULT = {"accumulator": 2, "low-density-structure": 6, "automation-science-pack": 2, "logistic-science-pack": 3, "chemical-science-pack": 4, "production-science-pack": 3, "electric-furnace": 2, "productivity-module": 2, "rail": 2, "advanced-circuit": 6, "engine-unit": 4, "copper-cable": 8, "electronic-circuit": 8}
 # crafts of every ingredient kept on hand per tile; fast recipes burn a 300-craft buffer inside one 20 s pass at 10x, a chest holds 16 stacks
-BUF = {"chemical-science-pack": 60, "electric-furnace": 30, "productivity-module": 30, "production-science-pack": 40, "copper-cable": 1400, "iron-gear-wheel": 700, "pipe": 700, "electronic-circuit": 500, "advanced-circuit": 20, "low-density-structure": 40}   # LDS: a wooden chest has 16 slots, 300 crafts of copper alone filled it and plastic never fit; ponytail: adv-circuit at 300 hoarded ~3,600 plastic across 6 tiles while low-density-structure starved; raise if adv circuits are wanted again
+BUF = {"chemical-science-pack": 60, "electric-furnace": 30, "productivity-module": 30, "production-science-pack": 40, "copper-cable": 1400, "iron-gear-wheel": 700, "pipe": 700, "electronic-circuit": 500, "advanced-circuit": 30, "low-density-structure": 15}   # LDS: a wooden chest has 16 slots, 300 crafts of copper alone filled it and plastic never fit; ponytail: adv-circuit at 300 hoarded ~3,600 plastic across 6 tiles while low-density-structure starved; raise if adv circuits are wanted again
 RAW = {"iron-plate", "copper-plate", "steel-plate", "stone-brick", "coal", "plastic-bar", "sulfur", "processing-unit", "electric-engine-unit", "rocket-fuel", "battery", "concrete", "iron-ore"}   # the last six come from the fluid blocks (acid, advoil), not from planner tiles
 OX, OY, CW, CH, COLS = -28, 4, 9, 6, 3  # tile grid origin and cell size; cells that can't hold a tile are skipped
 c = f.RCONClient("127.0.0.1", 27000, "factorio", timeout=60)
@@ -48,7 +48,7 @@ local function put(n,x,y,dir) local e=s.find_entities_filtered{name=n,position={
 if not s.can_place_entity{name='assembling-machine-2',position={ox+3.5,oy+1.5},force='player'} and #s.find_entities_filtered{name='assembling-machine-2',position={ox+3.5,oy+1.5},radius=0.2}==0 then rcon.print('BLOCKED') return end
 local a=put('assembling-machine-2',ox+3.5,oy+1.5) if a and a.get_recipe()==nil then a.set_recipe('%s') end
 put('wooden-chest',ox+0.5,oy+1.5) put('wooden-chest',ox+6.5,oy+1.5)
-for _,x in ipairs{ox+1.5,ox+5.5} do for _,old in pairs(s.find_entities_filtered{name='inserter',position={x,oy+1.5},radius=0.2}) do old.destroy() end local i=put('fast-inserter',x,oy+1.5,d.east) if i and i.drop_position.x<i.position.x then i.direction=(i.direction+8)%%16 end end
+for _,x in ipairs{ox+1.5,ox+5.5} do for _,old in pairs(s.find_entities_filtered{name='inserter',position={x,oy+1.5},radius=0.2}) do old.destroy() end local i=put('bulk-inserter',x,oy+1.5,d.east) if i and i.drop_position.x<i.position.x then i.direction=(i.direction+8)%%16 end end
 local p=put('medium-electric-pole',ox+3.5,oy+3.5)
 local lab=s.find_entities_filtered{name='lab'}[1] local main=lab and lab.electric_network_id
 if p and main and p.electric_network_id~=main then
@@ -112,8 +112,10 @@ def step():
     for t in plan: have[t["item"]] = have.get(t["item"], 0) + 1
     missing = sorted((i for i in rec if have.get(i, 0) < MULT.get(i, 1)), key=lambda i: tr[i])  # lowest tier first
     if missing:
-        item = missing[0]; cell = len(plan)
+        item = missing[0]; cell = 0
+        used = {t["cell"] for t in plan}
         while True:
+            if cell in used: cell += 1; continue   # place() accepts a cell that already holds an assembler, so two tiles could share one
             res, ox, oy = place(item, cell)
             if res.startswith("BLOCKED"): cell += 1; continue
             break

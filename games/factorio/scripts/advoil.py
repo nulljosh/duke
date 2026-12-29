@@ -4,7 +4,9 @@ complex sits at the free field around (26,-54); water comes by a routed pipe fro
 refineries. Layout around the refinery center R=(rx,ry), all offsets read from the game: crude emptier under the crude port, water port south-west,
 light oil vertical to a manifold at ry-5 with rocket fuel assemblers above it (solid fuel and light oil in, rocket fuel out), heavy oil into a storage
 tank at the west corner (heavy only stops the refinery when the tank is full), gas along ry-3 east into three solid fuel plants.
-Sites freeze in .world/advoil.json; idempotent replay. ponytail: heavy oil is stored, not cracked (45k heavy over the whole run fits two tanks)."""
+Sites freeze in .world/advoil.json; idempotent replay. The rocket fuel row uses a tenth of the light
+oil, and a full light oil line stops the whole refinery, so one more plant on the manifold turns the surplus into solid fuel (54 a minute).
+ponytail: heavy oil is stored, not cracked (45k heavy over the whole run fits the two tanks)."""
 import json, sys
 from pathlib import Path
 from blocks import Site
@@ -29,7 +31,8 @@ put('inserter',ex-1,ey+2,d.south) put('wooden-chest',ex-1,ey+3) put('inserter',e
 power(ex+2,ey+3)
 put('pipe',rx,ry-3) put('pipe',rx,ry-4)
 for x=rx,rx+11 do put('pipe',x,ry-5) end
-for _,ax in ipairs{rx+2,rx+6,rx+10} do
+for x=rx+15,rx+18 do put('pipe',x,ry-5) end
+for _,ax in ipairs{rx+2,rx+6,rx+10,rx+18} do
   put('assembling-machine-2',ax,ry-7,d.south,'rocket-fuel')
   put('inserter',ax-1,ry-9,d.north) put('wooden-chest',ax-1,ry-10) put('inserter',ax+1,ry-9,d.south) put('wooden-chest',ax+1,ry-10)
   power(ax,ry-9) end
@@ -62,6 +65,13 @@ for _,ax in ipairs{rx-9,rx-5} do
   power(ax,ry+3) end
 power(px-2,py-2)
 rcon.print(table.concat(out,' | '))""" % (rx, ry)))
+# stage three: second heavy oil tank on the first one's free top port, and the light oil surplus into solid fuel at the manifold's east end
+print("surplus:", s.run("""local rx,ry=%g,%g
+put('storage-tank',rx-6,ry-7,d.north)
+for x=rx+12,rx+15 do put('pipe',x,ry-5) end
+put('chemical-plant',rx+14,ry-7,d.south,'solid-fuel-from-light-oil')
+put('inserter',rx+14,ry-9,d.south) put('wooden-chest',rx+14,ry-10) power(rx+12,ry-9)
+rcon.print(table.concat(out,' | '))""" % (rx, ry)) or "ok")
 # water last: every port target of every machine in the complex, except the water port, is kept clear
 ports = s.run("""local rx,ry=%g,%g local o={} for _,e in pairs(s.find_entities_filtered{area={{rx-20,ry-14},{rx+18,ry+10}}}) do if e.type=='assembling-machine' or e.type=='storage-tank' then for i=1,#e.fluidbox do for _,c in ipairs(e.fluidbox.get_pipe_connections(i)) do local x,y=c.target_position.x,c.target_position.y if not (math.abs(x-(rx-1))<0.1 and math.abs(y-(ry+3))<0.1) then o[#o+1]=x..','..y end end end end end rcon.print(table.concat(o,';'))""" % (rx, ry))
 PORTS = [tuple(float(v) for v in p.split(",")) for p in ports.split(";") if p]

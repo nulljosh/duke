@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ironfarm.py [N] [copper|stone]: electric drill -> steel furnace -> inserter -> chest, N slots on the west iron patch. Idempotent replay.
+"""ironfarm.py [N] [copper|copper2|stone]: electric drill -> steel furnace -> inserter -> chest, N slots on the west iron patch. Idempotent replay.
 Iron plate is the raw bottleneck (chests held 581 iron against 6,972 copper). Slots land in .world/ironfarm.json so a
 reverted world is rebuilt by rerunning this with no scan. Layout per slot (dx,dy = drill top-left tile): drill 3x3 at
 (dx+.5,dy+.5) drops north into a 2x2 steel furnace at (dx+1,dy-2); an inserter at (dx+.5,dy-3.5) empties it into a
@@ -8,12 +8,13 @@ ponytail: slots are scanned once from ore tiles then frozen in json; rescan only
 import json, sys, pathlib, factorio_rcon as f
 c = f.RCONClient("127.0.0.1", 27000, "factorio", timeout=90)
 run = lambda l: c.send_command(" ".join(l.split("\n")))
-COPPER = "copper" in sys.argv
+COPPER2 = "copper2" in sys.argv   # the big patch beside the north-west oil field (oilfield2.py brings the power there first)
+COPPER = COPPER2 or "copper" in sys.argv
 STONE = "stone" in sys.argv
 ORE = "stone" if STONE else "copper-ore" if COPPER else "iron-ore"
-FILE = pathlib.Path(".world/stonefarm.json" if STONE else ".world/copperfarm.json" if COPPER else ".world/ironfarm.json")  # a steel furnace smelts stone into brick by itself
+FILE = pathlib.Path(".world/stonefarm.json" if STONE else ".world/copper2farm.json" if COPPER2 else ".world/copperfarm.json" if COPPER else ".world/ironfarm.json")  # a steel furnace smelts stone into brick by itself
 N = int(sys.argv[1]) if len(sys.argv) > 1 and sys.argv[1].isdigit() else 16
-X0, Y0, X1, Y1 = (-98, -66, -62, -30) if STONE else (-62, -512, 62, -448) if COPPER else (-258, -130, -222, -62)   # west patch: 1.5M + 1.1M + 0.6M ore; the near patch is already built over
+X0, Y0, X1, Y1 = (-98, -66, -62, -30) if STONE else (-222, -540, -186, -496) if COPPER2 else (-62, -512, 62, -448) if COPPER else (-258, -130, -222, -62)   # west patch: 1.5M + 1.1M + 0.6M ore; the near patch is already built over
 AREA = "{{%d,%d},{%d,%d}}" % (X0, Y0, X1, Y1)
 
 def scan():
@@ -43,7 +44,7 @@ rcon.print(helpers.table_to_json({ok=ok,bad=bad,drills=st}))"""
 
 def bridge():
     """medium poles every 7 tiles from the nearest main-grid pole to the nearest farm pole, so the farm shares the 9 MW grid"""
-    return run("""/silent-command local s=game.surfaces[1] local cx,cy=%f,%f local a for _,e in pairs(s.find_entities_filtered{type='electric-pole',force='player'}) do if e.electric_network_id==22 then local d=(e.position.x-cx)^2+(e.position.y-cy)^2 if not a or d<a.d then a={p=e.position,d=d} end end end
+    return run("""/silent-command local s=game.surfaces[1] local lab0=s.find_entities_filtered{name='lab'}[1] local MAIN=lab0 and lab0.electric_network_id or 22 local cx,cy=%f,%f local a for _,e in pairs(s.find_entities_filtered{type='electric-pole',force='player'}) do if e.electric_network_id==MAIN then local d=(e.position.x-cx)^2+(e.position.y-cy)^2 if not a or d<a.d then a={p=e.position,d=d} end end end
 local b for _,e in pairs(s.find_entities_filtered{name='medium-electric-pole',area=%s}) do local d=(e.position.x-a.p.x)^2+(e.position.y-a.p.y)^2 if not b or d<b.d then b={p=e.position,d=d} end end
 if not b then rcon.print('no farm pole yet') return end
 local L=math.sqrt(b.d) local n=math.ceil(L/7)-1 local made=0

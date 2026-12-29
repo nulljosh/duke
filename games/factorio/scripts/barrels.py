@@ -2,7 +2,8 @@
 """barrels.py: crude by barrel instead of by the 320-tile pipe. Joining the four rich wells to the old line killed all flow (tested eight ways,
 see docs/LEARNINGS.md), so the wells fill barrels at the field and the loop moves the full barrels to emptying assemblers beside the refinery,
 the same remote chest-to-chest move the planner already uses for every other item. `barrels.py` builds both ends (idempotent),
-`barrels.py move` shuttles barrels (keepbusy runs it every pass). Ports were read from the game; an inserter's direction is the side it picks
+`barrels.py move` shuttles barrels (keepbusy runs it every pass);
+empties go only to fillers that hold crude, or they strand at a dry field and the rich one stops. Ports were read from the game; an inserter's direction is the side it picks
 from; an assembler's direction must be set after create. EMPTIERS is a list because one emptier fed the refinery at only ~4 crude/s.
 ponytail: one filler (about 180 crude/s); add emptiers by adding a row to EMPTIERS."""
 import sys, json
@@ -38,7 +39,8 @@ for _,e in ipairs(E) do full=full+take(ch(e[1]-1,e[2]+3),'crude-oil-barrel') end
 local per=math.ceil(full/#E)
 for _,e in ipairs(E) do local c=ch(e[1]-1,e[2]+3) local give=math.min(per,full) if c and give>0 then local k=c.insert{name='crude-oil-barrel',count=give} full=full-k moved=moved+k end end
 if full>0 then local c=ch(E[1][1]-1,E[1][2]+3) if c then c.insert{name='crude-oil-barrel',count=full} end end
-local live={} for _,f in ipairs(FL) do if #s.find_entities_filtered{name='pumpjack',position={f[1],f[2]},radius=60}>0 then live[#live+1]=f end end
+local live={} for _,f in ipairs(FL) do local a=s.find_entities_filtered{name='assembling-machine-2',position={f[1],f[2]},radius=0.6}[1] if a and a.get_fluid_count('crude-oil')>=50 then live[#live+1]=f end end
+if #live==0 then live=FL end
 local empty=0 for _,e in ipairs(E) do empty=empty+take(ch(e[1]+1,e[2]+3),'barrel') end
 for _,f in ipairs(FL) do local dead=true for _,l in ipairs(live) do if l==f then dead=false end end if dead then empty=empty+take(ch(f[1]-3,f[2]+1),'barrel') end end
 local per2=math.ceil(empty/math.max(#live,1)) for _,f in ipairs(live) do local give=math.min(per2,empty) local c=ch(f[1]-3,f[2]+1) if c and give>0 then c.insert{name='barrel',count=give} empty=empty-give end end

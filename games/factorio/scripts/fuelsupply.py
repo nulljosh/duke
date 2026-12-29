@@ -3,7 +3,7 @@
 assemblers' input chests (300 each), steel plates and the like are left to the planner. Mirrors the planner's supply: a chest is filled from any
 other container that holds the item, never from the chests it is meant to fill. Reads the complex site from .world/advoil.json.
 Solid fuel plants only run while stock is under 1500 AND rocket fuel on hand is under what the silo still needs (10 per part left; with enough rocket fuel waiting, the
-petroleum gas goes to plastic instead, which low density structure was starving on). No Lua comments in here: the script is joined onto one line."""
+petroleum gas goes to plastic instead, which low density structure was starving on). They also stop while the plastic plant is short of gas, unless solid fuel is nearly gone. No Lua comments in here: the script is joined onto one line."""
 import json
 from pathlib import Path
 from blocks import Site
@@ -15,7 +15,7 @@ rx, ry = site["rx"], site["ry"]
 s = Site()
 print(s.run("""local rx,ry=%g,%g local moved=0
 local function ch(x,y) return s.find_entities_filtered{name='wooden-chest',position={x,y},radius=0.3}[1] end
-local fill={} for _,ax in ipairs{rx+2,rx+6,rx+10} do local c=ch(ax-1,ry-10) if c then fill[#fill+1]=c end end
+local fill={} for _,ax in ipairs{rx+2,rx+6,rx+10,rx+18} do local c=ch(ax-1,ry-10) if c then fill[#fill+1]=c end end
 local function isfill(e) for _,c in ipairs(fill) do if c==e then return true end end return false end
 for _,c in ipairs(fill) do local inv=c.get_inventory(defines.inventory.chest) local missing=300-inv.get_item_count('solid-fuel')
   if missing>0 then for _,e in pairs(s.find_entities_filtered{type='container',force=F}) do if missing<=0 then break end
@@ -31,5 +31,5 @@ local cc=ch(36.5,-11.5) if cc then local inv=cc.get_inventory(defines.inventory.
 local sfn=0 for _,e in pairs(s.find_entities_filtered{type='container',force=F}) do sfn=sfn+e.get_inventory(defines.inventory.chest).get_item_count('solid-fuel') end
 local rf=0 for _,e in pairs(s.find_entities_filtered{type='container',force=F}) do rf=rf+e.get_inventory(defines.inventory.chest).get_item_count('rocket-fuel') end
 local silo=s.find_entities_filtered{name='rocket-silo'}[1] local need=silo and (100-silo.rocket_parts)*10 or 300
-local on=sfn<1500 and rf<need local flipped=0 for _,p in pairs(s.find_entities_filtered{name='chemical-plant',force=F}) do local r=p.get_recipe() if r and r.name=='solid-fuel-from-petroleum-gas' and p.active~=on then p.active=on flipped=flipped+1 end end
+local pl=1000 for _,p in pairs(s.find_entities_filtered{name='chemical-plant',force=F}) do local r=p.get_recipe() if r and r.name=='plastic-bar' then if p.status==defines.entity_status.fluid_ingredient_shortage then pl=0 end local c=ch(p.position.x+3,p.position.y) if c then local inv=c.get_inventory(defines.inventory.chest) local need=400-inv.get_item_count('coal') if need>0 then for _,e in pairs(s.find_entities_filtered{type='container',force=F}) do if need<=0 then break end if e~=c then local ei=e.get_inventory(defines.inventory.chest) local h=ei.get_item_count('coal') if h>500 then local n=c.insert{name='coal',count=math.min(need,h-500)} if n>0 then ei.remove{name='coal',count=n} need=need-n end end end end end end end end for _,p in pairs(s.find_entities_filtered{name='chemical-plant',force=F}) do local oi=p.get_output_inventory() local h=oi.get_item_count('solid-fuel') if h>20 then local best,bm=nil,0 for _,c in ipairs(fill) do local m=300-c.get_inventory(defines.inventory.chest).get_item_count('solid-fuel') if m>bm then best,bm=c,m end end if best then local n=best.insert{name='solid-fuel',count=math.min(h,bm)} if n>0 then oi.remove{name='solid-fuel',count=n} moved=moved+n end end end end local on=sfn<1500 and rf<need and (sfn<100 or pl>=40) local flipped=0 for _,p in pairs(s.find_entities_filtered{name='chemical-plant',force=F}) do local r=p.get_recipe() if r and r.name=='solid-fuel-from-petroleum-gas' and p.active~=on then p.active=on flipped=flipped+1 end end
 rcon.print('fuel chain items moved '..moved..' solid fuel '..sfn..(on and ' plants on' or ' plants OFF')..' flipped '..flipped)""" % (rx, ry)))

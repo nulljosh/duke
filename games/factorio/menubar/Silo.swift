@@ -8,22 +8,22 @@ struct SiloLayer: View {
     @State private var launchStartTime: Double?
 
     static let siloClosedImg: NSImage? = {
-        let path = NSString(string: "~/Documents/Code/conveyer/assets/silo/silo_closed.png").expandingTildeInPath
+        let path = NSString(string: "~/Documents/Code/duke/games/factorio/assets/silo/silo_closed.png").expandingTildeInPath
         return NSImage(contentsOfFile: path)
     }()
 
     static let siloOpenBackImg: NSImage? = {
-        let path = NSString(string: "~/Documents/Code/conveyer/assets/silo/silo_open_back.png").expandingTildeInPath
+        let path = NSString(string: "~/Documents/Code/duke/games/factorio/assets/silo/silo_open_back.png").expandingTildeInPath
         return NSImage(contentsOfFile: path)
     }()
 
     static let siloOpenFrontImg: NSImage? = {
-        let path = NSString(string: "~/Documents/Code/conveyer/assets/silo/silo_open_front.png").expandingTildeInPath
+        let path = NSString(string: "~/Documents/Code/duke/games/factorio/assets/silo/silo_open_front.png").expandingTildeInPath
         return NSImage(contentsOfFile: path)
     }()
 
     static let rocketImg: NSImage? = {
-        let path = NSString(string: "~/Documents/Code/conveyer/assets/silo/rocket.png").expandingTildeInPath
+        let path = NSString(string: "~/Documents/Code/duke/games/factorio/assets/silo/rocket.png").expandingTildeInPath
         return NSImage(contentsOfFile: path)
     }()
 

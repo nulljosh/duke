@@ -7,7 +7,10 @@ import sys
 import factorio_rcon as f
 
 # previous_recipe.name is a recipe prototype in 2.0, not a string, hence pr.name.name; no Lua comments here, the script is joined onto one line
-LUA = """/silent-command local s=game.surfaces[1] local fed,short=0,0
+# 11,000 steel sat in chests while steel ate 40% of the iron and the circuit tiles starved, so the feed stops above ENOUGH (a rocket needs 2,000)
+LUA = """/silent-command local s=game.surfaces[1] local fed,short=0,0 local have=0
+for _,c in pairs(s.find_entities_filtered{type='container',force='player'}) do have=have+c.get_inventory(defines.inventory.chest).get_item_count('steel-plate') end
+if have>3000 then rcon.print('steel stock '..have..', feed off') return end
 local function pull(n) local got=0 for _,c in pairs(s.find_entities_filtered{type='container',force='player'}) do if got>=n then break end
   local ci=c.get_inventory(defines.inventory.chest) local h=ci.get_item_count('iron-plate') if h>0 then local k=ci.remove{name='iron-plate',count=math.min(h,n-got)} got=got+k end end return got end
 for _,fu in pairs(s.find_entities_filtered{name='steel-furnace',force='player'}) do local pr=fu.previous_recipe local nm=pr and (type(pr.name)=='string' and pr.name or pr.name and pr.name.name)

@@ -12,25 +12,30 @@ SITES, EMPT = ROOT / ".world" / "refineries.json", ROOT / ".world" / "emptiers.j
 n = int(sys.argv[1]) if len(sys.argv) > 1 else 2
 s = Site()
 sites = json.loads(SITES.read_text()) if SITES.exists() else []
+def place(st):
+    """Put the refinery, its emptier and poles down. Idempotent, so a replay after a revert rebuilds frozen sites too."""
+    return s.run("""local rx,ry=%g,%g
+put('oil-refinery',rx,ry,d.north,'basic-oil-processing') put('pipe',rx+1,ry+3)
+local ex,ey=rx+1,ry+5
+put('assembling-machine-2',ex,ey,d.south,'empty-crude-oil-barrel')
+put('fast-inserter',ex-1,ey+2,d.south) put('wooden-chest',ex-1,ey+3) put('fast-inserter',ex+1,ey+2,d.north) put('wooden-chest',ex+1,ey+3)
+power(ex+2,ey+3) power(rx-3,ry) power(rx+3,ry-3)
+rcon.print(table.concat(out,' | '))""" % (st["rx"], st["ry"]))
+
 while len(sites) < n:
     ref = s.free_spot(12, 16, (-45, 14))
     if ref == "none": print("no free spot"); break
     X, Y = [float(v) for v in ref.split(",")]
     # reserve the spot by placing right away so the next search sees it
     sites.append({"rx": X + 3.5, "ry": Y + 4.5})
-    out = s.run("""local rx,ry=%g,%g
-put('oil-refinery',rx,ry,d.north,'basic-oil-processing') put('pipe',rx+1,ry+3)
-local ex,ey=rx+1,ry+5
-put('assembling-machine-2',ex,ey,d.south,'empty-crude-oil-barrel')
-put('fast-inserter',ex-1,ey+2,d.south) put('wooden-chest',ex-1,ey+3) put('fast-inserter',ex+1,ey+2,d.north) put('wooden-chest',ex+1,ey+3)
-power(ex+2,ey+3) power(rx-3,ry) power(rx+3,ry-3)
-rcon.print(table.concat(out,' | '))""" % (X + 3.5, Y + 4.5))
+    out = place(sites[-1])
     print("placed", sites[-1], out)
     SITES.write_text(json.dumps(sites))
     emp = json.loads(EMPT.read_text()) if EMPT.exists() else [[-37.5, 3.5], [-33.5, 3.5]]
     e = [sites[-1]["rx"] + 1, sites[-1]["ry"] + 5]
     if e not in emp: emp.append(e); EMPT.write_text(json.dumps(emp))
 for st in sites:
+    print("place", st, place(st) or "ok")
     print("gas", s.pipe((st["rx"] + 2, st["ry"] - 3), (-36.5, -6.5)))
     print(s.run("""local rx,ry=%g,%g local r=s.find_entities_filtered{name='oil-refinery',position={rx,ry},radius=0.5}[1] local e=s.find_entities_filtered{name='assembling-machine-2',position={rx+1,ry+5},radius=0.5}[1]
 local i1=s.find_entities_filtered{name='inserter',position={rx,ry+7},radius=0.3}[1] local i2=s.find_entities_filtered{name='inserter',position={rx+2,ry+7},radius=0.3}[1]
