@@ -10,5 +10,11 @@
   "version": "v2.0.0",
   "assisted": false,
   "note": "no console-fed parts: its own factory built every rocket part"
+ },
+ {
+  "date": "2026-12-28",
+  "version": "2.1.8",
+  "assisted": true,
+  "note": "native server run, watched live in the real client: research restored, buildings placed by script, items moved remotely; the factory made the rocket parts itself"
  }
 ]

@@ -73,3 +73,18 @@ now refuses to run. A true-graphics view needs the save problem fixed first (fin
 Claude picked the skill calls by hand (`scripts/skill.py` against a live `runner.py`) on a clean `iron_plate_throughput` map: find iron, then mine, smelt and collect with burner drills and a furnace. The environment's own check returned **reward 17.0, terminated True** against a quota of 16 iron plates per 60 game seconds. No console help, only the skills in `skills.py`. The starting inventory is the benchmark's normal lab-play kit. The transcript is `runs/claude-iron-plate-pass-2026-10-05.jsonl` on the Mac (`runs/` is gitignored, so it is not in the repo); about 8 calls.
 
 What this is and is not: one easy task of FLE's 24 (the 16 a minute iron plate task), passed by Claude, not by the trained model. The trained model stops after the first belt. This run shows the next moves it never learned: more drills into the same furnace, then `collect` from the furnace. Throughput held only while the furnace had room (its output filled at 50 plates and dropped to 0 until I collected), so the pass is a moment, not a steady factory.
+
+## Native server run (2026-12-28, assisted)
+
+No Docker, no FLE: Factorio's own Mac binary as a headless server (`scripts/native.sh server`), the real client joined to it, one watcher
+(`scripts/run-native.sh`) feeding the factory, logging milestones and launching. Saving and joining both work.
+
+- An empty rocket wins in 2.0.77 base game: `launch_rocket()` on a copy of the save set `finished_but_continuing`. No satellite or landing pad.
+- Barrels strand: empties shared to every field with a pumpjack piled up at a nearly dry one (160 of them) while the 1,440% field stopped.
+  Empties now go only to fillers that hold crude.
+- Gas is the real wall, not plastic plants. Count refineries first; a second plastic plant only helps once crude and gas are plentiful.
+- Four productivity-module-1 in the silo, before part 1: 87 crafts instead of 100. Research nothing else once the silo's techs are done.
+- Surplus steel ate the iron: stop feeding steel furnaces above a stock (3,000 is plenty for a rocket).
+- A circuit row is inserter-limited: bulk inserters on those tiles.
+- A tile that looks starved may just be at its demand cap. Check output stock before calling it a shortage.
+- `scripts/diag.py` shows what each row is missing; `scripts/bench.py` gives the ETA by Monte Carlo.

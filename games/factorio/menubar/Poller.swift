@@ -13,25 +13,25 @@ final class StatusPoller: ObservableObject {
     @Published var milestones: [Milestone] = []
     private var roadmapStamp: Date?
     private let roadmapPath = NSString(
-        string: "~/Documents/Code/conveyer/roadmap.md"
+        string: "~/Documents/Code/duke/games/factorio/roadmap.md"
     ).expandingTildeInPath
     private let researchPath = NSString(
-        string: "~/Documents/Code/conveyer/research.json"
+        string: "~/Documents/Code/duke/games/factorio/research.json"
     ).expandingTildeInPath
     private var mapStamp: Date?
     private let mapPath = NSString(
-        string: "~/Documents/Code/conveyer/preview.png"
+        string: "~/Documents/Code/duke/games/factorio/preview.png"
     ).expandingTildeInPath
     /// preview.png with real ground painted under the sprites (scripts/terrain.py); falls back to the flat render.
     private let terrainPath = NSString(
-        string: "~/Documents/Code/conveyer/preview_map.png"
+        string: "~/Documents/Code/duke/games/factorio/preview_map.png"
     ).expandingTildeInPath
 
     private let statusPath = NSString(
-        string: "~/Documents/Code/conveyer/status.json"
+        string: "~/Documents/Code/duke/games/factorio/status.json"
     ).expandingTildeInPath
     private let pidPath = NSString(
-        string: "~/Documents/Code/conveyer/runner.pid"
+        string: "~/Documents/Code/duke/games/factorio/runner.pid"
     ).expandingTildeInPath
     private var autoRestartedAt: Date?
 
@@ -46,7 +46,7 @@ final class StatusPoller: ObservableObject {
         }
     }
     private let scriptsDir = NSString(
-        string: "~/Documents/Code/conveyer/menubar"
+        string: "~/Documents/Code/duke/games/factorio/menubar"
     ).expandingTildeInPath
 
     /// Something is on screen: the popover is open or the live window is visible. Everything expensive keys off this.
@@ -56,7 +56,7 @@ final class StatusPoller: ObservableObject {
     @Published var lastFrame: Date?
     let marker = MarkerModel()
     private var timer: Timer?
-    private let watchPath = NSString(string: "~/Documents/Code/conveyer/.watching").expandingTildeInPath
+    private let watchPath = NSString(string: "~/Documents/Code/duke/games/factorio/.watching").expandingTildeInPath
 
     var watching: Bool { popoverShown || windowVisible }
 
