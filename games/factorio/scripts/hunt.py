@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """hunt.py [seconds]: the character walks into the nearest biter nest and clears it with his own gun, ammo and grenades, at 3x, so the factory keeps moving.
-The connected player rides along in the character, so the real game shows the fight. ASSISTED: he is dropped 45 tiles from the nest and can't be
+The connected player rides along in the character, so the real game shows the fight. ASSISTED: he is dropped within gun range of the nest (walking in got stuck on terrain) and can't be
 hurt while hunting (the feed scripts use his bag, so a death would stall the factory). Prints one line per event, then takes him home."""
 import sys, time
 from pathlib import Path
@@ -18,7 +18,7 @@ local h=ch.position local best,bd for _,e in pairs(s.find_entities_filtered{type
 if not best then rcon.print('NO NEST') return end
 local t=best.position local dx,dy=h.x-t.x,h.y-t.y local d=math.sqrt(dx*dx+dy*dy)
 if p and not p.character then p.set_controller{type=defines.controllers.character,character=ch} end
-if d>45 then local q=s.find_non_colliding_position('character',{t.x+dx/d*45,t.y+dy/d*45},20,1) if q then ch.teleport(q) end end
+if d>16 then local q=s.find_non_colliding_position('character',{t.x+dx/d*16,t.y+dy/d*16},20,1) if q then ch.teleport(q) end end
 ch.destructible=false ch.selected_gun_index=2 if p then p.zoom=0.8 end """ + KILLS + """
 rcon.print(h.x..' '..h.y..' '..t.x..' '..t.y..' '..k)"""
 # shoot what is closest, throw a grenade when it is in range, walk at the nest until the last spawner within 40 tiles is gone

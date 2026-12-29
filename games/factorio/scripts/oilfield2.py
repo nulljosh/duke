@@ -38,8 +38,8 @@ if not site:
 fx, fy = site["fx"], site["fy"]
 out = s.run("""local fx,fy=%g,%g
 put('assembling-machine-2',fx,fy,d.north,'crude-oil-barrel')
-put('fast-inserter',fx-2,fy+1,d.west) put('steel-chest',fx-3,fy+1)
-put('fast-inserter',fx+2,fy,d.west) put('steel-chest',fx+3,fy)
+put('bulk-inserter',fx-2,fy+1,d.west) put('steel-chest',fx-3,fy+1)
+put('bulk-inserter',fx+2,fy,d.west) put('steel-chest',fx+3,fy)
 power(fx,fy+2)
 rcon.print(table.concat(out,' | '))""" % (fx, fy))
 print("filler grid:", s.bridge(fx, fy + 2))
@@ -47,5 +47,5 @@ print("filler:", out or "ok", "| input route:", s.pipe((fx, fy - 2), first, box=
 fl = json.loads(FIL.read_text()) if FIL.exists() else [[264.5, 82.5]]
 if [fx, fy] not in fl: fl.append([fx, fy]); FIL.write_text(json.dumps(fl))
 print(s.run("""local fx,fy=%g,%g local fa=s.find_entities_filtered{name='assembling-machine-2',position={fx,fy},radius=0.5}[1] local c={} for _,e in pairs(s.find_entities_filtered{name='pumpjack',area={{-235,-430},{-195,-390}}}) do local k=st(e) c[k]=(c[k] or 0)+1 end local t={} for k,v in pairs(c) do t[#t+1]=k..'='..v end
-local i1=s.find_entities_filtered{name='inserter',position={fx-2,fy+1},radius=0.3}[1] local i2=s.find_entities_filtered{name='inserter',position={fx+2,fy},radius=0.3}[1]
+local i1=s.find_entities_filtered{name='bulk-inserter',position={fx-2,fy+1},radius=0.3}[1] local i2=s.find_entities_filtered{name='bulk-inserter',position={fx+2,fy},radius=0.3}[1]
 rcon.print('filler '..st(fa)..' crude '..(fa.fluidbox[1] and math.floor(fa.fluidbox[1].amount) or 0)..' inserters '..st(i1)..'/'..st(i2)..' | pumpjacks '..table.concat(t,','))""" % (fx, fy)))

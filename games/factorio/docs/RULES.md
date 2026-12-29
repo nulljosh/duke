@@ -4,7 +4,7 @@ What every session and every loop tick follows. Each rule is here because breaki
 
 ## Never
 
-- **Never join the game with a real Factorio client.** A join forces a map save. FLE's Lua state cannot be saved, so the server dies and the world rolls back.
+- **Never join an FLE server with a real Factorio client.** A join forces a map save. FLE's Lua state cannot be saved, so the server dies and the world rolls back. The native server (`scripts/native.sh`) loads no FLE, so joining and saving are fine there.
 - **Never `pkill -f` a pattern that appears in your own command line.** Kill by PID.
 - **Never write a wait loop without a deadline.** One waited 39 minutes on a file.
 - **Never run two callers against `step.sh`.** Results shift by one and a stale read looks like success.

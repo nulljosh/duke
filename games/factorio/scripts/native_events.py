@@ -15,6 +15,11 @@ rcon.print(si.rocket_parts..' '..(si.rocket_silo_status==defines.rocket_silo_sta
 parts, status, launched = int(parts), int(status), int(launched)
 
 
+def shot(name):
+    """A frame rendered by the connected real client, into its script-output/duke/ folder."""
+    run("local p=game.connected_players[1] local si=game.surfaces[1].find_entities_filtered{name='rocket-silo'}[1] if p then game.take_screenshot{player=p,by_player=p,surface=si.surface,position=si.position,resolution={1920,1080},zoom=0.8,path='duke/%s.png',show_gui=false,daytime=0} end" % name)
+
+
 def say(key, msg):
     if key in st["seen"]: return
     st["seen"].append(key)
@@ -38,7 +43,9 @@ if status and not launched:
     if p then p.zoom=0.6 end""")
     time.sleep(20)   # watchable launch: the character stands by the silo first
     r = run("local si=game.surfaces[1].find_entities_filtered{name='rocket-silo'}[1] rcon.print(tostring(si.launch_rocket()))")
-    if r == "true": say("launch", "Checkpoint: rocket launching (assisted run)")
+    if r == "true":
+        say("launch", "Checkpoint: rocket launching (assisted run)")
+        for i, wait in enumerate((2, 6, 8, 8, 6, 6)): time.sleep(wait); shot("launch-%d" % i)
     else: say("nolaunch", f"Launch refused by the game: {r}")
 if launched: say("launched", "Achievement: rocket launched (assisted run)")
 if won == "true" and "won" not in st["seen"]:

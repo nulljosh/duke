@@ -199,7 +199,7 @@ Duke is the one autopilot for games and software. Duolingo lives in `scripts/` a
 
 Hard rules that came along:
 - Never touch Game Dev Tycoon save slot 3, it is Joshua's real 2014 save. Our studio plays in slot 5.
-- Never let Factorio autosave, and never join its server with the real client. Either one crashes the server and rolls the world back.
+- On an FLE (Docker) server, never let Factorio autosave and never join with the real client: either one crashes it and rolls the world back. The native server (`games/factorio/scripts/native.sh`) does both safely.
 - Never commit sprites copied from a Steam install.
 - Back up a game's save folder before the first run, and play only in an empty slot.
 
