@@ -64,10 +64,17 @@ func _story(dt: float, follow: Callable, steer_to: Callable, run_to: Callable, s
 			A.car.global_position = Vector3(g.x, A.car.global_position.y, g.y); A.car_v = 0.0; A.car.reset_physics_interpolation()
 			_story_log("hop", {"to": [roundi(g.x), roundi(g.y)]})
 		# the road map can send a short walk the long way round (from False Creek's landing it did)
-		if easy and A.car == null and not A.entering and A.step().get("type", "") == "walk_to" and A.here().distance_to(A.goal()) > 40.0:
+		if easy and A.car == null and not A.entering and A.step().get("type", "") in ["walk_to", "pickup", "smash"] and A.here().distance_to(A.goal()) > (40.0 if A.step().get("type", "") == "walk_to" else 3.0):
 			var w: Vector2 = A.goal()
 			player.global_position = Vector3(w.x, 0.5, w.y); player.reset_physics_interpolation()
 			_story_log("hop", {"to": [roundi(w.x), roundi(w.y)]})
+		# the test bot cannot do a "smash" step (After Hours, the newest job): walk to the door and press E, as a player would
+		if A.step().get("type", "") == "smash" and not A.entering:
+			if A.car: A.auto.use = true
+			else:
+				var door: Vector2 = city.store.DOOR
+				if run_to.call(Vector3(door.x, 0.0, door.y)) < 2.0: stop.call(); A.auto.use = true
+			return true
 		_story_restore(dt)
 		if _story_unwedge(dt): return true
 		# no clock: let the game's auto drive do it. The bot's own driving is fast and wrecks the truck
