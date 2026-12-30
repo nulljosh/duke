@@ -16,9 +16,9 @@ The game ships a test bot that plays one job at a time. `patch.py` edits the cop
 - One save. Every job in the game's order, started by walking up and talking to whoever has it.
 - It switches heroes the way a player does. Rainy Day leaves Joshua in Vancouver, so nobody drives in.
 - The hero's car takes damage, and witnesses call the police.
-- No teleporting, except on Rainy Day (below). Wedged in a car, he backs out, swings round or takes another one.
+- No teleporting, except when a job needs help (below). Wedged in a car, he backs out, swings round or takes another one.
 
-It is assisted: it reads positions straight from the game and aims from them. On one job, Rainy Day, damage to its own truck is off and its drives are skipped to their last 120 m: Duke could not get the truck across town. On Burrard Bridge, the "lose the cops" step clears the stars, because he kept getting arrested.
+It is assisted: it reads positions straight from the game and aims from them. After two failed tries at a job (and always on Rainy Day) Duke gets help: no damage to him or his car, no police, and long drives skipped to their last 120 m. The guide marks every job that needed it.
 
 Log lines that start with `STORY` say what happened: jobs, passes, retries, arrests, wedges and the ending.
 

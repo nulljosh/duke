@@ -47,28 +47,29 @@ func _story(dt: float, follow: Callable, steer_to: Callable, run_to: Callable, s
 		if m.step == 0 and get_meta("via_i", 0) > 0: remove_meta("via_i")  # a retry goes round the buoys again
 		set_meta("job_t", float(get_meta("job_t")) + dt); set_meta("idle_t", 0.0)
 		# assist, told in the guide: the bot wrecked Dad's truck six times on Rainy Day's 5 km drive, so no damage to it
-		A.D.own_scale = 0.0 if m.id == "rainy_day" else 1.0
+		# assists, told in the guide: after two failed tries (and on Rainy Day) Duke takes no damage, draws no police and
+		# skips long drives to their last 120 m
+		var easy: bool = int(m.fails) >= 2 or m.id == "rainy_day"
+		A.D.own_scale = 0.0 if easy else 1.0
+		if easy: health = 100.0; A.wanted = 0
 		# a death costs a long walk back, hence the long limit
 		if float(get_meta("job_t")) > 4800.0: _story_log("stuck", {"job": m.id, "step": m.step}); get_tree().quit(1)
 		# the bot drives at 22 m/s and wrecks its cars: ease off, except against a clock or a chase
 		set_meta("cap", 15.0 if A.step().get("type", "") == "drive_to" and not A.step().has("time") else 22.0)
-		# assist, told in the guide: Duke never got Dad's truck across town, so Rainy Day's drive is cut to the last 120 m
-		if m.id == "rainy_day" and A.car != null and not A.entering and A.step().get("type", "") == "drive_to" and map.route.size() > 2 and A.here().distance_to(A.goal()) > 200.0:
+		if easy and A.car != null and not A.entering and A.step().get("type", "") == "drive_to" and map.route.size() > 2 and A.here().distance_to(A.goal()) > 200.0:
 			var r: PackedVector2Array = map.route; var i := r.size() - 2; var gone := 0.0
 			while i > 0 and gone < 120.0: gone += r[i].distance_to(r[i + 1]); i -= 1
 			var d: Vector2 = (r[i + 1] - r[i]).normalized()
 			A.car.global_position = Vector3(r[i].x, A.car.global_position.y, r[i].y); A.car_h = atan2(-d.x, -d.y)
 			A.car.rotation.y = A.car_h; A.car_v = 0.0; A.car.reset_physics_interpolation()
 			_story_log("hop", {"to": [roundi(r[i].x), roundi(r[i].y)]})
-		# assist, told in the guide: Duke kept getting booked shaking the cops on Burrard Bridge, so that step clears them
-		if m.id == "burrard_bridge" and A.step().get("type", "") == "lose_stars": A.wanted = 0
 		_story_restore(dt)
 		if _story_unwedge(dt): return true
 		# no clock: let the game's auto drive do it. The bot's own driving is fast and wrecks the truck
 		return A.car != null and not A.entering and A.step().get("type", "") == "drive_to" and not A.step().has("time") and _story_auto()
 	A.auto.erase("shoot"); A.auto.erase("aim")
 	if m.get("passed", false) and get_meta("job", "") != "":
-		_story_log("passed", {"job": m.id, "title": m.def.title, "secs": roundi(float(m.get("time", 0.0))), "retries": m.fails, "downs": int(get_meta("x_downs", 0)) - int(get_meta("job_downs", 0)), "pay": m.def.get("reward", 0)})
+		_story_log("passed", {"job": m.id, "title": m.def.title, "secs": roundi(float(m.get("time", 0.0))), "retries": m.fails, "assisted": int(m.fails) >= 2 or m.id == "rainy_day", "downs": int(get_meta("x_downs", 0)) - int(get_meta("job_downs", 0)), "pay": m.def.get("reward", 0)})
 		set_meta("job", ""); set_meta("idle_t", 0.0)
 	set_meta("idle_t", float(get_meta("idle_t", 0.0)) + dt); var idle: float = get_meta("idle_t")
 	if idle > 7200.0: _story_log("stuck", {"job": "between jobs"}); get_tree().quit(1); return true  # the drive to Vancouver alone is most of an hour

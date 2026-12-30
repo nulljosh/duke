@@ -73,7 +73,7 @@ Ben joins after 3 jobs, Dad after 6, Sarah after 9. Jobs start by talking to who
 
 ## How Duke did
 
-13 of 24 so far. Times are game time and include walking and retries. A down is a death or an arrest.
+14 of 24 so far. Times are game time and include walking and retries. A down is a death or an arrest.
 
 | Job | Who | Minutes | Retries | Downs |
 |---|---|---|---|---|
@@ -89,4 +89,5 @@ Ben joins after 3 jobs, Dad after 6, Sarah after 9. Jobs start by talking to who
 | Repo | Dad | 38.9 | 1 | 1 |
 | Seagull Season | Dad | 4.7 | 0 | 0 |
 | Spring Tension | Dad | 2.2 | 0 | 0 |
-| Rainy Day (Drives Skipped, Truck Damage Off) | Dad | 19.9 | 0 | 0 |
+| Rainy Day (assisted) | Dad | 19.9 | 0 | 0 |
+| Brainiac Bar | Joshua | 5.3 | 0 | 0 |
