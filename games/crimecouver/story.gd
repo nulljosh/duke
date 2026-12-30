@@ -75,11 +75,15 @@ func _story(dt: float, follow: Callable, steer_to: Callable, run_to: Callable, s
 				var door: Vector2 = city.store.DOOR
 				if run_to.call(Vector3(door.x, 0.0, door.y)) < 2.0: stop.call(); A.auto.use = true
 			return true
-		# the walk out of the store jams in the doorway, so he is set down on the street
-		var p3: Vector3 = player.global_position
-		if m.id == "after_hours" and A.car == null and not A.entering and A.step().get("type", "") in ["steal", "lose_stars", "drive_to"] and p3.x > -2.0 and p3.x < 20.0 and p3.z > 0.0 and p3.z < 30.0:
-			player.global_position = Vector3(-4.0, 0.5, 15.0); player.reset_physics_interpolation()
-			_story_log("hop", {"to": [-4, 15], "on": "foot"})
+		# the walk out of the store jams in the doorway and then back again, so he is set down beside the nearest car
+		if m.id == "after_hours" and A.car == null and not A.entering and A.step().get("type", "") in ["steal", "lose_stars", "drive_to"]:
+			var c: Node3D = car_near.call()
+			if c:
+				if player.global_position.distance_to(c.global_position) < 3.5: stop.call(); A.auto.use = true
+				else:
+					player.global_position = c.global_position + c.global_basis.x * 2.2 + Vector3(0.0, 0.3, 0.0); player.reset_physics_interpolation()
+					_story_log("hop", {"to": [roundi(c.global_position.x), roundi(c.global_position.z)], "on": "foot"})
+				return true
 		_story_restore(dt)
 		if _story_unwedge(dt): return true
 		# no clock: let the game's auto drive do it. The bot's own driving is fast and wrecks the truck
