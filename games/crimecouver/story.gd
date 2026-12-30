@@ -49,7 +49,8 @@ func _story(dt: float, follow: Callable, steer_to: Callable, run_to: Callable, s
 		# assist, told in the guide: the bot wrecked Dad's truck six times on Rainy Day's 5 km drive, so no damage to it
 		# assists, told in the guide: after two failed tries (and on Rainy Day) Duke takes no damage, draws no police and
 		# skips long drives to their last 120 m
-		var easy: bool = int(m.fails) >= 2 or m.id == "rainy_day"
+		var easy: bool = int(m.fails) >= 2 or m.id == "rainy_day" or float(get_meta("job_t")) > 900.0
+		if easy: set_meta("helped", m.id)
 		A.D.own_scale = 0.0 if easy else 1.0
 		if easy:
 			health = 100.0
@@ -68,7 +69,7 @@ func _story(dt: float, follow: Callable, steer_to: Callable, run_to: Callable, s
 		return A.car != null and not A.entering and A.step().get("type", "") == "drive_to" and not A.step().has("time") and _story_auto()
 	A.auto.erase("shoot"); A.auto.erase("aim")
 	if m.get("passed", false) and get_meta("job", "") != "":
-		_story_log("passed", {"job": m.id, "title": m.def.title, "secs": roundi(float(m.get("time", 0.0))), "retries": m.fails, "assisted": int(m.fails) >= 2 or m.id == "rainy_day", "downs": int(get_meta("x_downs", 0)) - int(get_meta("job_downs", 0)), "pay": m.def.get("reward", 0)})
+		_story_log("passed", {"job": m.id, "title": m.def.title, "secs": roundi(float(m.get("time", 0.0))), "retries": m.fails, "assisted": get_meta("helped", "") == m.id, "downs": int(get_meta("x_downs", 0)) - int(get_meta("job_downs", 0)), "pay": m.def.get("reward", 0)})
 		set_meta("job", ""); set_meta("idle_t", 0.0)
 	set_meta("idle_t", float(get_meta("idle_t", 0.0)) + dt); var idle: float = get_meta("idle_t")
 	if idle > 7200.0: _story_log("stuck", {"job": "between jobs"}); get_tree().quit(1); return true  # the drive to Vancouver alone is most of an hour
