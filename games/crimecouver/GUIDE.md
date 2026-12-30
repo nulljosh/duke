@@ -1,6 +1,6 @@
 # How to beat Crimecouver
 
-24 jobs, four people, one city. Joshua starts in Brookswood.
+25 jobs, four people, one city. Joshua starts in Brookswood.
 
 ## The best order
 
@@ -9,6 +9,7 @@
 3. Ben's five jobs.
 4. Dad's five jobs. Rainy Day hands you to Joshua halfway through and leaves him in Vancouver, so the 30 km drive never happens.
 5. Joshua's other eight, then Sarah's three.
+6. After Hours, the break-in Sarah gives Joshua.
 
 Ben joins after 3 jobs, Dad after 6, Sarah after 9. Jobs start by talking to whoever is waiting: walk up and press E. The map (M) shows where to go next.
 
@@ -70,6 +71,7 @@ Ben joins after 3 jobs, Dad after 6, Sarah after 9. Jobs start by talking to who
 - **Guest Wi-Fi** ($900). Stay in range while you guess the password, drop two vests, lose one star.
 - **Two-Factor** ($2200). Chase the bookkeeper for the phone, then reach Vance's office inside 240 seconds.
 - **Exit Interview** ($4000). Copy the files, drop two vests, wreck the boss's car, take the server, lose one star.
+- **After Hours** ($6000). Sarah's break-in, played as Joshua. Break the Orchard Store's door with E, clear all four tables, then go back out the way you came in. The alarm brings three stars. Get a car, lose them and take it all to the fence by the Steam Clock.
 
 ## How Duke did
 
