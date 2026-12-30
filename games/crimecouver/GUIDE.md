@@ -70,3 +70,19 @@ Ben joins after 3 jobs, Dad after 6, Sarah after 9. Jobs start by talking to who
 - **Guest Wi-Fi** ($900). Stay in range while you guess the password, drop two vests, lose one star.
 - **Two-Factor** ($2200). Chase the bookkeeper for the phone, then reach Vance's office inside 240 seconds.
 - **Exit Interview** ($4000). Copy the files, drop two vests, wreck the boss's car, take the server, lose one star.
+
+## How Duke did
+
+9 of 24 so far. Times are game time and include walking and retries. A down is a death or an arrest.
+
+| Job | Who | Minutes | Retries | Downs |
+|---|---|---|---|---|
+| Four Bucks | Joshua | 1.2 | 0 | 0 |
+| Overdue | Joshua | 2.5 | 0 | 0 |
+| Side Hustle | Joshua | 2.1 | 0 | 0 |
+| No Pay, No Door | Ben | 6.9 | 0 | 0 |
+| Sliding Doors | Ben | 4.3 | 0 | 0 |
+| Smart Garage | Ben | 35.3 | 2 | 1 |
+| Door Hangers | Ben | 8.6 | 0 | 0 |
+| Liquor Run | Ben | 7.3 | 0 | 0 |
+| Dad's Hard Drive | Dad | 20.3 | 2 | 2 |

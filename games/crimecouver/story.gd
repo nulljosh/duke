@@ -40,7 +40,7 @@ func _story(dt: float, follow: Callable, steer_to: Callable, run_to: Callable, s
 			_story_log("job", {"job": m.id, "title": m.def.title})
 		if m.step == 0 and get_meta("via_i", 0) > 0: remove_meta("via_i")  # a retry goes round the buoys again
 		set_meta("job_t", float(get_meta("job_t")) + dt); set_meta("idle_t", 0.0)
-		if float(get_meta("job_t")) > 2400.0: _story_log("stuck", {"job": m.id, "step": m.step}); get_tree().quit(1)
+		if float(get_meta("job_t")) > 4800.0:  # a death costs a long walk back _story_log("stuck", {"job": m.id, "step": m.step}); get_tree().quit(1)
 		return _story_unwedge(dt)
 	A.auto.erase("shoot"); A.auto.erase("aim")
 	if m.get("passed", false) and get_meta("job", "") != "":
@@ -113,12 +113,17 @@ func _story_shuns(c: Node3D) -> bool: return story and _shun_t > 0.0 and c == _s
 
 ## Stalled in a car for any reason (a cop behind and a parked car ahead will do it): back out with the wheel over, drive
 ## out the other way, and after four goes at one spot leave the car. Never into somebody on foot.
-var _queue_t := 0.0
+var _queue_t := 0.0; var _auto_t := 0.0
 var _out_t := 0.0; var _out_s := 1.0; var _stall_at := Vector2.INF; var _stall_t := 0.0; var _tries := 0; var _tries_at := Vector2.INF
 func _story_unwedge(dt: float) -> bool:
 	var A: Node3D = action
 	if not A.car or A.entering or A.step().get("type", "") == "ride": _stall_t = 0.0; _out_t = 0.0; return false
 	var me: Vector2 = A.here(); var fw := Vector2(-sin(A.car_h), -cos(A.car_h))
+	if _auto_t > 0.0:  # auto drive has the wheel: it goes round parked cars by itself
+		_auto_t -= dt
+		if _auto_t > 0.0 and A.autopilot and A.step().get("type", "") == "drive_to": return true
+		_auto_t = 0.0; _stall_t = 0.0
+		if A.autopilot: A.toggle_autopilot()  # arrived, gave up or out of time: back to driving it himself
 	if _out_t > 0.0:
 		_out_t -= dt
 		var back := _out_t > 1.6; var way := -fw if back else fw; var clear := true
@@ -139,6 +144,10 @@ func _story_unwedge(dt: float) -> bool:
 	var tip := me + fw * 2.6
 	print("STORY-PROBE nose ", tip.round(), " wall ", city.blocked(tip), " poles ", props.posts_near(tip).filter(func(q): return q.distance_to(tip) < 2.5).size(), " path ", Array(get_meta("path", PackedVector2Array())).slice(0, 4).map(func(q): return q.round()))
 	if _tries == 3: _story_reroute(me + fw * 25.0)
+	if A.step().get("type", "") == "drive_to" and not A.autopilot:
+		for a in ["forward", "back", "left", "right"]: Input.action_release(a)  # or it thinks he took the wheel back
+		A.auto.erase("throttle"); A.auto.erase("steer"); A.toggle_autopilot()
+		if A.autopilot: _auto_t = 40.0; return true
 	if _tries > 4 and not A.step().get("this", false):
 		_tries = 0; _shun = A.car; _shun_t = 40.0; A.auto.throttle = 0.0; A.auto.use = true
 	else: _out_s = -_out_s; _out_t = 3.2
