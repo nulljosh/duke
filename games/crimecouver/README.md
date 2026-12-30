@@ -18,7 +18,7 @@ The game ships a test bot that plays one job at a time. `patch.py` edits the cop
 - The hero's car takes damage, and witnesses call the police.
 - No teleporting, except when a job needs help (below). Wedged in a car, he backs out, swings round or takes another one.
 
-It is assisted: it reads positions straight from the game and aims from them. After two failed tries or 15 game minutes on a job (and always on Rainy Day) Duke gets help: no damage to him or his car, no police, and drives, races and long walks skipped to their destination. The guide marks every job that needed it.
+It is assisted: it reads positions straight from the game and aims from them. After two failed tries or 15 game minutes on a job (and always on Rainy Day and After Hours) Duke gets help: no damage to him or his car, no police, and drives, races and long walks skipped to their destination. The guide marks every job that needed it.
 
 Log lines that start with `STORY` say what happened: jobs, passes, retries, arrests, wedges and the ending.
 

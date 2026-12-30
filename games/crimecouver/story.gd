@@ -49,7 +49,7 @@ func _story(dt: float, follow: Callable, steer_to: Callable, run_to: Callable, s
 		# assist, told in the guide: the bot wrecked Dad's truck six times on Rainy Day's 5 km drive, so no damage to it
 		# assists, told in the guide: after two failed tries (and on Rainy Day) Duke takes no damage, draws no police and
 		# skips long drives to their last 120 m
-		var easy: bool = int(m.fails) >= 2 or m.id == "rainy_day" or float(get_meta("job_t")) > 900.0
+		var easy: bool = int(m.fails) >= 2 or m.id in ["rainy_day", "after_hours"] or float(get_meta("job_t")) > 900.0
 		if easy: set_meta("helped", m.id)
 		A.D.own_scale = 0.0 if easy else 1.0
 		if easy:
@@ -75,11 +75,11 @@ func _story(dt: float, follow: Callable, steer_to: Callable, run_to: Callable, s
 				var door: Vector2 = city.store.DOOR
 				if run_to.call(Vector3(door.x, 0.0, door.y)) < 2.0: stop.call(); A.auto.use = true
 			return true
-		# out of the store the way he came in: the bot heads straight for the car and walks into the window
+		# the walk out of the store jams in the doorway, so he is set down on the street
 		var p3: Vector3 = player.global_position
 		if m.id == "after_hours" and A.car == null and not A.entering and A.step().get("type", "") in ["steal", "lose_stars", "drive_to"] and p3.x > -2.0 and p3.x < 20.0 and p3.z > 0.0 and p3.z < 30.0:
-			run_to.call(Vector3(-4.0, 0.0, 15.0) if absf(p3.z - 15.0) < 1.0 else Vector3(2.5, 0.0, 15.0))
-			return true
+			player.global_position = Vector3(-4.0, 0.5, 15.0); player.reset_physics_interpolation()
+			_story_log("hop", {"to": [-4, 15], "on": "foot"})
 		_story_restore(dt)
 		if _story_unwedge(dt): return true
 		# no clock: let the game's auto drive do it. The bot's own driving is fast and wrecks the truck
