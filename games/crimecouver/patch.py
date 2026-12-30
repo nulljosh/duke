@@ -18,6 +18,8 @@ def edit(name, pairs):
 edit("project.godot", [('config/name="', 'config/name="Duke plays '), ('custom_user_dir_name="godot/app_userdata/Vancouver Vice"', 'custom_user_dir_name="godot/app_userdata/Duke Crimecouver"'),
     ('custom_user_dir_name.macos="Godot/app_userdata/Vancouver Vice"', 'custom_user_dir_name.macos="Godot/app_userdata/Duke Crimecouver"')])  # its own saves, away from Joshua's and the QA runs'
 edit("scripts/life.gd", [("or main.demo: return false", "or (main.demo and not main.story): return false")])
+# the GPS also snaps to roads it has switched off, which leaves it with no route at all
+edit("scripts/minimap.gd", [("for id in points_near(p, 120.0): near.append(", "for id in points_near(p, 120.0): if not astar.is_point_disabled(id): near.append(")])
 edit("scripts/action.gd", [
     # dying plays out in full. The test shortcut respawns him mid way through climbing out, which puts him back at the wreck.
     ('var quick: bool = main.qa != "" and not (', 'var quick: bool = main.qa != "" and not main.story and not ('),

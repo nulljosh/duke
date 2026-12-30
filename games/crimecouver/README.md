@@ -27,3 +27,5 @@ Log lines that start with `STORY` say what happened: jobs, passes, retries, arre
 - Auto drive (G) does not know about red lights. After 2.5 s behind a queued car it backs up and goes round it (`action.gd` `_autopilot`, which never looks at the `queued` flag in `traffic.gd`).
 - The GPS never routes over Highway 1: `minimap.gd` `DRIVE` leaves out `motorway`.
 - `docs/guide.md` covers 19 of the 24 jobs.
+- Auto drive circles for ever on West 4th under the Granville Bridge: the GPS graph in `minimap.gd` is flat, so it snaps the car onto the bridge overhead and back. Duke's copy takes those bridge points off the map.
+- `minimap.gd` `nearest()` can return a switched-off point, which gives no route.

@@ -26,6 +26,7 @@ func _story(dt: float, follow: Callable, steer_to: Callable, run_to: Callable, s
 	var A: Node3D = action; var m: Dictionary = A.mission
 	set_meta("x_clock", _story_clock() + dt); _shun_t = maxf(0.0, _shun_t - dt)
 	if switching or A.dying: return true
+	_story_gps()
 	if int(demo_t / 10.0) != int((demo_t - dt) / 10.0):  # a heartbeat, so a jam explains itself
 		var hb = car_near.call()
 		print("HB car ", A.car != null, " entering ", A.entering, " phys ", player.is_physics_processing(), " nearest_car ", snappedf(hb.global_position.distance_to(player.global_position), 0.1) if hb else -1.0,
@@ -106,6 +107,14 @@ func _story_auto() -> bool:
 		for a in ["forward", "back", "left", "right", "run"]: Input.action_release(a)
 		A.auto.erase("throttle"); A.auto.erase("steer"); A.toggle_autopilot()
 	return A.autopilot
+
+## The GPS is flat, so under the Granville Bridge on West 4th it snaps a car up onto the bridge and back, and he circles
+## for ever. Take the bridge's points off the map right there. ponytail: one known spot, add others as they turn up.
+func _story_gps() -> void:
+	if has_meta("gps_fixed") or area != "downtown" or map.astar.get_point_count() == 0: return
+	set_meta("gps_fixed", true)
+	for id in map.points_near(Vector2(-1430.0, 1708.0), 40.0):
+		if absf(map.astar.get_point_position(id).y - 1708.0) > 10.0: map.astar.set_point_disabled(id, true)
 
 ## Out of Brookswood by road, over Highway 1, into Vancouver.
 func _story_road(follow: Callable, steer_to: Callable, run_to: Callable, stop: Callable, car_near: Callable, in_reach: Callable) -> void:
