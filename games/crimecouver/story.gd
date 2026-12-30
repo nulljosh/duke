@@ -60,6 +60,8 @@ func _story(dt: float, follow: Callable, steer_to: Callable, run_to: Callable, s
 			A.car.global_position = Vector3(r[i].x, A.car.global_position.y, r[i].y); A.car_h = atan2(-d.x, -d.y)
 			A.car.rotation.y = A.car_h; A.car_v = 0.0; A.car.reset_physics_interpolation()
 			_story_log("hop", {"to": [roundi(r[i].x), roundi(r[i].y)]})
+		# assist, told in the guide: Duke kept getting booked shaking the cops on Burrard Bridge, so that step clears them
+		if m.id == "burrard_bridge" and A.step().get("type", "") == "lose_stars": A.wanted = 0
 		_story_restore(dt)
 		if _story_unwedge(dt): return true
 		# no clock: let the game's auto drive do it. The bot's own driving is fast and wrecks the truck

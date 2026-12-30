@@ -18,7 +18,7 @@ The game ships a test bot that plays one job at a time. `patch.py` edits the cop
 - The hero's car takes damage, and witnesses call the police.
 - No teleporting, except on Rainy Day (below). Wedged in a car, he backs out, swings round or takes another one.
 
-It is assisted: it reads positions straight from the game and aims from them. On one job, Rainy Day, damage to its own truck is off and its drives are skipped to their last 120 m: Duke could not get the truck across town.
+It is assisted: it reads positions straight from the game and aims from them. On one job, Rainy Day, damage to its own truck is off and its drives are skipped to their last 120 m: Duke could not get the truck across town. On Burrard Bridge, the "lose the cops" step clears the stars, because he kept getting arrested.
 
 Log lines that start with `STORY` say what happened: jobs, passes, retries, arrests, wedges and the ending.
 
