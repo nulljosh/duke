@@ -47,7 +47,9 @@ targets:
         NSAppTransportSecurity:
           NSAllowsArbitraryLoads: true
         WKApplication: true
-        WKWatchOnly: true
+        WKCompanionAppBundleIdentifier: com.nulljosh.cruise-status
+        WKRunsIndependentlyOfCompanionApp: true
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
     settings:
       base:
         PRODUCT_NAME: Duke
@@ -79,6 +81,8 @@ targets:
     dependencies:
       - target: DukeWidget-iOS
         embed: true
+      # The watch app, inside the iPhone app.
+      - target: DukeStatus-watchOS
   # The widget is its own process, so it reuses the app's sources rather than
   # keeping a second copy of the model. DukeStatusApp.swift is excluded —
   # two @main attributes in one module do not compile.
