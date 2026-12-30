@@ -15,6 +15,7 @@
   {"id": "mirage", "name": "Mirage", "status": "beaten", "line": "Our own platformer inside Joshua Tree, played from its state lines.", "symbol": "sun.dust", "dir": "mirage", "play": ["python3", "-u", "mirage.py", "host"], "color": "9a4a1f"},
   {"id": "stardew", "name": "Stardew Valley", "status": "playing", "line": "Duke Farm, spring year 1. The goal is the Community Center.",
         "goal": { "of": 30, "unit": "bundles", "have": 0 }, "symbol": "leaf.arrow.circlepath", "steam": 413150, "dir": "stardew", "play": ["python3", "-u", "sv.py"], "color": "4a8c2a"},
+  {"id": "crimecouver", "name": "Crimecouver", "status": "playing", "line": "Our own crime game, new game to credits, with no window.", "symbol": "car", "dir": "crimecouver", "play": ["sh", "play.sh"], "color": "1f4e79"},
   {"id": "undertale", "name": "Undertale", "status": "queue", "line": "A pacifist run. The bullet hell is the hard part.", "symbol": "heart", "steam": 391540, "dir": "undertale", "color": "8a1c2b"},
   {"id": "ftl", "name": "FTL: Faster Than Light", "status": "queue", "line": "Pausable, an hour a run. Goal is the Flagship.", "symbol": "airplane", "steam": 212680, "dir": "ftl", "color": "2c4a7a"},
   {"id": "plague", "name": "Plague Inc: Evolved", "status": "queue", "line": "One decision screen, short games.", "symbol": "allergens", "steam": 246620, "dir": "plague", "color": "5a6b2a"},

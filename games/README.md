@@ -19,6 +19,7 @@ Give it a `goal` and it gets a progress bar: `{ "of": 201, "unit": "treasures", 
 | Pokemon Sapphire | `pokemon/` | Playing as Stitch with Treecko; headless libmgba player, stream to Twitch pending |
 | Stardew Valley | `stardew/` | Playing since 2026-11-29: Duke Farm, read through the Duke Bridge SMAPI mod. Goal: the Community Center |
 | Mirage (Joshua Tree's platformer) | `mirage/` | Played by the Joshua Tree loop |
+| Crimecouver (our own) | `crimecouver/` | Playing the story, headless |
 
 ## Queue
 
