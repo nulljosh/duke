@@ -52,6 +52,7 @@ func _story(dt: float, follow: Callable, steer_to: Callable, run_to: Callable, s
 		if float(get_meta("job_t")) > 4800.0: _story_log("stuck", {"job": m.id, "step": m.step}); get_tree().quit(1)
 		# the bot drives at 22 m/s and wrecks its cars: ease off, except against a clock or a chase
 		set_meta("cap", 15.0 if A.step().get("type", "") == "drive_to" and not A.step().has("time") else 22.0)
+		_story_restore(dt)
 		if _story_unwedge(dt): return true
 		# no clock: let the game's auto drive do it. The bot's own driving is fast and wrecks the truck
 		return A.car != null and not A.entering and A.step().get("type", "") == "drive_to" and not A.step().has("time") and _story_auto()
@@ -152,6 +153,8 @@ func _story_shuns(c: Node3D) -> bool: return story and _shun_t > 0.0 and c == _s
 ## out the other way, and after four goes at one spot leave the car. Never into somebody on foot.
 var _wedges := PackedVector2Array()
 var _best := INF; var _best_at := Vector2.ZERO; var _best_fw := Vector2.ZERO; var _noprog := 0.0; var _prog_step := ""
+var _off: Array = []
+var _off_t := 0.0
 var _enter_t := 0.0
 var _queue_t := 0.0; var _auto_t := 0.0
 var _out_t := 0.0; var _out_s := 1.0; var _stall_at := Vector2.INF; var _stall_t := 0.0; var _tries := 0; var _tries_at := Vector2.INF
@@ -203,6 +206,15 @@ func _story_unwedge(dt: float) -> bool:
 	return true
 
 ## Three goes at one spot: this road is not getting him there. Take it off the GPS and go round, as a driver would.
+## Detours pile up and leave the truck with no way out: give the roads back after five minutes, or when the GPS has nothing.
+func _story_restore(dt: float) -> void:
+	_off_t += dt
+	if _off.is_empty() or (_off_t < 300.0 and (action.car == null or map.route.size() > 1)): return
+	for id in _off: map.astar.set_point_disabled(id, false)
+	_off.clear(); _wedges.clear(); _off_t = 0.0
+	if has_meta("path_to"): remove_meta("path_to")
+	_story_log("restored", {})
+
 func _story_reroute(at: Vector2) -> void:
 	var off := []
 	for id in map.points_near(at, 30.0):
@@ -212,6 +224,7 @@ func _story_reroute(at: Vector2) -> void:
 	if way.size() < 2:  # that was the only way
 		for id in off: map.astar.set_point_disabled(id, false)
 		return
+	_off.append_array(off); _off_t = 0.0
 	remove_meta("path_to"); _story_log("reroute", {"at": [roundi(at.x), roundi(at.y)], "points": off.size()})
 
 func _story_foot_wedged() -> void:
