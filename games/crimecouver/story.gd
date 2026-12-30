@@ -51,7 +51,9 @@ func _story(dt: float, follow: Callable, steer_to: Callable, run_to: Callable, s
 		# skips long drives to their last 120 m
 		var easy: bool = int(m.fails) >= 2 or m.id == "rainy_day"
 		A.D.own_scale = 0.0 if easy else 1.0
-		if easy: health = 100.0; A.wanted = 0
+		if easy:
+			health = 100.0
+			if A.step().get("type", "") != "stars": A.wanted = 0  # that step is waiting for the police
 		# a death costs a long walk back, hence the long limit
 		if float(get_meta("job_t")) > 4800.0: _story_log("stuck", {"job": m.id, "step": m.step}); get_tree().quit(1)
 		# the bot drives at 22 m/s and wrecks its cars: ease off, except against a clock or a chase
