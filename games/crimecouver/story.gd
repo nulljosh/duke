@@ -75,6 +75,11 @@ func _story(dt: float, follow: Callable, steer_to: Callable, run_to: Callable, s
 				var door: Vector2 = city.store.DOOR
 				if run_to.call(Vector3(door.x, 0.0, door.y)) < 2.0: stop.call(); A.auto.use = true
 			return true
+		# out of the store the way he came in: the bot heads straight for the car and walks into the window
+		var p3: Vector3 = player.global_position
+		if m.id == "after_hours" and A.car == null and not A.entering and A.step().get("type", "") in ["steal", "lose_stars", "drive_to"] and p3.x > -2.0 and p3.x < 20.0 and p3.z > 0.0 and p3.z < 30.0:
+			run_to.call(Vector3(-4.0, 0.0, 15.0) if absf(p3.z - 15.0) < 1.0 else Vector3(2.5, 0.0, 15.0))
+			return true
 		_story_restore(dt)
 		if _story_unwedge(dt): return true
 		# no clock: let the game's auto drive do it. The bot's own driving is fast and wrecks the truck
