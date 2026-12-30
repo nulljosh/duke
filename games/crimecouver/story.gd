@@ -27,6 +27,11 @@ func _story(dt: float, follow: Callable, steer_to: Callable, run_to: Callable, s
 	set_meta("x_clock", _story_clock() + dt); _shun_t = maxf(0.0, _shun_t - dt)
 	if switching or A.dying: return true
 	_story_gps()
+	# the climb into a car can die on a script error (driver.gd) and leave him frozen half way for good: stand him up
+	_enter_t = _enter_t + dt if A.entering else 0.0
+	if _enter_t > 20.0:
+		_enter_t = 0.0; A.entering = false; player.set_physics_process(true); player.collision_layer = 1; player.collision_mask = 3; player.visible = true
+		_story_count("unfroze"); _story_log("unfroze", {"job": A.mission.get("id", "")})
 	if int(demo_t / 10.0) != int((demo_t - dt) / 10.0):  # a heartbeat, so a jam explains itself
 		var hb = car_near.call()
 		print("HB car ", A.car != null, " entering ", A.entering, " phys ", player.is_physics_processing(), " nearest_car ", snappedf(hb.global_position.distance_to(player.global_position), 0.1) if hb else -1.0,
@@ -145,6 +150,7 @@ func _story_shuns(c: Node3D) -> bool: return story and _shun_t > 0.0 and c == _s
 ## out the other way, and after four goes at one spot leave the car. Never into somebody on foot.
 var _wedges := PackedVector2Array()
 var _best := INF; var _best_at := Vector2.ZERO; var _best_fw := Vector2.ZERO; var _noprog := 0.0; var _prog_step := ""
+var _enter_t := 0.0
 var _queue_t := 0.0; var _auto_t := 0.0
 var _out_t := 0.0; var _out_s := 1.0; var _stall_at := Vector2.INF; var _stall_t := 0.0; var _tries := 0; var _tries_at := Vector2.INF
 func _story_unwedge(dt: float) -> bool:

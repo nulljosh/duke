@@ -29,3 +29,4 @@ Log lines that start with `STORY` say what happened: jobs, passes, retries, arre
 - `docs/guide.md` covers 19 of the 24 jobs.
 - Auto drive circles for ever on West 4th under the Granville Bridge: the GPS graph in `minimap.gd` is flat, so it snaps the car onto the bridge overhead and back. Duke's copy takes those bridge points off the map.
 - `minimap.gd` `nearest()` can return a switched-off point, which gives no route.
+- Climbing into a truck as it is wrecked can leave the hero frozen for good: `driver.gd` `figure` throws, the climb never ends and `entering` stays true. Duke stands him up after 20 seconds.
