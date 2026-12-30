@@ -46,6 +46,8 @@ func _story(dt: float, follow: Callable, steer_to: Callable, run_to: Callable, s
 			_story_log("job", {"job": m.id, "title": m.def.title})
 		if m.step == 0 and get_meta("via_i", 0) > 0: remove_meta("via_i")  # a retry goes round the buoys again
 		set_meta("job_t", float(get_meta("job_t")) + dt); set_meta("idle_t", 0.0)
+		# assist, told in the guide: the bot wrecked Dad's truck six times on Rainy Day's 5 km drive, so no damage to it
+		A.D.own_scale = 0.0 if m.id == "rainy_day" else 1.0
 		# a death costs a long walk back, hence the long limit
 		if float(get_meta("job_t")) > 4800.0: _story_log("stuck", {"job": m.id, "step": m.step}); get_tree().quit(1)
 		# the bot drives at 22 m/s and wrecks its cars: ease off, except against a clock or a chase
