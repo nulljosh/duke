@@ -44,7 +44,9 @@ func _story(dt: float, follow: Callable, steer_to: Callable, run_to: Callable, s
 		if float(get_meta("job_t")) > 4800.0: _story_log("stuck", {"job": m.id, "step": m.step}); get_tree().quit(1)
 		# the bot drives at 22 m/s and wrecks its cars: ease off, except against a clock or a chase
 		set_meta("cap", 15.0 if A.step().get("type", "") == "drive_to" and not A.step().has("time") else 22.0)
-		return _story_unwedge(dt)
+		if _story_unwedge(dt): return true
+		# no clock: let the game's auto drive do it. The bot's own driving is fast and wrecks the truck
+		return A.car != null and not A.entering and A.step().get("type", "") == "drive_to" and not A.step().has("time") and _story_auto()
 	A.auto.erase("shoot"); A.auto.erase("aim")
 	if m.get("passed", false) and get_meta("job", "") != "":
 		_story_log("passed", {"job": m.id, "title": m.def.title, "secs": roundi(float(m.get("time", 0.0))), "retries": m.fails, "downs": int(get_meta("x_downs", 0)) - int(get_meta("job_downs", 0)), "pay": m.def.get("reward", 0)})
@@ -89,6 +91,22 @@ func _story_left(h: String) -> bool:
 		if action.MISSIONS[id].get("hero", "") == h and not id in action.done: return true
 	return false
 
+## True while auto drive has the wheel (or he is sat at a red light). The last 30 m are the bot's.
+func _story_auto() -> bool:
+	var A: Node3D = action
+	var fw := Vector2(-sin(A.car_h), -cos(A.car_h))
+	_queue_t = _queue_t + get_process_delta_time() if A.traffic.ahead(A.here(), fw, 7.0 + absf(A.car_v) * 1.1)[2] else 0.0
+	if _queue_t > 0.0 and _queue_t < 40.0:
+		if A.autopilot: A.toggle_autopilot()
+		A.auto.throttle = -1.0 if A.car_v > 0.5 else 0.0; A.auto.steer = 0.0; _stall_t = 0.0; return true
+	if A.here().distance_to(A.goal()) < 30.0:
+		if A.autopilot: A.toggle_autopilot()
+		return false
+	if not A.autopilot:
+		for a in ["forward", "back", "left", "right", "run"]: Input.action_release(a)
+		A.auto.erase("throttle"); A.auto.erase("steer"); A.toggle_autopilot()
+	return A.autopilot
+
 ## Out of Brookswood by road, over Highway 1, into Vancouver.
 func _story_road(follow: Callable, steer_to: Callable, run_to: Callable, stop: Callable, car_near: Callable, in_reach: Callable) -> void:
 	var A: Node3D = action
@@ -117,6 +135,7 @@ func _story_shuns(c: Node3D) -> bool: return story and _shun_t > 0.0 and c == _s
 ## Stalled in a car for any reason (a cop behind and a parked car ahead will do it): back out with the wheel over, drive
 ## out the other way, and after four goes at one spot leave the car. Never into somebody on foot.
 var _wedges := PackedVector2Array()
+var _best := INF; var _best_at := Vector2.ZERO; var _best_fw := Vector2.ZERO; var _noprog := 0.0; var _prog_step := ""
 var _queue_t := 0.0; var _auto_t := 0.0
 var _out_t := 0.0; var _out_s := 1.0; var _stall_at := Vector2.INF; var _stall_t := 0.0; var _tries := 0; var _tries_at := Vector2.INF
 func _story_unwedge(dt: float) -> bool:
@@ -128,6 +147,13 @@ func _story_unwedge(dt: float) -> bool:
 		if _auto_t > 0.0 and A.autopilot and A.step().get("type", "") == "drive_to": return true
 		_auto_t = 0.0; _stall_t = 0.0
 		if A.autopilot: A.toggle_autopilot()  # arrived, gave up or out of time: back to driving it himself
+	if A.step().get("type", "") == "drive_to":  # no nearer the goal for two minutes: something on that road will not let him by
+		var key := str(A.mission.get("id", ""), " ", A.mission.get("step", 0))
+		if key != _prog_step: _prog_step = key; _best = INF; _noprog = 0.0
+		var left: float = me.distance_to(A.goal())
+		if left < _best - 60.0: _best = left; _best_at = me; _best_fw = fw; _noprog = 0.0
+		_noprog += dt
+		if _noprog > 120.0: _noprog = 0.0; _story_reroute(_best_at + _best_fw * 30.0)
 	if _out_t > 0.0:
 		_out_t -= dt
 		var back := _out_t > 1.6; var way := -fw if back else fw; var clear := true
