@@ -58,13 +58,10 @@ func _story(dt: float, follow: Callable, steer_to: Callable, run_to: Callable, s
 		if float(get_meta("job_t")) > 4800.0: _story_log("stuck", {"job": m.id, "step": m.step}); get_tree().quit(1)
 		# the bot drives at 22 m/s and wrecks its cars: ease off, except against a clock or a chase
 		set_meta("cap", 15.0 if A.step().get("type", "") == "drive_to" and not A.step().has("time") else 22.0)
-		if easy and A.car != null and not A.entering and A.step().get("type", "") == "drive_to" and map.route.size() > 2 and A.here().distance_to(A.goal()) > 200.0:
-			var r: PackedVector2Array = map.route; var i := r.size() - 2; var gone := 0.0
-			while i > 0 and gone < 120.0: gone += r[i].distance_to(r[i + 1]); i -= 1
-			var d: Vector2 = (r[i + 1] - r[i]).normalized()
-			A.car.global_position = Vector3(r[i].x, A.car.global_position.y, r[i].y); A.car_h = atan2(-d.x, -d.y)
-			A.car.rotation.y = A.car_h; A.car_v = 0.0; A.car.reset_physics_interpolation()
-			_story_log("hop", {"to": [roundi(r[i].x), roundi(r[i].y)]})
+		if easy and A.car != null and not A.entering and A.step().get("type", "") == "drive_to" and A.here().distance_to(A.goal()) > 8.0:
+			var g: Vector2 = A.goal()
+			A.car.global_position = Vector3(g.x, A.car.global_position.y, g.y); A.car_v = 0.0; A.car.reset_physics_interpolation()
+			_story_log("hop", {"to": [roundi(g.x), roundi(g.y)]})
 		_story_restore(dt)
 		if _story_unwedge(dt): return true
 		# no clock: let the game's auto drive do it. The bot's own driving is fast and wrecks the truck
