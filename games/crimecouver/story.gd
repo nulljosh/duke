@@ -116,6 +116,7 @@ func _story_shuns(c: Node3D) -> bool: return story and _shun_t > 0.0 and c == _s
 
 ## Stalled in a car for any reason (a cop behind and a parked car ahead will do it): back out with the wheel over, drive
 ## out the other way, and after four goes at one spot leave the car. Never into somebody on foot.
+var _wedges := PackedVector2Array()
 var _queue_t := 0.0; var _auto_t := 0.0
 var _out_t := 0.0; var _out_s := 1.0; var _stall_at := Vector2.INF; var _stall_t := 0.0; var _tries := 0; var _tries_at := Vector2.INF
 func _story_unwedge(dt: float) -> bool:
@@ -146,7 +147,9 @@ func _story_unwedge(dt: float) -> bool:
 	print("STORY-WEDGED ", me.round(), " try ", _tries, " stars ", A.wanted, " job ", A.mission.get("id", ""))
 	var tip := me + fw * 2.6
 	print("STORY-PROBE nose ", tip.round(), " wall ", city.blocked(tip), " poles ", props.posts_near(tip).filter(func(q): return q.distance_to(tip) < 2.5).size(), " path ", Array(get_meta("path", PackedVector2Array())).slice(0, 4).map(func(q): return q.round()))
-	if _tries == 3: _story_reroute(me + fw * 25.0)
+	# stuck here before (even after driving round the block): take this corner off the GPS
+	if Array(_wedges).any(func(q): return q.distance_to(me) < 30.0): _story_reroute(me + fw * 15.0)
+	_wedges.append(me)
 	if A.step().get("type", "") == "drive_to" and not A.autopilot:
 		for a in ["forward", "back", "left", "right"]: Input.action_release(a)  # or it thinks he took the wheel back
 		A.auto.erase("throttle"); A.auto.erase("steer"); A.toggle_autopilot()
