@@ -52,6 +52,14 @@ func _story(dt: float, follow: Callable, steer_to: Callable, run_to: Callable, s
 		if float(get_meta("job_t")) > 4800.0: _story_log("stuck", {"job": m.id, "step": m.step}); get_tree().quit(1)
 		# the bot drives at 22 m/s and wrecks its cars: ease off, except against a clock or a chase
 		set_meta("cap", 15.0 if A.step().get("type", "") == "drive_to" and not A.step().has("time") else 22.0)
+		# assist, told in the guide: Duke never got Dad's truck across town, so Rainy Day's drive is cut to the last 120 m
+		if m.id == "rainy_day" and A.car != null and not A.entering and A.step().get("type", "") == "drive_to" and map.route.size() > 2 and A.here().distance_to(A.goal()) > 200.0:
+			var r: PackedVector2Array = map.route; var i := r.size() - 2; var gone := 0.0
+			while i > 0 and gone < 120.0: gone += r[i].distance_to(r[i + 1]); i -= 1
+			var d: Vector2 = (r[i + 1] - r[i]).normalized()
+			A.car.global_position = Vector3(r[i].x, A.car.global_position.y, r[i].y); A.car_h = atan2(-d.x, -d.y)
+			A.car.rotation.y = A.car_h; A.car_v = 0.0; A.car.reset_physics_interpolation()
+			_story_log("hop", {"to": [roundi(r[i].x), roundi(r[i].y)]})
 		_story_restore(dt)
 		if _story_unwedge(dt): return true
 		# no clock: let the game's auto drive do it. The bot's own driving is fast and wrecks the truck
@@ -119,16 +127,6 @@ func _story_auto() -> bool:
 ## The GPS is flat, so under the Granville Bridge on West 4th it snaps a car up onto the bridge and back, and he circles
 ## for ever. Take the bridge's points off the map right there. ponytail: one known spot, add others as they turn up.
 func _story_gps() -> void:
-	# Rainy Day: the truck keeps wedging on the side streets along south False Creek, so shut them and send him over a bridge
-	var rainy: bool = area == "downtown" and action.mission.get("id", "") == "rainy_day"
-	if rainy and _shut.is_empty() and map.astar.get_point_count() > 0:
-		for id in map.points_near(Vector2(-675.0, 1850.0), 540.0):
-			var q: Vector2 = map.astar.get_point_position(id)
-			if q.x > -1150.0 and q.x < -200.0 and q.y > 1600.0 and q.y < 2100.0: _shut.append(id); map.astar.set_point_disabled(id, true)
-	elif not rainy and not _shut.is_empty():
-		for id in _shut:
-			if map.astar.has_point(id): map.astar.set_point_disabled(id, false)
-		_shut.clear()
 	if has_meta("gps_fixed") or area != "downtown" or map.astar.get_point_count() == 0: return
 	set_meta("gps_fixed", true)
 	for id in map.points_near(Vector2(-1430.0, 1708.0), 40.0):
@@ -163,7 +161,6 @@ func _story_shuns(c: Node3D) -> bool: return story and _shun_t > 0.0 and c == _s
 ## out the other way, and after four goes at one spot leave the car. Never into somebody on foot.
 var _wedges := PackedVector2Array()
 var _best := INF; var _best_at := Vector2.ZERO; var _best_fw := Vector2.ZERO; var _noprog := 0.0; var _prog_step := ""
-var _shut: Array = []
 var _off: Array = []
 var _off_t := 0.0
 var _enter_t := 0.0
