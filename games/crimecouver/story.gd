@@ -207,11 +207,12 @@ func _story_unwedge(dt: float) -> bool:
 	# stuck here before (even after driving round the block): take this corner off the GPS
 	if Array(_wedges).any(func(q): return q.distance_to(me) < 30.0): _story_reroute(me + fw * 15.0)
 	_wedges.append(me)
-	if A.step().get("type", "") == "drive_to" and not A.autopilot:
+	var give_up: bool = _tries > 4 and not A.step().get("this", false)  # this car is not getting out: take another
+	if not give_up and A.step().get("type", "") == "drive_to" and not A.autopilot:
 		for a in ["forward", "back", "left", "right"]: Input.action_release(a)  # or it thinks he took the wheel back
 		A.auto.erase("throttle"); A.auto.erase("steer"); A.toggle_autopilot()
 		if A.autopilot: _auto_t = 40.0; return true
-	if _tries > 4 and not A.step().get("this", false):
+	if give_up:
 		_tries = 0; _shun = A.car; _shun_t = 40.0; A.auto.throttle = 0.0; A.auto.use = true
 	else: _out_s = -_out_s; _out_t = 3.2
 	return true
