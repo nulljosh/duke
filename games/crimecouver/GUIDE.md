@@ -73,7 +73,7 @@ Ben joins after 3 jobs, Dad after 6, Sarah after 9. Jobs start by talking to who
 
 ## How Duke did
 
-14 of 24 so far. Times are game time and include walking and retries. A down is a death or an arrest.
+17 of 24 so far. Times are game time and include walking and retries. A down is a death or an arrest. Duke was restarted often while its driving was fixed, so each row counts only the run that passed. Assisted means no damage, no police and skipped drives.
 
 | Job | Who | Minutes | Retries | Downs |
 |---|---|---|---|---|
@@ -91,3 +91,6 @@ Ben joins after 3 jobs, Dad after 6, Sarah after 9. Jobs start by talking to who
 | Spring Tension | Dad | 2.2 | 0 | 0 |
 | Rainy Day (assisted) | Dad | 19.9 | 0 | 0 |
 | Brainiac Bar | Joshua | 5.3 | 0 | 0 |
+| Burrard Bridge, Rush Hour (assisted) | Joshua | 7.4 | 2 | 2 |
+| Launch Party (assisted) | Joshua | 17.1 | 2 | 2 |
+| Demo Day | Joshua | 7.3 | 1 | 0 |

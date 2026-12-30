@@ -59,14 +59,14 @@ func _story(dt: float, follow: Callable, steer_to: Callable, run_to: Callable, s
 		if float(get_meta("job_t")) > 4800.0: _story_log("stuck", {"job": m.id, "step": m.step}); get_tree().quit(1)
 		# the bot drives at 22 m/s and wrecks its cars: ease off, except against a clock or a chase
 		set_meta("cap", 15.0 if A.step().get("type", "") == "drive_to" and not A.step().has("time") else 22.0)
-		if easy and A.car != null and not A.entering and A.step().get("type", "") == "drive_to" and A.here().distance_to(A.goal()) > 8.0:
+		if easy and A.car != null and not A.entering and A.step().get("type", "") in ["drive_to", "race"] and A.here().distance_to(A.goal()) > 8.0:
 			var g: Vector2 = A.goal()
 			A.car.global_position = Vector3(g.x, A.car.global_position.y, g.y); A.car_v = 0.0; A.car.reset_physics_interpolation()
 			_story_log("hop", {"to": [roundi(g.x), roundi(g.y)]})
 		_story_restore(dt)
 		if _story_unwedge(dt): return true
 		# no clock: let the game's auto drive do it. The bot's own driving is fast and wrecks the truck
-		return A.car != null and not A.entering and A.step().get("type", "") == "drive_to" and not A.step().has("time") and _story_auto()
+		return A.car != null and not A.entering and A.step().get("type", "") == "drive_to" and not A.step().has("time") and A.car.get_meta("kind", "") != "boat" and _story_auto()
 	A.auto.erase("shoot"); A.auto.erase("aim")
 	if m.get("passed", false) and get_meta("job", "") != "":
 		_story_log("passed", {"job": m.id, "title": m.def.title, "secs": roundi(float(m.get("time", 0.0))), "retries": m.fails, "assisted": get_meta("helped", "") == m.id, "downs": int(get_meta("x_downs", 0)) - int(get_meta("job_downs", 0)), "pay": m.def.get("reward", 0)})
@@ -171,7 +171,7 @@ var _queue_t := 0.0; var _auto_t := 0.0
 var _out_t := 0.0; var _out_s := 1.0; var _stall_at := Vector2.INF; var _stall_t := 0.0; var _tries := 0; var _tries_at := Vector2.INF
 func _story_unwedge(dt: float) -> bool:
 	var A: Node3D = action
-	if not A.car or A.entering or A.step().get("type", "") == "ride": _stall_t = 0.0; _out_t = 0.0; return false
+	if not A.car or A.entering or A.step().get("type", "") == "ride" or A.car.get_meta("kind", "") == "boat": _stall_t = 0.0; _out_t = 0.0; return false
 	var me: Vector2 = A.here(); var fw := Vector2(-sin(A.car_h), -cos(A.car_h))
 	if _auto_t > 0.0:  # auto drive has the wheel: it goes round parked cars by itself
 		_auto_t -= dt
@@ -204,9 +204,6 @@ func _story_unwedge(dt: float) -> bool:
 	print("STORY-WEDGED ", me.round(), " try ", _tries, " stars ", A.wanted, " job ", A.mission.get("id", ""))
 	var tip := me + fw * 2.6
 	print("STORY-PROBE nose ", tip.round(), " wall ", city.blocked(tip), " poles ", props.posts_near(tip).filter(func(q): return q.distance_to(tip) < 2.5).size(), " path ", Array(get_meta("path", PackedVector2Array())).slice(0, 4).map(func(q): return q.round()))
-	if _tries % 8 == 2:
-		var from: int = map.nearest(me); var to: int = map.nearest(A.goal())
-		print("STORY-GPS route ", map.route.size(), " goal ", A.goal().round(), " from ", map.astar.get_point_position(from).round(), " to ", map.astar.get_point_position(to).round(), " way ", map.astar.get_point_path(from, to).size(), " off ", _off.size(), " auto ", A.autopilot, " step ", A.mission.get("step", -1), " markers ", A.mission.get("markers", []).size())
 	# stuck here before (even after driving round the block): take this corner off the GPS
 	if Array(_wedges).any(func(q): return q.distance_to(me) < 30.0): _story_reroute(me + fw * 15.0)
 	_wedges.append(me)
