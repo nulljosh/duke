@@ -119,6 +119,16 @@ func _story_auto() -> bool:
 ## The GPS is flat, so under the Granville Bridge on West 4th it snaps a car up onto the bridge and back, and he circles
 ## for ever. Take the bridge's points off the map right there. ponytail: one known spot, add others as they turn up.
 func _story_gps() -> void:
+	# Rainy Day: the truck keeps wedging on the side streets along south False Creek, so shut them and send him over a bridge
+	var rainy: bool = area == "downtown" and action.mission.get("id", "") == "rainy_day"
+	if rainy and _shut.is_empty() and map.astar.get_point_count() > 0:
+		for id in map.points_near(Vector2(-675.0, 1850.0), 540.0):
+			var q: Vector2 = map.astar.get_point_position(id)
+			if q.x > -1150.0 and q.x < -200.0 and q.y > 1600.0 and q.y < 2100.0: _shut.append(id); map.astar.set_point_disabled(id, true)
+	elif not rainy and not _shut.is_empty():
+		for id in _shut:
+			if map.astar.has_point(id): map.astar.set_point_disabled(id, false)
+		_shut.clear()
 	if has_meta("gps_fixed") or area != "downtown" or map.astar.get_point_count() == 0: return
 	set_meta("gps_fixed", true)
 	for id in map.points_near(Vector2(-1430.0, 1708.0), 40.0):
@@ -153,6 +163,7 @@ func _story_shuns(c: Node3D) -> bool: return story and _shun_t > 0.0 and c == _s
 ## out the other way, and after four goes at one spot leave the car. Never into somebody on foot.
 var _wedges := PackedVector2Array()
 var _best := INF; var _best_at := Vector2.ZERO; var _best_fw := Vector2.ZERO; var _noprog := 0.0; var _prog_step := ""
+var _shut: Array = []
 var _off: Array = []
 var _off_t := 0.0
 var _enter_t := 0.0
@@ -193,6 +204,9 @@ func _story_unwedge(dt: float) -> bool:
 	print("STORY-WEDGED ", me.round(), " try ", _tries, " stars ", A.wanted, " job ", A.mission.get("id", ""))
 	var tip := me + fw * 2.6
 	print("STORY-PROBE nose ", tip.round(), " wall ", city.blocked(tip), " poles ", props.posts_near(tip).filter(func(q): return q.distance_to(tip) < 2.5).size(), " path ", Array(get_meta("path", PackedVector2Array())).slice(0, 4).map(func(q): return q.round()))
+	if _tries % 8 == 2:
+		var from: int = map.nearest(me); var to: int = map.nearest(A.goal())
+		print("STORY-GPS route ", map.route.size(), " goal ", A.goal().round(), " from ", map.astar.get_point_position(from).round(), " to ", map.astar.get_point_position(to).round(), " way ", map.astar.get_point_path(from, to).size(), " off ", _off.size(), " auto ", A.autopilot, " step ", A.mission.get("step", -1), " markers ", A.mission.get("markers", []).size())
 	# stuck here before (even after driving round the block): take this corner off the GPS
 	if Array(_wedges).any(func(q): return q.distance_to(me) < 30.0): _story_reroute(me + fw * 15.0)
 	_wedges.append(me)
