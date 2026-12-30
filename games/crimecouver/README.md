@@ -28,5 +28,5 @@ Log lines that start with `STORY` say what happened: jobs, passes, retries, arre
 - The GPS never routes over Highway 1: `minimap.gd` `DRIVE` leaves out `motorway`.
 - `docs/guide.md` covers 19 of the 24 jobs.
 - Auto drive circles for ever on West 4th under the Granville Bridge: the GPS graph in `minimap.gd` is flat, so it snaps the car onto the bridge overhead and back. Duke's copy takes those bridge points off the map.
-- `minimap.gd` `nearest()` can return a switched-off point, which gives no route.
-- Climbing into a truck as it is wrecked can leave the hero frozen for good: `driver.gd` `figure` throws, the climb never ends and `entering` stays true. Duke stands him up after 20 seconds.
+- Climbing into Dad's truck can leave him frozen half way for good: `driver.gd` `figure` logs missing-node errors and `entering` stays true. Seen in headless runs only. Duke stands him up after 20 seconds.
+- A truck following the GPS kept wedging on the little streets off Charleson, around (-590, 1873).
