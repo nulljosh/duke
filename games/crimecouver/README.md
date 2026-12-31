@@ -20,6 +20,8 @@ The game ships a test bot that plays one job at a time. `patch.py` edits the cop
 
 It is assisted: it reads positions straight from the game and aims from them. After two failed tries or 15 game minutes on a job (and always on Rainy Day and After Hours) Duke gets help: no damage to him or his car, no police, and drives, races and long walks skipped to their destination. The guide marks every job that needed it.
 
+All 25 jobs passed on 2026-12-30: 16 without help and 9 with it. The 15 minute rule came in partway through, so a few early jobs ran longer than that with no help. After Hours was not really played: with the help on, he was set down at each step in turn.
+
 Log lines that start with `STORY` say what happened: jobs, passes, retries, arrests, wedges and the ending.
 
 ## Found in the game while playing

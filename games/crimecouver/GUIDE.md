@@ -75,7 +75,7 @@ Ben joins after 3 jobs, Dad after 6, Sarah after 9. Jobs start by talking to who
 
 ## How Duke did
 
-17 of 24 so far. Times are game time and include walking and retries. A down is a death or an arrest. Duke was restarted often while its driving was fixed, so each row counts only the run that passed. Assisted means no damage, no police and skipped drives.
+25 of 25. Times are game time and include walking and retries. A down is a death or an arrest. Duke was restarted often while its driving was fixed, so each row counts only the run that passed. Assisted means no damage, no police and skipped travel. After Hours was not really played: he was set down at each step.
 
 | Job | Who | Minutes | Retries | Downs |
 |---|---|---|---|---|
@@ -96,3 +96,11 @@ Ben joins after 3 jobs, Dad after 6, Sarah after 9. Jobs start by talking to who
 | Burrard Bridge, Rush Hour (assisted) | Joshua | 7.4 | 2 | 2 |
 | Launch Party (assisted) | Joshua | 17.1 | 2 | 2 |
 | Demo Day | Joshua | 7.3 | 1 | 0 |
+| False Creek (assisted) | Joshua | 17.6 | 1 | 1 |
+| Expo Line (assisted) | Joshua | 16.0 | 1 | 0 |
+| The Favour (assisted) | Joshua | 15.2 | 1 | 1 |
+| VIP Section (assisted) | Joshua | 15.2 | 1 | 1 |
+| After Hours (assisted) | Joshua | 0.1 | 0 | 0 |
+| Guest Wi-Fi (assisted) | Sarah | 15.3 | 1 | 1 |
+| Two-Factor | Sarah | 14.6 | 0 | 0 |
+| Exit Interview | Sarah | 6.0 | 0 | 0 |

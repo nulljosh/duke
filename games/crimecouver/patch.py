@@ -2,7 +2,7 @@
 """Turn a COPY of Crimecouver into one Duke can play start to finish. Usage: patch.py <copy of crimecouver/godot>
 
 The game ships a test bot that plays one job at a time with the hero's car made of steel and a teleport for when it is
-wedged. This takes those away and adds `--story`: one save, every job in the game's own order, talking to people to
+wedged. This takes those away (story.gd gives help back on jobs that keep failing) and adds `--story`: one save, every job in the game's own order, talking to people to
 start each one, driving to Vancouver, retrying what fails. Every edit must match exactly once, or it stops."""
 import pathlib, sys
 

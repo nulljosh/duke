@@ -46,9 +46,8 @@ func _story(dt: float, follow: Callable, steer_to: Callable, run_to: Callable, s
 			_story_log("job", {"job": m.id, "title": m.def.title})
 		if m.step == 0 and get_meta("via_i", 0) > 0: remove_meta("via_i")  # a retry goes round the buoys again
 		set_meta("job_t", float(get_meta("job_t")) + dt); set_meta("idle_t", 0.0)
-		# assist, told in the guide: the bot wrecked Dad's truck six times on Rainy Day's 5 km drive, so no damage to it
-		# assists, told in the guide: after two failed tries (and on Rainy Day) Duke takes no damage, draws no police and
-		# skips long drives to their last 120 m
+		# assists, told in the README and marked in the guide: after two failed tries or 15 game minutes on a job (and always
+		# on Rainy Day and After Hours) Duke takes no damage, draws no police and is set down where each drive or walk ends
 		var easy: bool = int(m.fails) >= 2 or m.id in ["rainy_day", "after_hours"] or float(get_meta("job_t")) > 900.0
 		if easy: set_meta("helped", m.id)
 		A.D.own_scale = 0.0 if easy else 1.0
