@@ -8,9 +8,12 @@ HERE = Path(__file__).resolve().parent
 OUT = HERE.parent / "courses"
 OUT.mkdir(exist_ok=True)
 
-# Some rows were saved under the wrong course. These alphabets belong to one course each, so they say where a row goes.
-# Hebrew letters can't: Hebrew and Yiddish share them.
-ALPHABETS = {"el": re.compile("[\u0370-\u03ff\u1f00-\u1fff]"), "hi": re.compile("[\u0900-\u097f]")}
+# Some rows were saved under the wrong course. These letters belong to one course each, so they say where a row goes.
+# Plain Hebrew letters can't: Hebrew and Yiddish share them. Yiddish marks its alefs and double yods, and Hebrew
+# rows only do that in one word, where a he follows an alef marked with a qamats.
+ALPHABETS = {"el": re.compile("[\u0370-\u03ff\u1f00-\u1fff]"), "hi": re.compile("[\u0900-\u097f]"),
+             "tr": re.compile("[\u011e\u011f\u0130\u0131\u015e\u015f]"),
+             "yi": re.compile("(?:\u05d0|\u05f2|\u05d9\u05d9)\u05b7|\u05d0\u05b8(?!\u05d4)|[\ufb1f\ufb2e]|\ufb2f(?!\u05d4)")}
 def home(course, r):
     return next((c for c, letters in ALPHABETS.items() if letters.search(r["prompt"] + r["answer"])), course)
 
